@@ -1,6 +1,6 @@
 # Philippine Myths & Legends
 
-A bilingual Astro site with regional folklore, narration, and story quizzes. Editors work in Pages CMS on a content branch of the private GitHub repository. An operator reviews changes and manually uploads the approved static build to Cloudflare Pages.
+A bilingual Astro site with regional folklore, narration, and story quizzes. Editors work in Pages CMS on a content branch of the private GitHub repository. Cloudflare Pages builds the public site from reviewed changes in `main`. [Open the live website](https://philippine-folklore-ipt.pages.dev/)
 
 ## Run locally
 
@@ -28,12 +28,12 @@ npm ci
 npm run preview -- --dir dist-release
 ```
 
-For this build path, `dist-release/` is the folder to upload to Cloudflare Pages. Always export to a fresh folder for a release so media from earlier builds cannot remain in the output.
+Export to a fresh `dist-release/` folder when checking a local release so media from older builds cannot remain in the preview.
 
 ## Set up the editor
 
 1. Have the GitHub repository owner or organization administrator authorize the Pages CMS GitHub App for this private repository. Editors need access to write to the designated content branch. [Pages CMS setup](https://pagescms.org/docs/quick-start/)
-2. Create a content work branch from the repository’s default branch with `.pages.yml` present at its root. Open the repository in Pages CMS, switch to that branch, and use **Stories** and **Media** there. Pages CMS saves those changes as Git commits on the selected branch. [Pages CMS configuration](https://pagescms.org/docs/configuration/)
+2. Open the repository in Pages CMS, switch to the existing `content-edits` branch, and use **Stories** and **Media** there. Pages CMS saves those changes as Git commits on the selected branch. [Pages CMS configuration](https://pagescms.org/docs/configuration/)
 3. Review a pull request from the content branch to the default branch. GitHub Actions runs the catalog tests, Astro check, and strict release build on pushes and pull requests. Bring the content branch up to date with the default branch before the next round of edits.
 
 ## Edit and restore stories
@@ -48,17 +48,11 @@ For this build path, `dist-release/` is the folder to upload to Cloudflare Pages
 
 ## Release to Cloudflare Pages
 
-1. Work from a clean checkout of the approved commit. Record its Git commit ID so the deployed files can be traced back to the source. Run the following commands in order and stop if any check fails.
+The `philippine-folklore-ipt` Pages project builds from this private GitHub repository. The production branch is `main`, the build command is `npm run release`, the output directory is `dist`, and `NODE_VERSION` is `24`. Automatic preview branch deployments are disabled. [Cloudflare Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/) · [Branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
 
-   ```sh
-   npm ci
-   npm test
-   npm run check
-   npm run release
-   ```
+1. Open a pull request from `content-edits` to `main`. Review the changes and wait for **Verify site and catalog** to pass before merging.
+2. Check the project's **Deployments** page in Cloudflare. A successful build publishes to [philippine-folklore-ipt.pages.dev](https://philippine-folklore-ipt.pages.dev/). The release includes published stories and their referenced media.
+3. Open the live URL and check the revised pages in English and Filipino. Verify navigation, illustrations, audio, and quiz answers as applicable. Record the deployment and source commit with the project evidence.
+4. If a deployed release needs to be reverted, roll back in Cloudflare and correct or revert the Git change before the next release. [Cloudflare rollback](https://developers.cloudflare.com/pages/configuration/rollbacks/)
 
-   For the first submission, run `node scripts/check-release.mjs --launch` to verify the planned two myths and two legends per island group.
-
-2. Run `npm run preview`. Check the home page, navigation, and changed stories in English and Filipino. Confirm their illustrations load, audio plays, quizzes score correctly, and any unpublished story is absent. The build copies only published story media to `dist/media/stories/`. Use the `dist/` produced by this successful release run.
-3. In the Cloudflare account that will own the site, create a **Pages** project on the Free plan with **Direct Upload**. Upload the `dist/` folder through the dashboard. For updates, select **Create a new deployment** in the same project and choose **Production**. The account needs permission to manage that Pages project. [Cloudflare Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
-4. Open the production `.pages.dev` URL and repeat the smoke check. Record the production URL, deployment, and source commit, then share the verified URL manually.
+For the first submission, `node scripts/check-release.mjs --launch` checks the planned two myths and two legends per island group.

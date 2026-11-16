@@ -1,6 +1,6 @@
-# Local release verification
+# Release verification
 
-Verified November 16, 2026, for the IPT2 Philippine Myths and Legends website. These results are for the local release build.
+The local release was checked on November 16, 2026. The Cloudflare release was checked on November 17, 2026.
 
 | Check | Observed result |
 | --- | --- |
@@ -10,10 +10,10 @@ Verified November 16, 2026, for the IPT2 Philippine Myths and Legends website. T
 | Accessibility | Automated axe scans found no WCAG-tagged violations on the home, category, story, and search pages in the tested desktop and mobile sizes. A separate keyboard pass checked skip navigation and map activation. |
 | Launch catalog and assets | The first release check confirmed two myths and two legends per island group, 12 illustrations, and 24 narration files. All 24 MP3s decoded and were reachable from the release preview. |
 | Security checks | The dependency audit reported zero vulnerabilities at verification time. The browser tests confirmed the local release sends the configured Content Security Policy and does not expose the Pages CMS configuration. |
-| Hosting package | The Cloudflare upload ZIP was checked for 42 HTML pages, 24 MP3s, the root home page, and security headers. |
+| Hosted release | Cloudflare Pages built commit `dfd4fe4` from the private GitHub repository. Production checks confirmed 12 bilingual category routes, 24 story pages, 24 MP3 endpoints, the Content Security Policy, and the expected 404 responses. The live map-to-story path and Filipino language switch were checked in Chrome. |
 
 ## Narration and publication
 
 English narration was synthesized locally with [Piper LJSpeech](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD). Filipino narration was synthesized locally with [Meta MMS Tagalog](https://huggingface.co/facebook/mms-tts-tgl), licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Automated transcript spot checks covered portions of the audio. A fluent listener still needs to verify the pronunciation of community, place, and character names.
 
-The Pages CMS configuration and release workflow are in the repository. The hosted editor connection, maintainer permissions, and Cloudflare production deployment require account access and remain pending. Record the production URL and hosted smoke test in the submission worksheet when available.
+The [production site](https://philippine-folklore-ipt.pages.dev/) uses GitHub integration. Cloudflare publishes `main` with automatic preview deployments disabled. GitHub Actions passed on the [initial main commit](https://github.com/danixxc1/philippine-myths-and-legends/actions/runs/43900783854) and the [maintainer branch](https://github.com/danixxc1/philippine-myths-and-legends/actions/runs/43900786898). The hosted Pages CMS editor requires the repository owner to authorize its GitHub App.
