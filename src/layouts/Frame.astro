@@ -1,0 +1,58 @@
+---
+import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
+import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
+import '@fontsource/silkscreen/latin-400.css';
+import '../styles/site.css';
+import Icon from '../components/Icon.astro';
+import { mapPath, otherLocale, searchPath, words } from '../lib/locale';
+import type { Locale } from '../lib/catalog.mjs';
+
+interface Props { locale: Locale; otherPath?: string; title?: string }
+const { locale, otherPath, title } = Astro.props;
+const t = words[locale];
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={t.homeIntro} />
+    <meta name="theme-color" content="#102b29" />
+    <title>{title ? `${title} | ${t.site}` : t.site}</title>
+    <link rel="icon" type="image/svg+xml" href="/art/favicon.svg" />
+    {otherPath && <link rel="alternate" hreflang={otherLocale(locale)} href={otherPath} />}
+    <script is:inline src="/interactions.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <header class="site-header">
+      <div class="wrapper header-row">
+        <a class="wordmark" href={mapPath(locale)}>
+          <span class="wordmark-icon"><Icon name="book" size={22} /></span>
+          <span>{t.site}</span>
+        </a>
+        <nav class="utility" aria-label={locale === 'en' ? 'Website tools' : 'Mga gamit sa website'}>
+          <a class="utility-search" href={searchPath(locale)} aria-label={t.search}><Icon name="search" size={19} /><span>{t.search}</span></a>
+          {otherPath && <a class="language-link" href={otherPath} hreflang={otherLocale(locale)} aria-label={t.languageLabel}><span lang={otherLocale(locale)}>{t.language}</span></a>}
+          <details class="reader-controls" data-reading-options hidden>
+            <summary aria-label={t.reading}><span aria-hidden="true">Aa</span></summary>
+            <fieldset>
+              <legend>{t.reading}</legend>
+              <label><input type="checkbox" data-preference="large" /> {t.larger}</label>
+              <label><input type="checkbox" data-preference="contrast" /> {t.contrast}</label>
+              <label><input type="checkbox" data-preference="motion" /> {t.motion}</label>
+            </fieldset>
+          </details>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrapper footer-row">
+        <a class="wordmark" href={mapPath(locale)}><span class="wordmark-icon"><Icon name="book" size={21} /></span>{t.footer}</a>
+        <span>{t.credit}</span>
+        <a href={`${mapPath(locale)}#about`}>{t.museum}</a>
+      </div>
+    </footer>
+  </body>
+</html>

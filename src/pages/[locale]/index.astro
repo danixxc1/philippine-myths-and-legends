@@ -1,0 +1,11 @@
+---
+import { locales } from '../../lib/catalog.mjs';
+import type { Locale } from '../../lib/catalog.mjs';
+import Home from '../../components/Home.astro';
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+---
+<Home {locale} />

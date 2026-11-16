@@ -1,0 +1,46 @@
+---
+import { categories, islands, locales } from '../../../../lib/catalog.mjs';
+import type { Category, Island, Locale } from '../../../../lib/catalog.mjs';
+import { categoryHeading, categoryIntro, categoryName, islandPath, mapPath, otherLocale, regions, words } from '../../../../lib/locale';
+import { collection } from '../../../../lib/stories';
+import Icon from '../../../../components/Icon.astro';
+import StoryCard from '../../../../components/StoryCard.astro';
+import Frame from '../../../../layouts/Frame.astro';
+
+export function getStaticPaths() {
+  return locales.flatMap((locale) => islands.flatMap((island) => categories.map((category) => ({ params: { locale, island, category } }))));
+}
+
+const { locale, island, category } = Astro.params as { locale: Locale; island: Island; category: Category };
+const t = words[locale];
+const region = regions[island].name;
+const categoryLabel = categoryName[locale][category];
+const entries = collection(island, category);
+const explore = locale === 'en' ? `Explore ${region} ${category}` : `Tuklasin ang ${categoryLabel.toLocaleLowerCase('fil')} ng ${region}`;
+---
+<Frame {locale} title={`${region} • ${categoryLabel}`} otherPath={islandPath(otherLocale(locale), island, category)}>
+  <nav class="island-bar" aria-label={t.categoryNav}>
+    <div class="wrapper category-row">
+      <a class="map-return" href={mapPath(locale)}><Icon name="arrow-left" size={18} />{t.map}</a>
+      <div class="category-links">
+        {categories.map((option) => <a aria-current={option === category ? 'page' : undefined} href={islandPath(locale, island, option)}>{categoryName[locale][option]}</a>)}
+      </div>
+    </div>
+  </nav>
+  <section class:list={['region-hero', island, category]} aria-labelledby="region-title">
+    <img src={`/art/${island}.webp`} alt="" width="720" height="760" fetchpriority="high" />
+    <div class="wrapper region-hero-copy">
+      <h1 id="region-title" class="pixel-heading">{categoryHeading[locale][category]}</h1>
+      <p class="region-welcome">{t.welcome} {region}</p>
+      <p>{categoryIntro(locale, category)}</p>
+      <a class="button button-gold" href="#stories">{explore}<Icon name="arrow-down" size={17} /></a>
+    </div>
+  </section>
+  <section class="region-band" id="stories" aria-labelledby="stories-title">
+    <div class="wrapper section-pad">
+      <h2 id="stories-title">{locale === 'en' ? `${region} ${category}` : `${categoryLabel} ng ${region}`}</h2>
+      {entries.length ? <ul class="story-list" role="list">{entries.map((entry) => <StoryCard {entry} {locale} />)}</ul> : <p>{t.nothing}</p>}
+      <a class="end-link" href={mapPath(locale)}><Icon name="map" size={21} />{t.bottomMap}<Icon name="arrow-right" size={17} /></a>
+    </div>
+  </section>
+</Frame>

@@ -1,0 +1,87 @@
+{
+  "slug": "lumawig-on-earth",
+  "island": "luzon",
+  "category": "myths",
+  "published": true,
+  "order": 2,
+  "sources": [
+    {
+      "label": "Mabel Cook Cole, Philippine Folk Tales (1916), ‘Lumawig on Earth’",
+      "url": "https://www.gutenberg.org/files/12814/12814-h/12814-h.htm"
+    },
+    {
+      "label": "National Commission for Culture and the Arts, public notice on the Maligcong Rice Terraces",
+      "url": "https://ncca.gov.ph/wp-content/uploads/2023/09/Merged-Public-Notice-on-the-Petition-to-Declare-Maligcong-Rice-Terrace-as-National-Cultural-Treasure.pdf"
+    }
+  ],
+  "image": "lumawig-on-earth.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "Lumawig on Earth",
+    "summary": "A visitor from the sky shows two sisters how many beans can fit inside a single pod.",
+    "community": "Bontok, Mountain Province",
+    "note": "This retelling draws on the opening of ‘Lumawig on Earth,’ printed under ‘Igorot’ in Mabel Cook Cole’s 1916 collection. The longer tale also follows Lumawig and Fukan after they marry.",
+    "alt": "Lumawig speaks with villagers gathered around a fire in the mountains.",
+    "body": [
+      "From high in the sky, Lumawig saw two sisters picking beans. He came down to see them and asked how the work was going. The younger sister, Fukan, looked at their basket. They had gathered very little.",
+      "Lumawig asked the older sister for a single pod. He split it open over a basket. Beans spilled out and filled the basket all the way to the rim. Fukan laughed in surprise. Then she handed him a second pod and an empty basket. He filled that one too.",
+      "Fukan went home to fetch three more baskets. Her mother wondered how they could possibly need so many. When Fukan told the family what she had seen, her father asked her to invite the visitor home.",
+      "Lumawig filled all three baskets and helped carry them to the house. The next morning, he fed the family’s chicks some ground rice. The chicks grew into hens and roosters before the family’s eyes. Then he fed their little pigs sweet potato leaves. Even the pigs grew to full size while the family watched."
+    ],
+    "audio": "lumawig-on-earth-en.mp3",
+    "quiz": [
+      {
+        "question": "What happens when Lumawig opens the first pod?",
+        "choices": ["It turns into an empty basket.", "It fills the whole basket with beans.", "It grows into a plant right away."],
+        "answer": 1,
+        "explanation": "A single pod holds enough beans to fill the basket in Lumawig’s hands."
+      },
+      {
+        "question": "Why does Fukan go back to her house before Lumawig visits?",
+        "choices": ["To bring the chicks outside.", "To cook the beans for dinner.", "To get three more baskets."],
+        "answer": 2,
+        "explanation": "Fukan fetches three more baskets so Lumawig can fill them with beans."
+      },
+      {
+        "question": "Which food does Lumawig give the little pigs?",
+        "choices": ["Sweet potato leaves.", "Ground rice.", "Beans from the baskets."],
+        "answer": 0,
+        "explanation": "The pigs grow quickly as they eat sweet potato leaves. The ground rice is for the chicks."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Si Lumawig sa Lupa",
+    "summary": "Ipinakita ng bisita mula sa langit na kayang punuin ng isang bunga ang buong basket ng mga butil.",
+    "community": "Bontok, Mountain Province",
+    "note": "Hango ito sa simula ng ‘Lumawig on Earth,’ na nasa pangkat na ‘Igorot’ sa koleksiyon ni Mabel Cook Cole noong 1916. Kasama sa mas mahabang kuwento ang mga nangyari kina Lumawig at Fukan matapos silang magpakasal.",
+    "alt": "Kausap ni Lumawig ang mga taganayon sa paligid ng apoy sa kabundukan.",
+    "body": [
+      "Mula sa langit, nakita ni Lumawig ang magkapatid na namimitas ng bunga ng sitaw. Bumaba siya at kinumusta ang kanilang pamimitas. Tiningnan ni Fukan, ang nakababatang kapatid, ang basket nila. Kaunti pa lang ang laman nito.",
+      "Humingi si Lumawig ng isang bunga sa nakatatandang kapatid. Binuksan niya iyon sa ibabaw ng basket. Nalaglag ang mga butil hanggang sa mapuno ang basket. Napatawa si Fukan sa gulat. Iniabot niya kay Lumawig ang isa pang bunga at isang bakanteng basket. Napuno rin niya iyon.",
+      "Umuwi si Fukan para kumuha pa ng tatlong basket. Nagtaka ang nanay niya kung bakit kailangan nila ng ganoon karami. Nang ikuwento ni Fukan ang nangyari, hiniling ng tatay niya na anyayahan ang bisita sa bahay.",
+      "Pinuno ni Lumawig ang tatlong basket at tumulong sa pagdala ng mga ito sa bahay. Kinaumagahan, pinakain niya ng dinurog na bigas ang mga sisiw. Sa harap ng mag-anak, ang mga sisiw ay lumaki agad at naging mga inahin at tandang. Sumunod niyang pinakain ng mga dahon ng kamote ang mga biik. Lumaki rin agad ang mga iyon habang nakatingin ang mag-anak."
+    ],
+    "audio": "lumawig-on-earth-fil.mp3",
+    "quiz": [
+      {
+        "question": "Ano ang nangyari nang buksan ni Lumawig ang unang bunga?",
+        "choices": ["Naging bakanteng basket ang bunga.", "Napuno ng mga butil ang buong basket.", "Tumubo agad ang isang halaman."],
+        "answer": 1,
+        "explanation": "Mula sa iisang bunga, nagkaroon ng sapat na mga butil para mapuno ang basket."
+      },
+      {
+        "question": "Bakit naunang umuwi si Fukan?",
+        "choices": ["Para ilabas ang mga sisiw.", "Para lutuin ang mga butil para sa hapunan.", "Para kumuha pa ng tatlong basket."],
+        "answer": 2,
+        "explanation": "Kumuha siya ng tatlo pang basket para punuin ni Lumawig ng mga butil."
+      },
+      {
+        "question": "Ano ang ipinakain ni Lumawig sa mga biik?",
+        "choices": ["Mga dahon ng kamote.", "Dinurog na bigas.", "Mga butil mula sa basket."],
+        "answer": 0,
+        "explanation": "Mabilis lumaki ang mga biik habang kumakain ng dahon ng kamote. Para sa mga sisiw ang dinurog na bigas."
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+---
+import type { Locale, Story } from '../lib/catalog.mjs';
+import { categoryName, regions, storyPath, words } from '../lib/locale';
+import Icon from './Icon.astro';
+
+interface Props { entry: Story; locale: Locale; searchable?: boolean }
+const { entry, locale, searchable } = Astro.props;
+const content = entry[locale];
+const island = regions[entry.island].name;
+const category = categoryName[locale][entry.category];
+const Heading = searchable ? 'h2' : 'h3';
+---
+<li class="story-card" data-search-item={searchable ? `${content.title} ${content.community} ${island} ${category}` : undefined}>
+  <a class="story-card-link" href={storyPath(locale, entry.slug)}>
+    <div class="story-card-art">
+      <img src={`/media/stories/${entry.image}`} alt="" width="640" height="420" loading="lazy" decoding="async" />
+    </div>
+    <div class="story-card-copy">
+      <p class="story-catalog-label">{searchable ? `${island} / ${category}` : content.community}</p>
+      <Heading class="card-title">{content.title}</Heading>
+      <p>{content.summary}</p>
+      <span class="card-read" aria-hidden="true">{words[locale].read}<Icon name="arrow-right" size={17} /></span>
+    </div>
+  </a>
+</li>

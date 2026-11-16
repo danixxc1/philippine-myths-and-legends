@@ -1,0 +1,81 @@
+{
+  "slug": "blaan-creation",
+  "island": "mindanao",
+  "category": "myths",
+  "published": true,
+  "order": 1,
+  "sources": [
+    {
+      "label": "Mabel Cook Cole, Philippine Folk Tales (1916), pp. 139–141",
+      "url": "https://www.gutenberg.org/files/12814/12814-h/12814-h.htm#:~:text=The%20dead%20skin%20which%20he%20rubbed%20off"
+    }
+  ],
+  "image": "blaan-creation.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "How Melu Made the Earth",
+    "summary": "Melu shapes the earth and its first people, then rushes down from the clouds when a great rain puts them in danger.",
+    "community": "Blaan people of Mindanao",
+    "note": "This retelling follows “The Story of the Creation” recorded by Mabel Cook Cole in 1916. The same collection preserves another Blaan creation story, “In the Beginning.”",
+    "alt": "Newly formed earth beneath a wide, cloud-filled sky",
+    "body": [
+      "Long ago, Melu lived among the clouds. He was so large that he filled the sky when he sat down. As he rubbed his skin, dry flakes fell away. He gathered them into a pile. When the pile grew enormous, Melu worked it into a shape until he had made the earth.",
+      "He used what was left to shape two people. Just as he was about to make their noses, Tau Tana came up from below the earth and insisted on helping. Tau Tana added the noses with the openings facing up. The two figures came to life, and their makers went home.",
+      "One day, heavy rain ran right into the people's noses. Melu saw them struggling to breathe and hurried down. He turned their noses so the openings faced down. The two thanked him and told him how lonely they felt. Melu asked them to save their shed hair and dry skin. He would use those to make companions for them. That is how, in this story, the earth came to have many people."
+    ],
+    "audio": "blaan-creation-en.mp3",
+    "quiz": [
+      {
+        "question": "What did Melu use to make the earth?",
+        "choices": ["Rain gathered from the clouds", "Dry flakes from his skin", "Stones brought by Tau Tana"],
+        "answer": 1,
+        "explanation": "Melu shaped the growing pile of dry flakes into the earth."
+      },
+      {
+        "question": "Why did Melu change the way the noses faced?",
+        "choices": ["To make room for more people", "To help the people hear the rain", "To keep rain from running into them"],
+        "answer": 2,
+        "explanation": "The openings faced up, so water ran into them during the heavy rain."
+      },
+      {
+        "question": "Why did Melu ask the two people to save their hair and dry skin?",
+        "choices": ["To make companions for them", "To build a path to the clouds", "To make a shelter from the rain"],
+        "answer": 0,
+        "explanation": "The two felt lonely. Melu would shape more people from what they saved."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Kung Paano Nilikha ni Melu ang Daigdig",
+    "summary": "Nilikha ni Melu ang daigdig at ang mga unang tao. Nang manganib ang buhay nila sa malakas na ulan, nagmadali siyang bumaba mula sa mga ulap.",
+    "community": "Mga Blaan ng Mindanao",
+    "note": "Hango ito sa “The Story of the Creation” na itinala ni Mabel Cook Cole noong 1916. Nasa aklat din ang isa pang kuwentong Blaan tungkol sa paglikha, ang “In the Beginning.”",
+    "alt": "Bagong likhang lupa sa ilalim ng malawak na langit na puno ng ulap",
+    "body": [
+      "Noong unang panahon, sa mga ulap nakatira si Melu. Napakalaki niya kaya napupuno ang langit kapag nakaupo siya. Tuwing kinukuskos niya ang sarili, may nalalaglag na tuyong balat. Inipon niya ito. Nang lumaki ang tumpok, hinubog niya ito hanggang sa mabuo ang daigdig.",
+      "Mula sa natira, humubog siya ng dalawang tao. Gagawa na sana siya ng kanilang mga ilong nang umakyat si Tau Tana mula sa ilalim ng lupa at nagpumilit tumulong. Ikinabit ni Tau Tana ang mga ilong na nakaharap pataas ang mga butas. Nabuhay ang dalawang tao at umuwi ang mga lumikha sa kanila.",
+      "Isang araw, bumuhos ang malakas na ulan. Dumiretso ang tubig sa mga ilong ng dalawang tao. Nakita ni Melu na nahihirapan silang huminga kaya nagmadali siyang bumaba. Pinihit niya ang kanilang mga ilong para humarap pababa ang mga butas. Nagpasalamat ang dalawa at sinabing nalulungkot sila dahil wala silang kasama. Pinatabi ni Melu ang nalalagas nilang buhok at tuyong balat. Gagamitin niya ang mga ito para gumawa ng mga kasama nila. Sa kuwentong ito, ganyan dumami ang mga tao sa daigdig."
+    ],
+    "audio": "blaan-creation-fil.mp3",
+    "quiz": [
+      {
+        "question": "Ano ang ginamit ni Melu sa paglikha ng daigdig?",
+        "choices": ["Ulang inipon mula sa ulap", "Tuyong balat mula sa katawan niya", "Mga batong dinala ni Tau Tana"],
+        "answer": 1,
+        "explanation": "Hinubog ni Melu ang malaking tumpok ng tuyong balat hanggang sa mabuo ang daigdig."
+      },
+      {
+        "question": "Bakit pinihit ni Melu ang mga ilong ng dalawang tao?",
+        "choices": ["Para magkaroon ng puwang ang ibang tao", "Para marinig nila ang ulan", "Para hindi pumasok ang ulan sa mga ilong nila"],
+        "answer": 2,
+        "explanation": "Nakaharap pataas ang mga butas ng ilong nila kaya pumapasok ang tubig kapag malakas ang ulan."
+      },
+      {
+        "question": "Bakit pinatabi ni Melu ang nalalagas na buhok at tuyong balat ng dalawang tao?",
+        "choices": ["Para gumawa ng mga kasama nila", "Para gumawa ng daan papuntang ulap", "Para gumawa ng masisilungan sa ulan"],
+        "answer": 0,
+        "explanation": "Nalulungkot ang dalawa. Gagawa si Melu ng iba pang tao mula sa tinabi nila."
+      }
+    ]
+  }
+}

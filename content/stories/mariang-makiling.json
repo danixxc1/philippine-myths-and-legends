@@ -1,0 +1,83 @@
+{
+  "slug": "mariang-makiling",
+  "island": "luzon",
+  "category": "legends",
+  "published": true,
+  "order": 1,
+  "sources": [
+    {
+      "label": "José Rizal, ‘Mariang Makiling’ (1890), in Prosa por José Rizal",
+      "url": "https://es.wikisource.org/wiki/Prosa_por_Jos%C3%A9_Rizal/Mariang_Makiling"
+    }
+  ],
+  "image": "mariang-makiling.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "Mariang Makiling",
+    "summary": "A tired hunter accepts a meal and a curious gift from Mariang Makiling.",
+    "community": "Tagalog tradition around Mount Makiling",
+    "note": "José Rizal’s 1890 telling brings together several episodes about Mariang Makiling. This retelling follows the hunter and the ginger in his salakot.",
+    "alt": "At the forest’s edge, Mariang Makiling offers a hunter pieces of ginger.",
+    "body": [
+      "A wild pig burst through the tall grass on Mount Makiling. A hunter scrambled after it, catching his arms and legs on thorns. Just as he thought he had caught up, the pig vanished into a little hut.",
+      "A woman stepped out. It was Mariang Makiling. She told the hunter the pig belonged to her. Then she noticed his scratches and how tired he was. She invited him inside to rest and eat. The hunter was so surprised he hardly made a sound as he ate.",
+      "Before he left, Mariang Makiling gave him a few pieces of ginger. She said his wife could use them in her cooking. The hunter tucked the ginger into his salakot, a wide hat, and headed home. Halfway there, his hat felt so heavy that he tossed some pieces aside.",
+      "The next morning his wife looked inside the hat. The pieces that remained gleamed in her hand. What they had taken for ginger was solid gold. Only then did the hunter realize what he had left behind on the path."
+    ],
+    "audio": "mariang-makiling-en.mp3",
+    "quiz": [
+      {
+        "question": "Why does Mariang Makiling invite the hunter into her hut?",
+        "choices": ["She wants to borrow his hat.", "She wants him to catch another pig.", "She sees that he is tired and scratched."],
+        "answer": 2,
+        "explanation": "Mariang Makiling sees his scratches and offers him a meal and a place to rest."
+      },
+      {
+        "question": "Why does the hunter leave some ginger on the path?",
+        "choices": ["His salakot is getting heavy.", "He wants the pig to follow him.", "His wife has enough ginger at home."],
+        "answer": 0,
+        "explanation": "The hat feels heavy, so he tosses out some pieces to lighten it."
+      },
+      {
+        "question": "Who discovers that the pieces in the hat are gold?",
+        "choices": ["The hunter’s neighbor.", "The hunter’s wife.", "The hunter while he is still on the path."],
+        "answer": 1,
+        "explanation": "His wife looks in the salakot the next morning and finds the gold."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Mariang Makiling",
+    "summary": "Pinakain ni Mariang Makiling ang isang pagod na mangangaso at binigyan siya ng kakaibang regalo.",
+    "community": "Tradisyong Tagalog sa paligid ng Bundok Makiling",
+    "note": "Ilang tagpo tungkol kay Mariang Makiling ang tinipon ni José Rizal sa kaniyang salaysay noong 1890. Ang tagpo ng mangangaso at ng luya sa kaniyang salakot ang isinalaysay rito.",
+    "alt": "Sa gilid ng gubat, nag-aabot si Mariang Makiling ng mga piraso ng luya sa mangangaso.",
+    "body": [
+      "Isang baboy-ramo ang biglang tumakbo sa matataas na damo sa Bundok Makiling. Hinabol ito ng isang mangangaso. Nasugatan ng mga tinik ang kaniyang mga braso at binti. Nang malapit na niya itong maabutan, nagtago ang baboy-ramo sa isang maliit na kubo.",
+      "Lumabas ng kubo si Mariang Makiling. Sinabi niyang sa kaniya ang baboy-ramo. Napansin niya ang mga gasgas ng mangangaso at kung gaano ito kapagod. Inanyayahan niya itong magpahinga at kumain sa loob. Sa laki ng gulat, halos walang nasabi ang mangangaso habang kumakain.",
+      "Bago umalis ang mangangaso, binigyan siya ni Mariang Makiling ng ilang piraso ng luya. Pampalasa raw iyon sa luto ng asawa niya. Inilagay ng mangangaso ang luya sa salakot, ang malapad niyang sombrero. Sa kalagitnaan ng pag-uwi, bumigat ang salakot kaya itinapon niya ang ilang piraso.",
+      "Kinaumagahan, sinilip ng asawa niya ang salakot. Kumikislap sa kamay nito ang mga natirang piraso. Ginto pala ang inakala nilang luya! Noon lang naunawaan ng mangangaso ang halaga ng mga itinapon niya sa daan."
+    ],
+    "audio": "mariang-makiling-fil.mp3",
+    "quiz": [
+      {
+        "question": "Bakit pinapasok ni Mariang Makiling ang mangangaso sa kubo niya?",
+        "choices": ["Gusto niyang hiramin ang salakot nito.", "Gusto niyang makahuli ito ng isa pang baboy-ramo.", "Nakita niyang pagod at sugatan ito."],
+        "answer": 2,
+        "explanation": "Nakita ni Mariang Makiling ang mga gasgas nito kaya inalok niya ito ng pagkain at pahinga."
+      },
+      {
+        "question": "Bakit itinapon ng mangangaso ang ilang piraso ng luya sa daan?",
+        "choices": ["Bumabigat ang salakot niya.", "Gusto niyang sumunod sa kaniya ang baboy-ramo.", "Marami nang luya ang asawa niya sa bahay."],
+        "answer": 0,
+        "explanation": "Itinapon niya ang ilang piraso para gumaan ang salakot."
+      },
+      {
+        "question": "Sino ang nakatuklas na ginto ang laman ng salakot?",
+        "choices": ["Ang kapitbahay ng mangangaso.", "Ang asawa ng mangangaso.", "Ang mangangaso habang nasa daan pa ito."],
+        "answer": 1,
+        "explanation": "Nakita ng asawa ng mangangaso ang ginto nang silipin niya ang salakot kinaumagahan."
+      }
+    ]
+  }
+}

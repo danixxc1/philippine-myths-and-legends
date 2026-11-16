@@ -1,0 +1,76 @@
+---
+import { locales } from '../../../lib/catalog.mjs';
+import type { Locale, Story } from '../../../lib/catalog.mjs';
+import { categoryName, islandPath, otherLocale, regions, storyPath, words } from '../../../lib/locale';
+import { collection, stories } from '../../../lib/stories';
+import Frame from '../../../layouts/Frame.astro';
+import Icon from '../../../components/Icon.astro';
+import Quiz from '../../../components/Quiz.astro';
+
+export function getStaticPaths() {
+  return locales.flatMap((locale) => stories.map((entry) => ({ params: { locale, slug: entry.slug }, props: { entry } })));
+}
+interface Props { entry: Story }
+const { entry } = Astro.props;
+const locale = Astro.params.locale as Locale;
+const content = entry[locale];
+const imageCredit = locale === 'fil' && entry.imageCredit === 'AI-assisted pixel-art illustration'
+  ? 'Ilustrasyong pixel art na ginawa sa tulong ng AI'
+  : entry.imageCredit;
+const t = words[locale];
+const island = regions[entry.island].name;
+const category = categoryName[locale][entry.category];
+const back = `${islandPath(locale, entry.island, entry.category)}#stories`;
+const neighbors = collection(entry.island, entry.category);
+const position = neighbors.findIndex(({ slug }) => slug === entry.slug);
+const previous = neighbors[position - 1];
+const next = neighbors[position + 1];
+---
+<Frame {locale} title={content.title} otherPath={storyPath(otherLocale(locale), entry.slug)}>
+  <article>
+    <header class="story-hero">
+      <div class="wrapper story-head-grid">
+        <div class="story-heading-copy">
+          <a class="breadcrumb" href={back}><Icon name="arrow-left" size={17} />{t.backStories}<span aria-hidden="true">/</span>{island}</a>
+          <h1>{content.title}</h1>
+          <p>{content.summary}</p>
+          <span class="genre">{category} · {content.community}</span>
+        </div>
+        <img src={`/media/stories/${entry.image}`} alt={content.alt} width="640" height="420" fetchpriority="high" />
+      </div>
+    </header>
+    <div class="reader section-pad">
+      <section class="audio-panel" aria-labelledby="listen-title">
+        <div><Icon name="speaker" size={23} /><h2 id="listen-title">{t.listen}</h2></div>
+        <audio controls preload="none" aria-label={t.listen} data-narration src={`/media/stories/${content.audio}`}>
+          <a href={`/media/stories/${content.audio}`}>{t.listen}</a>
+        </audio>
+        <p class="audio-note">{t.narration}</p>
+        <p data-audio-error role="status" hidden>{t.audioError}</p>
+      </section>
+      <section class="story-body" aria-labelledby="read-title">
+        <h2 id="read-title">{t.story}</h2>
+        {content.body.map((paragraph) => <p>{paragraph}</p>)}
+      </section>
+      <section class="story-context" aria-labelledby="context-title">
+        <h2 id="context-title">{t.context}</h2>
+        <p><strong>{content.community}</strong></p>
+        <p>{content.note}</p>
+        <details>
+          <summary>{t.references}</summary>
+          <ul>{entry.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>
+          <p>{t.illustration} · {imageCredit}</p>
+          <p>{t.narration} · {locale === 'en'
+            ? <a href="https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD">Piper LJSpeech</a>
+            : <><a href="https://huggingface.co/facebook/mms-tts-tgl">Meta MMS Tagalog</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></>}</p>
+        </details>
+      </section>
+      <Quiz questions={content.quiz} {locale} />
+      <nav aria-label={t.storyHeading} class="story-pagination">
+        {previous && <a href={storyPath(locale, previous.slug)}><Icon name="arrow-left" /><span><small>{t.previous}</small>{previous[locale].title}</span></a>}
+        {next && <a class="next-story" href={storyPath(locale, next.slug)}><span><small>{t.next}</small>{next[locale].title}</span><Icon name="arrow-right" /></a>}
+      </nav>
+      <a class="end-link" href={back}><Icon name="map" />{t.backStories}</a>
+    </div>
+  </article>
+</Frame>

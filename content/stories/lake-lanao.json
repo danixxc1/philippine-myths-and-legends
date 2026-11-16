@@ -1,0 +1,81 @@
+{
+  "slug": "lake-lanao",
+  "island": "mindanao",
+  "category": "legends",
+  "published": true,
+  "order": 1,
+  "sources": [
+    {
+      "label": "CCP Encyclopedia of Philippine Art, Maranao entry, National Library of the Philippines",
+      "url": "https://nlpdl.nlp.gov.ph/CC01/monographs/1994/NLP00VM052mcd/v1/v36.pdf#page=17"
+    }
+  ],
+  "image": "lake-lanao.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "How Lake Lanao Came to Be",
+    "summary": "The angels move a mighty sultanate during an eclipse. When a lake fills the empty land, the Four Winds must find a path for its waters.",
+    "community": "Maranao people of the Lake Lanao region",
+    "note": "This Maranao legend follows the Mantapoli version cited in the CCP Encyclopedia of Philippine Art. It draws on “How the Angels Built Lake Lanao” by Gregorio F. Zaide and Mamitua Saber.",
+    "alt": "A wide lake surrounded by green, wooded mountains",
+    "body": [
+      "Long ago, a sultanate called Mantapoli stood where Lake Lanao lies today. In those days, the east and west held the world in balance. Sultan Abdara Radawi ruled Mantapoli in the east. Its people grew in number, and its power grew too. Before long, Mantapoli threatened to tip the world out of balance.",
+      "The archangel Diabarail saw the danger and brought word to Allah. The voice of Allah told him to gather the angels and move Mantapoli to the center of the earth. They waited for a solar eclipse. As the moon covered the sun and daylight faded, the angels carried the sultanate away.",
+      "Water filled the place where Mantapoli had stood, forming Lake Lanao. The water kept rising. At Allah’s command, Diabarail called on the Four Winds, Angin-Taupan, Angin-Besar, Angin-Darat, and Angin-Sarsar. Together they opened a way for the water to flow out of the lake. In this telling, that channel became the Agus River."
+    ],
+    "audio": "lake-lanao-en.mp3",
+    "quiz": [
+      {
+        "question": "Why did Diabarail bring word to Allah?",
+        "choices": ["The Agus River had dried up", "The winds had carried away the sun", "Mantapoli threatened the world’s balance"],
+        "answer": 2,
+        "explanation": "As Mantapoli grew in people and power, it threatened the balance between east and west."
+      },
+      {
+        "question": "When did the angels move Mantapoli?",
+        "choices": ["During a solar eclipse", "During the first rain", "During a full moon"],
+        "answer": 0,
+        "explanation": "They moved Mantapoli while the moon covered the sun."
+      },
+      {
+        "question": "How did the Four Winds help when the lake kept rising?",
+        "choices": ["They moved the lake into the west", "They opened a channel for the water", "They carried Mantapoli back to the east"],
+        "answer": 1,
+        "explanation": "The channel let water flow out of Lake Lanao. The story identifies it as the Agus River."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Kung Paano Nabuo ang Lawa ng Lanao",
+    "summary": "Inilipat ng mga anghel ang isang makapangyarihang sultanato habang natatakpan ang araw. Nang mabuo ang lawa, gumawa ang Apat na Hangin ng daluyan para sa tubig.",
+    "community": "Mga Maranao sa paligid ng Lawa ng Lanao",
+    "note": "Sinusundan ng salaysay na ito ang bersiyon tungkol sa Mantapoli sa CCP Encyclopedia of Philippine Art. Hango ang bersiyong iyon sa “How the Angels Built Lake Lanao” nina Gregorio F. Zaide at Mamitua Saber.",
+    "alt": "Malawak na lawa na napaliligiran ng luntiang mga bundok",
+    "body": [
+      "Noong unang panahon, nakatayo ang sultanato ng Mantapoli sa lugar na kinaroroonan ngayon ng Lawa ng Lanao. Noon, nasa balanse ang silangan at kanluran ng daigdig. Si Sultan Abdara Radawi ang namumuno sa Mantapoli sa silangan. Dumami ang mga tao roon at lumakas ang sultanato. Dahil dito, nanganganib na mawala ang balanse ng daigdig.",
+      "Nakita ng arkanghel na si Diabarail ang panganib at ibinalita niya ito kay Allah. Iniutos ng tinig ni Allah na tipunin niya ang mga anghel at ilipat ang Mantapoli sa gitna ng daigdig. Naghintay sila ng eklipse ng araw. Nang takpan ng buwan ang araw at dumilim ang paligid, dinala ng mga anghel ang sultanato sa bagong lugar nito.",
+      "Napuno ng tubig ang dating kinaroroonan ng Mantapoli at naging Lawa ng Lanao. Patuloy na tumaas ang tubig. Sa utos ni Allah, tinawag ni Diabarail ang Apat na Hangin na sina Angin-Taupan, Angin-Besar, Angin-Darat, at Angin-Sarsar. Sama-sama silang gumawa ng daluyan palabas ng lawa. Sa alamat, ang daluyang iyon ang naging Ilog Agus."
+    ],
+    "audio": "lake-lanao-fil.mp3",
+    "quiz": [
+      {
+        "question": "Bakit nagbalita si Diabarail kay Allah?",
+        "choices": ["Natuyo ang Ilog Agus", "Tinangay ng hangin ang araw", "Nanganib ang balanse ng daigdig dahil sa Mantapoli"],
+        "answer": 2,
+        "explanation": "Dumami ang tao at lumakas ang Mantapoli, kaya nanganganib na mawala ang balanse ng silangan at kanluran."
+      },
+      {
+        "question": "Kailan inilipat ng mga anghel ang Mantapoli?",
+        "choices": ["Habang may eklipse ng araw", "Habang bumubuhos ang unang ulan", "Habang kabilugan ng buwan"],
+        "answer": 0,
+        "explanation": "Inilipat nila ang Mantapoli habang natatakpan ng buwan ang araw."
+      },
+      {
+        "question": "Paano tumulong ang Apat na Hangin nang patuloy na tumaas ang tubig sa lawa?",
+        "choices": ["Inilipat nila ang lawa sa kanluran", "Gumawa sila ng daluyan ng tubig", "Ibinalik nila ang Mantapoli sa silangan"],
+        "answer": 1,
+        "explanation": "Nakadaloy ang tubig palabas ng Lawa ng Lanao. Sa alamat, ang daluyan na iyon ang Ilog Agus."
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "slug": "bukidnon-flood",
+  "island": "mindanao",
+  "category": "myths",
+  "published": true,
+  "order": 2,
+  "sources": [
+    {
+      "label": "Mabel Cook Cole, Philippine Folk Tales (1916), pp. 125–126",
+      "url": "https://www.gutenberg.org/files/12814/12814-h/12814-h.htm#:~:text=there%20was%20a%20very%20big%20crab"
+    }
+  ],
+  "image": "bukidnon-flood.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "The Great Bukidnon Flood",
+    "summary": "A giant crab sends the sea spilling over the land. One raft built from three layers of logs carries people and animals to safety.",
+    "community": "Bukidnon people of Mindanao",
+    "note": "This retelling follows the Bukidnon version in Mabel Cook Cole’s 1916 collection. The giant crab, three-layer raft, and rattan tether are features of that version.",
+    "alt": "Floodwater surging between green hills",
+    "body": [
+      "A wise man once told the people to build a large raft. They cut down trees and laid out the logs in three layers. They tied those layers tightly together. They also drove a large pole into the ground and tied the raft to it with a long rattan cord.",
+      "About a month later, an enormous crab crawled into the sea. As it slipped beneath the surface, so much water spilled out that it rushed across the land. Foaming water came pouring down from the hills. The sea rose higher and higher until even the mountaintops disappeared.",
+      "The raft lifted from the ground. The people and animals aboard were safe as the water swept around them. The waves could carry the raft only as far as the rattan cord would reach.",
+      "At last the water went down, and the raft touched land again. The survivors found themselves close to their old home. The raft had held together, and so had the long cord that kept it from drifting away. In the story, the people on the raft were the only ones left on earth."
+    ],
+    "audio": "bukidnon-flood-en.mp3",
+    "quiz": [
+      {
+        "question": "What happened about a month before the flood?",
+        "choices": ["A wise man asked the people to build a raft", "The sea swallowed the highest mountaintops", "A giant crab crawled under the water"],
+        "answer": 0,
+        "explanation": "The people already had their raft ready when the flood arrived."
+      },
+      {
+        "question": "What caused the sea to spill across the land?",
+        "choices": ["A giant tree fell into the sea", "An enormous crab crawled into the sea", "The people pushed the raft into the sea"],
+        "answer": 1,
+        "explanation": "The crab was so large that it pushed the water out as it climbed in."
+      },
+      {
+        "question": "Why did the raft land close to the people's old home?",
+        "choices": ["The crab pushed it back", "The people paddled it uphill", "A strong cord held it in place"],
+        "answer": 2,
+        "explanation": "The long rattan cord was tied to a pole in the ground, which kept the raft from drifting far."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Ang Malaking Baha sa Kuwentong Bukidnon",
+    "summary": "Umapaw ang dagat nang lumusong dito ang isang higanteng alimango. Nakaligtas ang mga tao at hayop na sumakay sa balsang may tatlong patong ng troso.",
+    "community": "Mga Bukidnon ng Mindanao",
+    "note": "Hango ito sa bersiyong Bukidnon sa aklat ni Mabel Cook Cole noong 1916. Tampok sa bersiyong iyon ang higanteng alimango, balsang may tatlong patong ng troso, at taling yantok.",
+    "alt": "Rumaragasang baha sa pagitan ng luntiang mga burol",
+    "body": [
+      "Minsan, sinabi ng isang pantas sa mga tao na gumawa sila ng malaking balsa. Pumutol sila ng mga puno at inayos ang mga troso sa tatlong patong. Tinalian nila nang mahigpit ang mga ito. Nagtulos din sila ng malaking poste sa lupa at itinali rito ang balsa gamit ang mahabang yantok.",
+      "Pagkaraan ng halos isang buwan, lumusong sa dagat ang isang napakalaking alimango. Nang lumubog ito sa tubig, umapaw ang dagat at kumalat sa lupa. Bumulwak ang mabula at malakas na agos mula sa mga burol. Lalo pang tumaas ang tubig hanggang sa matakpan pati ang mga taluktok ng bundok.",
+      "Umangat ang balsa mula sa lupa. Ligtas na nakasakay ang mga tao at hayop habang humahampas ang mga alon sa paligid nila. Itinutulak ng mga alon ang balsa, pero napipigilan ito ng mahabang tali.",
+      "Sa wakas, humupa ang tubig at sumayad muli sa lupa ang balsa. Malapit pa rin sila sa dati nilang tahanan. Buo pa rin ang balsa at matibay pa rin ang taling pumigil dito na matangay. Sa kuwentong ito, ang mga taong nasa balsa na lamang ang natira sa daigdig."
+    ],
+    "audio": "bukidnon-flood-fil.mp3",
+    "quiz": [
+      {
+        "question": "Ano ang nangyari mga isang buwan bago ang baha?",
+        "choices": ["Ipinagawa ng pantas sa mga tao ang isang balsa", "Tinakpan ng dagat ang mga taluktok ng bundok", "Lumusong sa dagat ang higanteng alimango"],
+        "answer": 0,
+        "explanation": "Handa na ang balsa ng mga tao pagdating ng baha."
+      },
+      {
+        "question": "Bakit umapaw ang dagat at kumalat ang tubig sa lupa?",
+        "choices": ["May napakalaking punong bumagsak sa dagat", "May higanteng alimangong lumusong sa dagat", "Itinulak ng mga tao ang balsa sa dagat"],
+        "answer": 1,
+        "explanation": "Napakalaki ng alimango kaya umapaw ang tubig nang lumusong ito."
+      },
+      {
+        "question": "Bakit sumayad ang balsa malapit sa dati nilang tahanan?",
+        "choices": ["Itinulak ito pabalik ng alimango", "Sinagwan ito ng mga tao paakyat ng burol", "Napigil ito ng matibay na tali"],
+        "answer": 2,
+        "explanation": "Nakakabit ang mahabang taling yantok sa poste sa lupa kaya hindi natangay nang malayo ang balsa."
+      }
+    ]
+  }
+}

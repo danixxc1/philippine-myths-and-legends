@@ -1,0 +1,27 @@
+---
+import { locales } from '../../../lib/catalog.mjs';
+import type { Locale } from '../../../lib/catalog.mjs';
+import { otherLocale, searchPath, words } from '../../../lib/locale';
+import { stories } from '../../../lib/stories';
+import Frame from '../../../layouts/Frame.astro';
+import StoryCard from '../../../components/StoryCard.astro';
+import Icon from '../../../components/Icon.astro';
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+const t = words[locale];
+---
+<Frame {locale} title={t.search} otherPath={searchPath(otherLocale(locale))}>
+  <section class="wrapper section-pad catalog" data-search>
+    <h1>{t.search}</h1>
+    <div class="search-form" data-search-form hidden>
+      <label for="story-search">{t.searchLabel}</label>
+      <div class="search-field"><Icon name="search" /><input type="search" id="story-search" placeholder={t.searchPlaceholder} data-search-input /></div>
+      <p role="status" data-result-count data-template={t.matches}>{t.matches.replace('{count}', String(stories.length))}</p>
+    </div>
+    <p class="empty-state" data-no-results hidden>{t.noMatches}</p>
+    <ul class="story-list catalog-list" role="list" aria-label={t.browse}>{stories.map((entry) => <StoryCard {entry} {locale} searchable />)}</ul>
+  </section>
+</Frame>

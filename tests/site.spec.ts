@@ -1,0 +1,179 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { readdirSync, readFileSync } from 'node:fs';
+
+const records = new URL('../content/stories/', import.meta.url);
+const published = readdirSync(records).filter((file) => file.endsWith('.json')).map((file) =>
+  JSON.parse(readFileSync(new URL(file, records), 'utf8')),
+).filter((entry) => entry.published);
+const sample = published.find((entry) => entry.slug === 'mariang-makiling') ?? published[0];
+const storyPath = sample ? `/en/stories/${sample.slug}/` : '/en/stories/';
+
+test('explores an island, changes category, and reads the story in Filipino', async ({ page }) => {
+  await page.goto('/');
+  const map = page.getByRole('navigation', { name: 'Island destinations' });
+  await map.getByRole('link', { name: 'Luzon', exact: true }).click();
+  await expect(page).toHaveURL('/en/luzon/myths/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Mythology' })).toBeVisible();
+
+  const categories = page.getByRole('navigation', { name: 'Story categories' });
+  await categories.getByRole('link', { name: 'Legends', exact: true }).click();
+  await expect(page).toHaveURL('/en/luzon/legends/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Legends' })).toBeVisible();
+
+  const legend = published.find((entry) => entry.island === 'luzon' && entry.category === 'legends');
+  if (!legend) {
+    await expect(page.getByText('This collection has no published stories yet.')).toBeVisible();
+    return;
+  }
+  const legendPath = `/en/stories/${legend.slug}/`;
+  const storyLink = page.locator(`a.story-card-link[href="${legendPath}"]`);
+  await expect(storyLink).toHaveCount(1);
+  await storyLink.click();
+  await expect(page).toHaveURL(legendPath);
+  await expect(page.getByRole('heading', { level: 1, name: legend.en.title })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Read this page in Filipino' }).click();
+  await expect(page).toHaveURL(`/fil/stories/${legend.slug}/`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
+  await expect(page.getByRole('heading', { name: 'Ang kuwento', exact: true })).toBeVisible();
+});
+
+test('grades story answers, then resets the quiz for another attempt', async ({ page }) => {
+  test.skip(!sample, 'Requires one published story.');
+  await page.goto(storyPath);
+  const quiz = page.locator('[data-quiz]');
+  const questions = quiz.locator('fieldset');
+  const score = quiz.locator('[data-quiz-score]');
+  const checkAnswers = quiz.getByRole('button', { name: 'Check answers' });
+  await expect(questions).toHaveCount(3);
+  await expect(score).toHaveAttribute('role', 'status');
+
+  await checkAnswers.click();
+  await expect(score).toHaveText('Choose an answer for every question.');
+  await expect(questions.first().getByRole('radio').first()).toBeFocused();
+
+  for (const [index, item] of sample.en.quiz.entries()) {
+    const choice = index === 1 ? (item.answer + 1) % item.choices.length : item.answer;
+    await questions.nth(index).getByRole('radio').nth(choice).check();
+  }
+  await checkAnswers.click();
+  await expect(score).toHaveText('2 of 3 correct');
+
+  await quiz.getByRole('button', { name: 'Try again' }).click();
+  await expect(quiz.locator('input[type="radio"]:checked')).toHaveCount(0);
+  await expect(score).toBeEmpty();
+  await expect(questions.first().getByRole('radio').first()).toBeFocused();
+
+  for (const [index, item] of sample.en.quiz.entries()) {
+    await questions.nth(index).getByRole('radio').nth(item.answer).check();
+  }
+  await checkAnswers.click();
+  await expect(score).toHaveText('3 of 3 correct');
+});
+
+test('filters stories by title and recovers from an empty search', async ({ page }) => {
+  test.skip(!sample, 'Requires one published story.');
+  await page.goto('/en/stories/');
+  const search = page.locator('#story-search');
+  const results = page.locator('[data-search-item]:visible');
+  const empty = page.locator('[data-no-results]');
+  await expect(search).toBeVisible();
+  await expect(results.first()).toBeVisible();
+  const initialCount = await results.count();
+
+  await search.fill(sample.en.title);
+  await expect(results.locator(`a[href="${storyPath}"]`)).toBeVisible();
+
+  await search.fill('zzzz-no-such-story');
+  await expect(results).toHaveCount(0);
+  await expect(empty).toBeVisible();
+
+  await search.clear();
+  await expect(results).toHaveCount(initialCount);
+  await expect(empty).toBeHidden();
+});
+
+test('serves every localized story and its narration, with the expected release headers', async ({ request }) => {
+  for (const locale of ['en', 'fil']) {
+    for (const island of ['luzon', 'visayas', 'mindanao']) {
+      for (const category of ['myths', 'legends']) {
+        expect((await request.get(`/${locale}/${island}/${category}/`)).status()).toBe(200);
+      }
+    }
+    for (const entry of published) {
+      const story = await request.get(`/${locale}/stories/${entry.slug}/`);
+      expect(story.status()).toBe(200);
+      expect(await story.text()).toContain(`lang="${locale}"`);
+      expect(story.headers()['content-security-policy']).toContain("script-src 'self'");
+      const narration = await request.get(`/media/stories/${entry[locale].audio}`, {
+        headers: { Range: 'bytes=0-511' },
+      });
+      expect(narration.ok()).toBe(true);
+      expect(narration.headers()['content-type']).toContain('audio/mpeg');
+    }
+  }
+  expect((await request.get('/fil/stories/missing-test-story/')).status()).toBe(404);
+  expect((await request.get('/.pages.yml')).status()).toBe(404);
+});
+
+test('persists reading choices and keeps the local narration playable', async ({ page }) => {
+  test.skip(!sample, 'Requires one published story.');
+  await page.goto(storyPath);
+  await page.getByLabel('Reading options').click();
+  await page.getByLabel('Larger text').check();
+  await page.getByLabel('High contrast').check();
+  await page.getByLabel('Reduce motion').check();
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/reading-large/);
+  await expect(page.locator('html')).toHaveClass(/reading-contrast/);
+  await expect(page.locator('html')).toHaveClass(/reading-motion/);
+  const seconds = await page.locator('audio').evaluate((audio) => new Promise<number>((resolve, reject) => {
+    audio.addEventListener('loadedmetadata', () => resolve(audio.duration), { once: true });
+    audio.addEventListener('error', () => reject(audio.error), { once: true });
+    audio.preload = 'metadata';
+    audio.load();
+  }));
+  expect(seconds).toBeGreaterThan(20);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('keeps the story, language switch, and quiz answers readable', async ({ page }) => {
+    test.skip(!sample, 'Requires one published story.');
+    await page.goto(storyPath);
+    await expect(page.getByRole('heading', { name: 'The story', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Read this page in Filipino' })).toBeVisible();
+    const answer = page.getByText('Show answer', { exact: true }).first();
+    await expect(answer).toBeVisible();
+    await answer.click();
+    await expect(answer.locator('..')).toHaveAttribute('open', '');
+  });
+});
+
+const pages = [
+  { name: 'home', path: '/' },
+  { name: 'category', path: '/en/luzon/myths/' },
+  ...(sample ? [{ name: 'story', path: storyPath }] : []),
+  { name: 'search', path: '/en/stories/' },
+];
+
+for (const { name, path } of pages) {
+  test(`${name} fits the viewport and passes automated accessibility checks`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.ok()).toBe(true);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    const overflow = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    });
+    expect(overflow, 'Horizontal document overflow in pixels').toBeLessThanOrEqual(0);
+
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+      .analyze();
+    const failures = violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }));
+    expect(failures).toEqual([]);
+  });
+}

@@ -1,0 +1,105 @@
+{
+  "slug": "mount-kanlaon",
+  "island": "visayas",
+  "category": "legends",
+  "published": true,
+  "order": 1,
+  "sources": [
+    {
+      "label": "Department of Education, Alamat ng Bundok Kanlaon, Filipino 7 teacher’s note",
+      "url": "https://www.deped.gov.ph/wp-content/uploads/RTP_FIL-7-Q2-TN-7-FINAL.pdf"
+    }
+  ],
+  "image": "mount-kanlaon.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "The Legend of Mount Kanlaon",
+    "summary": "Kan asks some unlikely allies for help when a seven-headed serpent threatens the villages of Negros.",
+    "community": "Negros Occidental",
+    "note": "This retelling follows the Negros Occidental version in the Department of Education’s Filipino 7 teacher’s note. In this telling, the mountain’s name joins the names of Kan and Haring Laon.",
+    "alt": "Kan faces a seven-headed serpent on a mountain in Negros.",
+    "body": [
+      "In Negros Occidental, people once lived in peace under Haring Laon, a kind and fair king. Then a huge serpent with seven heads burst out of the earth. Before long, the crops were burned and the water was unsafe to drink. The king sent warriors to stop the serpent, but none could get close.",
+      "A young man named Kan asked the king for his blessing. Kan could speak to animals and insects, and he had a plan. With Haring Laon’s blessing, he called on ants, wasps, and crows. The ants bit the serpent, the wasps stung it, and the crows swooped at its face. With all seven heads distracted, Kan moved in and struck at them one by one until the serpent fell.",
+      "People cheered when the danger was over. They wanted to remember both the courage of Kan and the kindness of Haring Laon. They joined the two names and called the mountain Kanlaon. In the legend, their spirits still watch over it."
+    ],
+    "audio": "mount-kanlaon-en.mp3",
+    "quiz": [
+      {
+        "question": "What could Kan do that helped him gather allies?",
+        "choices": [
+          "He could call rain from the mountain.",
+          "He could speak to animals and insects.",
+          "He could disappear among the rocks."
+        ],
+        "answer": 1,
+        "explanation": "Kan could talk to ants, wasps, and crows and ask them to help."
+      },
+      {
+        "question": "How did Kan’s allies help him get close to the serpent?",
+        "choices": [
+          "They hid Kan from Haring Laon.",
+          "They blocked the path to the villages.",
+          "They kept the serpent busy while Kan moved in."
+        ],
+        "answer": 2,
+        "explanation": "The ants, wasps, and crows distracted the serpent so Kan could get close."
+      },
+      {
+        "question": "Whose names come together in the name Kanlaon?",
+        "choices": [
+          "Kan and Haring Laon",
+          "Kan and one of the warriors",
+          "Two of Haring Laon’s warriors"
+        ],
+        "answer": 0,
+        "explanation": "The people named the mountain after Kan’s courage and Haring Laon’s kindness."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Ang Alamat ng Bundok Kanlaon",
+    "summary": "Humingi si Kan ng tulong sa mga hayop at insekto nang pagbantaan ng ahas na may pitong ulo ang mga baryo sa Negros.",
+    "community": "Negros Occidental",
+    "note": "Batay ang salaysay na ito sa bersiyon mula sa Negros Occidental na nasa gabay ng Department of Education para sa Filipino 7. Sa kuwentong ito, pinagsama ang mga pangalan nina Kan at Haring Laon para pangalanan ang bundok.",
+    "alt": "Hinaharap ni Kan ang ahas na may pitong ulo sa isang bundok sa Negros.",
+    "body": [
+      "Noong unang panahon, payapa ang buhay sa Negros Occidental sa pamumuno ng mabait at makatarungang Haring Laon. Isang araw, lumabas sa lupa ang isang dambuhalang ulupong na may pitong ulo. Nasunog ang mga tanim at hindi na ligtas inumin ang tubig sa mga baryo. Nagpadala ang hari ng mga mandirigma, pero wala ni isa sa kanilang nakalapit sa ulupong.",
+      "Humingi ng basbas sa hari ang binatang si Kan. Marunong siyang makipag-usap sa mga hayop at insekto, at may naisip siyang paraan. Nang pumayag ang hari, tinawag ni Kan ang mga langgam, putakti, at uwak. Kinagat ng mga langgam ang ulupong, tinibo ng mga putakti, at sinugod ng mga uwak ang mukha nito. Habang nalilito ang ulupong, nakalapit si Kan at isa-isa niyang tinaga ang mga ulo hanggang sa bumagsak ito.",
+      "Nagdiwang ang mga tao nang matapos ang panganib. Nais nilang alalahanin ang tapang ni Kan at ang kabutihan ni Haring Laon. Pinagsama nila ang dalawang pangalan at tinawag na Kanlaon ang bundok. Ayon sa alamat, patuloy itong binabantayan ng kanilang mga espiritu."
+    ],
+    "audio": "mount-kanlaon-fil.mp3",
+    "quiz": [
+      {
+        "question": "Anong kakayahan ang ginamit ni Kan para makahanap ng mga kakampi?",
+        "choices": [
+          "Kaya niyang magpababa ng ulan mula sa bundok.",
+          "Kaya niyang makipag-usap sa mga hayop at insekto.",
+          "Kaya niyang biglang maglaho sa gitna ng mga bato."
+        ],
+        "answer": 1,
+        "explanation": "Nakakausap ni Kan ang mga langgam, putakti, at uwak kaya nakahingi siya ng tulong sa kanila."
+      },
+      {
+        "question": "Paano tinulungan ng mga kakampi si Kan na makalapit sa ulupong?",
+        "choices": [
+          "Itinago nila si Kan kay Haring Laon.",
+          "Hinarangan nila ang daan patungo sa mga baryo.",
+          "Ginulo nila ang ulupong habang papalapit si Kan."
+        ],
+        "answer": 2,
+        "explanation": "Dahil sa mga langgam, putakti, at uwak, nalito ang ulupong at nakalapit si Kan."
+      },
+      {
+        "question": "Kaninong mga pangalan ang pinagsama para mabuo ang pangalang Kanlaon?",
+        "choices": [
+          "Kan at Haring Laon",
+          "Kan at isang mandirigma",
+          "Dalawang mandirigma ni Haring Laon"
+        ],
+        "answer": 0,
+        "explanation": "Pinangalanan ng mga tao ang bundok bilang pagkilala sa tapang ni Kan at kabutihan ni Haring Laon."
+      }
+    ]
+  }
+}

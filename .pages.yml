@@ -1,0 +1,139 @@
+media:
+  input: content/media
+  output: /media/stories
+  extensions: [webp, png, jpg, jpeg, mp3]
+  rename: false
+
+components:
+  translation:
+    type: object
+    fields:
+      - name: title
+        label: Title
+        type: string
+      - name: summary
+        label: Summary
+        type: text
+      - name: community
+        label: Community or place
+        type: string
+      - name: note
+        label: Source and variant note
+        type: text
+      - name: alt
+        label: Image description
+        type: string
+      - name: body
+        label: Story paragraphs
+        type: text
+        list: true
+      - name: audio
+        label: MP3 filename
+        type: string
+        pattern: '^[a-z0-9][a-z0-9-]*\.mp3$'
+        description: Upload in Media, then enter the exact filename including .mp3.
+      - name: quiz
+        label: Quiz
+        type: object
+        list:
+          max: 3
+          collapsible:
+            summary: '{question}'
+        fields:
+          - name: question
+            label: Question
+            type: string
+          - name: choices
+            label: Answer choices
+            type: string
+            list:
+              max: 3
+          - name: answer
+            label: Correct answer index
+            type: number
+            options:
+              min: 0
+              max: 2
+            description: Enter 0 for the first choice, 1 for the second, or 2 for the third.
+          - name: explanation
+            label: Answer explanation
+            type: text
+
+content:
+  - name: stories
+    label: Stories
+    type: collection
+    path: content/stories
+    format: json
+    subfolders: false
+    filename:
+      template: '{fields.slug}.json'
+      field: false
+    operations:
+      rename: false
+    view:
+      primary: slug
+      fields: [slug, island, category, published]
+    fields:
+      - name: slug
+        label: Story slug
+        type: string
+        required: true
+        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        description: Use lowercase letters, digits, and single hyphens. Keep this slug after saving.
+      - name: published
+        label: Published in the next release
+        type: boolean
+        required: true
+        default: false
+      - name: island
+        label: Island group
+        type: select
+        options:
+          values:
+            - name: luzon
+              label: Luzon
+            - name: visayas
+              label: Visayas
+            - name: mindanao
+              label: Mindanao
+      - name: category
+        label: Category
+        type: select
+        options:
+          values:
+            - name: myths
+              label: Myth
+            - name: legends
+              label: Legend
+      - name: order
+        label: Display order
+        type: number
+        options:
+          min: 1
+        description: Enter a positive whole number.
+      - name: sources
+        label: Sources
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Source name
+            type: string
+          - name: url
+            label: Source URL
+            type: string
+      - name: image
+        label: Illustration filename
+        type: string
+        pattern: '^[a-z0-9][a-z0-9-]*\.(webp|png|jpe?g)$'
+        description: Upload in Media, then enter the exact filename including its extension.
+      - name: imageCredit
+        label: Illustration credit
+        type: string
+      - name: en
+        label: English
+        component: translation
+      - name: fil
+        label: Filipino
+        component: translation

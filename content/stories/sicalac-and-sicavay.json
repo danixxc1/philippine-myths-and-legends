@@ -1,0 +1,105 @@
+{
+  "slug": "sicalac-and-sicavay",
+  "island": "visayas",
+  "category": "myths",
+  "published": true,
+  "order": 2,
+  "sources": [
+    {
+      "label": "Miguel de Loarca, Relacion de las Yslas Filipinas (1582), Chapter Seven, Project Gutenberg",
+      "url": "https://www.gutenberg.org/cache/epub/16501/pg16501-images.html"
+    }
+  ],
+  "image": "sicalac-and-sicavay.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "Sicalac and Sicavay",
+    "summary": "A reed splits open, and the first two people turn to the sea, the sky, and the earth for advice.",
+    "community": "Visayan coastal people called Yligueynes in Loarca’s account",
+    "note": "Miguel de Loarca recorded this coastal Visayan account in 1582. In this version, the reed splits as it grows, and the earthquake advises the pair.",
+    "alt": "Sicalac and Sicavay stand beside a split reed near the coast.",
+    "body": [
+      "In an old story from the Visayan coast, the sky and earth had always been there. So had two gods, Captan and Maguayen. The wind from the land married the wind from the sea. From the land wind came a reed, and Captan took it and planted it.",
+      "The stalk grew until it split into two. One part became a man named Sicalac. The other became a woman named Sicavay. They were the only people in the world. Sicalac asked Sicavay to marry him, but she said no. Only one joint in the reed had separated them, so she thought of him as her brother.",
+      "They agreed to ask for advice. First they turned to the creatures in the sea, then to the doves in the sky. Finally they asked the earthquake. It told the pair that if they married, people could fill the earth. Sicalac and Sicavay married, and their first children were named Sibo and Samar."
+    ],
+    "audio": "sicalac-and-sicavay-en.mp3",
+    "quiz": [
+      {
+        "question": "What did Captan plant?",
+        "choices": [
+          "A shell carried by the sea wind",
+          "A seed brought down by a dove",
+          "A reed that came from the land wind"
+        ],
+        "answer": 2,
+        "explanation": "The land wind brought forth the reed, and Captan planted it."
+      },
+      {
+        "question": "How did Sicalac and Sicavay come into the world?",
+        "choices": [
+          "They came from two pieces of one reed.",
+          "They came from two separate reeds.",
+          "They washed ashore after a strong wind."
+        ],
+        "answer": 0,
+        "explanation": "The same reed split in two as it grew, and each part became a person."
+      },
+      {
+        "question": "Who gave the two people their final advice?",
+        "choices": [
+          "The doves in the sky",
+          "The earthquake",
+          "The creatures in the sea"
+        ],
+        "answer": 1,
+        "explanation": "After asking the sea creatures and the doves, they heard from the earthquake."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Sina Sicalac at Sicavay",
+    "summary": "Nang mabiyak ang isang tambo, lumitaw ang unang dalawang tao. Sa dagat, langit, at lupa sila humingi ng payo.",
+    "community": "Mga taga-baybayin sa Visayas na tinawag na Yligueynes sa tala ni Loarca",
+    "note": "Itinala ni Miguel de Loarca ang salaysay na ito mula sa baybayin ng Visayas noong 1582. Sa bersiyong ito, nabiyak ang tambo habang lumalaki at ang lindol ang nagpayo sa dalawa.",
+    "alt": "Nakatayo sina Sicalac at Sicavay sa tabi ng biyak na tambo malapit sa baybayin.",
+    "body": [
+      "Sa isang matandang kuwento mula sa baybayin ng Visayas, naroon na noon pa man ang langit at lupa. Naroon na rin ang dalawang diyos na sina Captan at Maguayen. Nagpakasal ang hanging mula sa lupa at ang hanging mula sa dagat. Mula sa hangin ng lupa, lumitaw ang isang tambo. Kinuha ito ni Captan at itinanim.",
+      "Lumaki ang tangkay ng tambo hanggang sa mahati ito sa dalawa. Ang isang bahagi ay naging lalaking nagngangalang Sicalac. Ang isa ay naging babaeng nagngangalang Sicavay. Sila lamang ang tao sa mundo. Inaya ni Sicalac si Sicavay na magpakasal, pero tumanggi siya. Iisang buko lang ng tambo ang pagitan nila, kaya kapatid ang turing niya kay Sicalac.",
+      "Napagkasunduan nilang humingi ng payo. Una nilang tinanong ang mga nilalang sa dagat. Sunod nilang nilapitan ang mga kalapati sa langit. Sa huli, tinanong nila ang lindol. Sinabi nitong kung magpapakasal sila, dadami ang mga tao sa daigdig. Nagpakasal sina Sicalac at Sicavay, at pinangalanan nilang Sibo at Samar ang una nilang mga anak."
+    ],
+    "audio": "sicalac-and-sicavay-fil.mp3",
+    "quiz": [
+      {
+        "question": "Ano ang itinanim ni Captan?",
+        "choices": [
+          "Kabibeng tinangay ng hangin mula sa dagat",
+          "Butong dinala ng kalapati",
+          "Tambong nagmula sa hangin ng lupa"
+        ],
+        "answer": 2,
+        "explanation": "Mula sa hanging galing sa lupa ang tambong itinanim ni Captan."
+      },
+      {
+        "question": "Paano lumitaw sa mundo sina Sicalac at Sicavay?",
+        "choices": [
+          "Nagmula sila sa dalawang bahagi ng iisang tambo.",
+          "Nagmula sila sa dalawang magkaibang tambo.",
+          "Napadpad sila sa baybayin matapos ang malakas na hangin."
+        ],
+        "answer": 0,
+        "explanation": "Nahati ang iisang tambo habang lumalaki. Naging tao ang bawat bahagi nito."
+      },
+      {
+        "question": "Sino ang huli nilang hiningan ng payo?",
+        "choices": [
+          "Ang mga kalapati sa langit",
+          "Ang lindol",
+          "Ang mga nilalang sa dagat"
+        ],
+        "answer": 1,
+        "explanation": "Pagkatapos nilang tanungin ang mga nilalang sa dagat at mga kalapati, pinakinggan nila ang lindol."
+      }
+    ]
+  }
+}

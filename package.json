@@ -1,0 +1,28 @@
+{
+  "name": "philippine-myths-and-legends",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0 <25" },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "test": "node --test tests/catalog.test.mjs",
+    "build": "astro build && node scripts/copy-story-media.mjs",
+    "release": "node scripts/check-release.mjs && npm run build",
+    "preview": "node scripts/preview.mjs",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "astro": "7.4.12",
+    "@fontsource/atkinson-hyperlegible-next": "^5.2.0",
+    "@fontsource/silkscreen": "^5.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.51.0",
+    "sirv": "^3.0.2",
+    "typescript": "^5.9.3"
+  }
+}

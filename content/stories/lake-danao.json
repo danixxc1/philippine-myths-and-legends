@@ -1,0 +1,105 @@
+{
+  "slug": "lake-danao",
+  "island": "visayas",
+  "category": "legends",
+  "published": true,
+  "order": 2,
+  "sources": [
+    {
+      "label": "Province of Southern Leyte, Lake Danao, San Juan",
+      "url": "https://southernleyte.gov.ph/san-juan/san-juan-tourism-site/lake-danao-2/"
+    }
+  ],
+  "image": "lake-danao.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "The Legend of Lake Danao",
+    "summary": "High on Mount Cabalian, a blue lake keeps the memory of a woman named Danao.",
+    "community": "San Juan, Southern Leyte",
+    "note": "This version is shared by the Province of Southern Leyte in its account of Lake Danao, the crater lake of Mount Cabalian in San Juan. Danao, Datu Toktok, and Magkasa are the central figures.",
+    "alt": "A calm blue lake lies high on a forested mountain.",
+    "body": [
+      "Long ago, Danao and her husband, Datu Toktok, lived high on Mount Cabalian. Toktok had a staff called a sungkod, said to be the source of his power. The people below called the peak where they lived Kang Toktok, which means that it belonged to Toktok.",
+      "One evening, Toktok’s friend Magkasa took Danao away against her will. Toktok thought that Danao had chosen to leave. The mountain shook as lightning flashed across the sky. As Magkasa crossed the next peak with Danao, lightning struck him, and Danao fell from the steep mountainside.",
+      "Before she died, Danao told Toktok what had happened. At last he understood how wrong he had been about her. He asked the gods to take care of her in their mountain home. Then the peak next to Kang Toktok disappeared. In its place lay a blue lake. The people called it Lake Danao so that her name would be remembered."
+    ],
+    "audio": "lake-danao-en.mp3",
+    "quiz": [
+      {
+        "question": "What was the sungkod in the legend?",
+        "choices": [
+          "Toktok’s staff, said to hold his power",
+          "The house at the top of the mountain",
+          "The path that led across the second peak"
+        ],
+        "answer": 0,
+        "explanation": "Toktok’s staff was called a sungkod and was said to be the source of his power."
+      },
+      {
+        "question": "What did Toktok learn when he finally listened to Danao?",
+        "choices": [
+          "She had gone looking for the staff.",
+          "Magkasa had taken her against her will.",
+          "She had chosen to go to the next peak alone."
+        ],
+        "answer": 1,
+        "explanation": "Danao told Toktok that Magkasa had taken her. Toktok realized he was wrong about her."
+      },
+      {
+        "question": "Why did the people call the lake Danao?",
+        "choices": [
+          "Danao meant blue water in the story.",
+          "Danao was the name of Toktok’s staff.",
+          "They wanted to remember Danao."
+        ],
+        "answer": 2,
+        "explanation": "The lake’s name kept the memory of Danao alive."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Ang Alamat ng Lawa ng Danao",
+    "summary": "Sa taas ng Bundok Cabalian, isang bughaw na lawa ang nagpapaalala sa isang babaeng nagngangalang Danao.",
+    "community": "San Juan, Katimugang Leyte",
+    "note": "Mula ang bersiyong ito sa salaysay ng Pamahalaang Panlalawigan ng Katimugang Leyte tungkol sa Lawa ng Danao, ang lawa sa bunganga ng Bundok Cabalian sa San Juan. Sina Danao, Datu Toktok, at Magkasa ang mga pangunahing tauhan.",
+    "alt": "Makikita ang payapang bughaw na lawa sa mataas na bundok na nababalutan ng gubat.",
+    "body": [
+      "Noong unang panahon, nakatira si Danao at ang asawa niyang si Datu Toktok sa mataas na bahagi ng Bundok Cabalian. May tungkod si Toktok na tinatawag na sungkod. Sinasabing dito nanggagaling ang kapangyarihan niya. Kang Toktok ang tawag ng mga taga-kapatagan sa tuktok na tinitirhan nila. Ibig sabihin, pag-aari ito ni Toktok.",
+      "Isang gabi, sapilitang dinala si Danao ni Magkasa, kaibigan ni Toktok. Inakala ni Toktok na kusang umalis si Danao. Yumanig ang bundok habang sunod-sunod ang pagkidlat. Nang dumaan sina Magkasa at Danao sa katabing tuktok, tinamaan ng kidlat si Magkasa at nahulog si Danao sa bangin.",
+      "Bago mamatay si Danao, sinabi niya kay Toktok ang nangyari. Saka naunawaan ni Toktok na mali ang hinala niya. Nakiusap siya sa mga diyos na kupkupin si Danao sa tahanan nila sa bundok. Naglaho ang tuktok na katabi ng Kang Toktok, at isang bughaw na lawa ang pumalit dito. Tinawag ito ng mga tao na Lawa ng Danao para patuloy nila siyang maalala."
+    ],
+    "audio": "lake-danao-fil.mp3",
+    "quiz": [
+      {
+        "question": "Ano ang sungkod sa alamat?",
+        "choices": [
+          "Ang tungkod na pinagmumulan daw ng kapangyarihan ni Toktok",
+          "Ang bahay sa tuktok ng bundok",
+          "Ang daang tumatawid sa ikalawang tuktok"
+        ],
+        "answer": 0,
+        "explanation": "Sungkod ang tawag sa tungkod na sinasabing nagbibigay ng kapangyarihan kay Toktok."
+      },
+      {
+        "question": "Ano ang nalaman ni Toktok nang mapakinggan niya si Danao?",
+        "choices": [
+          "Umalis si Danao para hanapin ang tungkod.",
+          "Sapilitang dinala ni Magkasa si Danao.",
+          "Pinili ni Danao na pumunta sa katabing tuktok nang mag-isa."
+        ],
+        "answer": 1,
+        "explanation": "Sinabi ni Danao na sapilitan siyang dinala ni Magkasa, kaya naunawaan ni Toktok na mali ang hinala niya."
+      },
+      {
+        "question": "Bakit tinawag ng mga tao na Danao ang lawa?",
+        "choices": [
+          "Bughaw na tubig ang ibig sabihin ng Danao sa kuwento.",
+          "Danao ang tawag sa tungkod ni Toktok.",
+          "Gusto nilang maalala si Danao."
+        ],
+        "answer": 2,
+        "explanation": "Ipinangalan ng mga tao ang lawa kay Danao para patuloy nila siyang maalala."
+      }
+    ]
+  }
+}

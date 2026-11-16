@@ -1,0 +1,36 @@
+---
+import type { Locale, Question } from '../lib/catalog.mjs';
+import { words } from '../lib/locale';
+interface Props { questions: Question[]; locale: Locale }
+const { questions, locale } = Astro.props;
+const t = words[locale];
+---
+<section class="quiz-panel" aria-labelledby="quiz-title">
+  <h2 id="quiz-title">{t.quiz}</h2>
+  <form data-quiz data-score-template={t.score} data-correct={t.correct} data-incorrect={t.incorrect} data-incomplete={t.selectAnswers} hidden>
+    <p>{t.quizTip}</p>
+    {questions.map((item, index) => (
+      <fieldset data-answer={item.answer}>
+        <legend>{index + 1}. {item.question}</legend>
+        {item.choices.map((choice, number) => (
+          <label><input type="radio" name={`question-${index}`} value={number} /> <span>{choice}</span></label>
+        ))}
+        <p class="quiz-feedback" data-feedback data-explanation={item.explanation} hidden></p>
+      </fieldset>
+    ))}
+    <div class="quiz-actions">
+      <button type="submit" class="button button-dark">{t.check}</button>
+      <button class="button button-ghost" type="reset" data-reset hidden>{t.retry}</button>
+      <p data-quiz-score role="status"></p>
+    </div>
+  </form>
+  <noscript>
+    <ol>{questions.map((item) => (
+      <li>
+        {item.question}
+        <ul>{item.choices.map((choice) => <li>{choice}</li>)}</ul>
+        <details><summary>{locale === 'en' ? 'Show answer' : 'Ipakita ang sagot'}</summary><p>{item.choices[item.answer]}. {item.explanation}</p></details>
+      </li>
+    ))}</ol>
+  </noscript>
+</section>

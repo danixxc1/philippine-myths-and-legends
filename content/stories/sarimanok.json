@@ -1,0 +1,87 @@
+{
+  "slug": "sarimanok",
+  "island": "mindanao",
+  "category": "legends",
+  "published": true,
+  "order": 2,
+  "sources": [
+    {
+      "label": "Bangsamoro Government, Sarimanok Rising",
+      "url": "https://bangsamoro.gov.ph/news/latest-news/sarimanok-rising-the-colorful-culture-of-Maranaos/"
+    },
+    {
+      "label": "Reuben Ramas Cañete, Maranao Sarimanok sculpture and iconography",
+      "url": "https://ejournal.um.edu.my/index.php/BRJ/article/download/16740/9878/33315#page=17"
+    }
+  ],
+  "image": "sarimanok.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "The Sarimanok and the Brothers’ Promise",
+    "summary": "Two brothers promise to protect each other. A rooster called the itotoro keeps them connected across the human and spirit worlds.",
+    "community": "Maranao people of the Lake Lanao region",
+    "note": "This telling follows the version shared by the Bangsamoro Government, in which a rooster links the Seen and the Unseen. Maranao artists often depict the colorful Sarimanok with a fish.",
+    "alt": "Sarimanok with brightly colored feathers and a sweeping tail",
+    "body": [
+      "Long ago, the hero Rajah Indarapatra married Putri, a spirit of the water. They had two sons. In this Maranao story, one is called the Seen and the other the Unseen. The Seen became an ancestor of the Maranao people. The Unseen became a spirit they could call on in ceremonies.",
+      "The brothers knew that harmful spirits could bring illness. Each promised to help keep the other safe. Their promise reached across two worlds, the world of people and the world of spirits.",
+      "A rooster called the itotoro had a special part to play. The Seen and his people looked after the bird. Through it, they stayed connected to the Unseen and the world of spirits. The rooster helped keep that bond alive.",
+      "This is one of the stories told about the Sarimanok. The bird, with its many-colored feathers, is a symbol of good fortune in Maranao art."
+    ],
+    "audio": "sarimanok-en.mp3",
+    "quiz": [
+      {
+        "question": "What did the brothers promise each other?",
+        "choices": ["To find their mother by the water", "To protect each other from harmful spirits", "To teach each other how to care for a bird"],
+        "answer": 1,
+        "explanation": "They wanted to keep each other safe from spirits that could bring illness."
+      },
+      {
+        "question": "Who looked after the itotoro?",
+        "choices": ["Putri and her husband", "The Unseen and the spirits", "The Seen and his people"],
+        "answer": 2,
+        "explanation": "The Seen and the Maranao people cared for the rooster."
+      },
+      {
+        "question": "Why was the itotoro important to the brothers’ promise?",
+        "choices": ["It linked the world of people with the world of spirits", "It taught the brothers to find their way across the water", "It warned the brothers when a storm was on its way"],
+        "answer": 0,
+        "explanation": "The bird kept the Seen and his people connected to the Unseen."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Ang Sarimanok at ang Pangako ng Magkapatid",
+    "summary": "Nangako ang magkapatid na poprotektahan nila ang isa’t isa. Pinag-uugnay sila ng tandang na tinatawag na itotoro, mula sa daigdig ng tao hanggang sa daigdig ng mga espiritu.",
+    "community": "Mga Maranao sa paligid ng Lawa ng Lanao",
+    "note": "Hango ito sa bersiyong ibinahagi ng Pamahalaang Bangsamoro, kung saan tandang ang nag-uugnay sa Nakikita at sa Di-Nakikita. Madalas ilarawan ng mga artistang Maranao ang makulay na Sarimanok na may kasamang isda.",
+    "alt": "Sarimanok na may makukulay na balahibo at mahabang nakakurba na buntot",
+    "body": [
+      "Noong unang panahon, pinakasalan ng bayaning si Rajah Indarapatra si Putri, isang diwata ng tubig. Nagkaroon sila ng dalawang anak na lalaki. Sa kuwentong ito ng mga Maranao, tinawag na Nakikita ang isa at Di-Nakikita ang isa pa. Naging ninuno ng mga Maranao ang Nakikita. Naging espiritu naman ang Di-Nakikita na maaari nilang tawagin sa mga seremonya.",
+      "Alam ng magkapatid na may masasamang espiritung nagdadala ng sakit. Nangako silang poprotektahan ang isa’t isa. Umabot ang pangako nila sa dalawang daigdig, ang daigdig ng mga tao at ang daigdig ng mga espiritu.",
+      "May mahalagang tungkulin ang tandang na tinatawag na itotoro. Inalagaan ito ng Nakikita at ng kanyang mga kababayan. Sa tulong ng ibon, napanatili nila ang ugnayan sa Di-Nakikita at sa daigdig ng mga espiritu.",
+      "Isa ito sa mga kuwento tungkol sa Sarimanok. Sa sining ng mga Maranao, ang ibong ito na may makukulay na balahibo ay sagisag ng magandang kapalaran."
+    ],
+    "audio": "sarimanok-fil.mp3",
+    "quiz": [
+      {
+        "question": "Ano ang ipinangako ng magkapatid sa isa’t isa?",
+        "choices": ["Hahanapin nila ang kanilang ina sa tabi ng tubig", "Poprotektahan nila ang isa’t isa laban sa masasamang espiritu", "Tuturuan nila ang isa’t isa na mag-alaga ng ibon"],
+        "answer": 1,
+        "explanation": "Nais nilang ilayo ang isa’t isa sa mga espiritung nagdadala ng sakit."
+      },
+      {
+        "question": "Sino ang nag-alaga sa itotoro?",
+        "choices": ["Si Putri at ang asawa niya", "Ang Di-Nakikita at ang mga espiritu", "Ang Nakikita at ang kanyang mga kababayan"],
+        "answer": 2,
+        "explanation": "Inalagaan ang tandang ng Nakikita at ng mga Maranao."
+      },
+      {
+        "question": "Bakit mahalaga ang itotoro sa pangako ng magkapatid?",
+        "choices": ["Iniugnay nito ang daigdig ng tao sa daigdig ng mga espiritu", "Tinuruan nito ang magkapatid kung paano tumawid sa tubig", "Binalaan nito ang magkapatid kapag may paparating na bagyo"],
+        "answer": 0,
+        "explanation": "Sa tulong ng ibon, napanatili ng Nakikita at ng kanyang mga kababayan ang ugnayan sa Di-Nakikita."
+      }
+    ]
+  }
+}

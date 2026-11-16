@@ -1,0 +1,87 @@
+{
+  "slug": "daragang-magayon",
+  "island": "luzon",
+  "category": "legends",
+  "published": true,
+  "order": 2,
+  "sources": [
+    {
+      "label": "Department of Education, ‘Alamat ng Bulkang Mayon’ in the Quarter 3 lesson on written texts",
+      "url": "https://www.deped.gov.ph/wp-content/uploads/SHS_MK_Q3_LE2.pdf"
+    },
+    {
+      "label": "National Commission for Culture and the Arts, ‘Magayon Festival and All Things Beautiful in Legazpi’",
+      "url": "https://ncca.gov.ph/about-culture-and-arts/in-focus/magayon-festival-and-all-things-beautiful-in-legazpi/"
+    }
+  ],
+  "image": "daragang-magayon.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "Daragang Magayon",
+    "summary": "Daragang Magayon sets out to save someone she loves in a Bicol legend about Mayon Volcano.",
+    "community": "Bicolano tradition, Albay",
+    "note": "This version follows a Department of Education lesson that names Magayon’s beloved Pagtaring. Other tellings give him different names and describe different events before Mayon rises.",
+    "alt": "Daragang Magayon stands in the foreground with the cone of Mayon Volcano behind her.",
+    "body": [
+      "Long ago in Bicol lived Daragang Magayon, the daughter of a powerful leader. Many men hoped to marry her. She chose for herself and fell in love with Pagtaring, a warrior from another community. Pagtaring loved her too.",
+      "Some of the men who wanted to marry Magayon grew jealous. They made a plan to kill Pagtaring. When word of the plan reached Magayon, she set out to save him. She fought off the attackers and managed to reach Pagtaring. Both of them died in the fighting.",
+      "The gods grieved when they saw what had happened. In the legend, they made a mountain from the bodies of Magayon and Pagtaring. Its slopes rose to a single peak. People came to know it as Mayon Volcano.",
+      "Mayon rises above Albay today. Its nearly even slopes have made it famous. For those who tell this story, the sight of the mountain brings Magayon’s courage and the love she shared with Pagtaring to mind."
+    ],
+    "audio": "daragang-magayon-en.mp3",
+    "quiz": [
+      {
+        "question": "Who is Pagtaring in this version?",
+        "choices": ["A warrior Magayon loves.", "Magayon’s father.", "One of the jealous suitors who makes the plan."],
+        "answer": 0,
+        "explanation": "Pagtaring comes from another community, and he and Magayon fall in love."
+      },
+      {
+        "question": "Why does Magayon set out to find Pagtaring?",
+        "choices": ["She wants to introduce him to her father.", "She learns that some men plan to kill him.", "She has a message from his community."],
+        "answer": 1,
+        "explanation": "Magayon hears about the plan and sets out to save Pagtaring."
+      },
+      {
+        "question": "What do the grieving gods make in the legend?",
+        "choices": ["A river that flows through Albay.", "An island off the coast of Bicol.", "A mountain that becomes known as Mayon."],
+        "answer": 2,
+        "explanation": "The gods make the mountain after Magayon and Pagtaring die. The mountain is Mayon Volcano."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Daragang Magayon",
+    "summary": "Sinikap ni Daragang Magayon na iligtas ang kaniyang minamahal sa alamat na ito ng Bulkang Mayon mula sa Bikol.",
+    "community": "Tradisyong Bikolano, Albay",
+    "note": "Hango ito sa aralin ng Kagawaran ng Edukasyon na gumagamit ng pangalang Pagtaring para sa minamahal ni Magayon. Iba ang pangalan niya at ang mga pangyayari bago lumitaw ang Mayon sa ibang salaysay.",
+    "alt": "Nakatayo si Daragang Magayon at nasa likuran niya ang Bulkang Mayon.",
+    "body": [
+      "Noong unang panahon sa Bikol, may dalagang nagngangalang Daragang Magayon. Anak siya ng isang makapangyarihang pinuno. Maraming lalaking gustong magpakasal sa kaniya. Siya mismo ang pumili ng mamahalin niya. Iyon ay si Pagtaring, isang mandirigma mula sa ibang pamayanan. Mahal din siya ni Pagtaring.",
+      "Nainggit ang ilan sa mga manliligaw ni Magayon. Nagplano silang patayin si Pagtaring. Nang malaman ni Magayon ang balak nila, agad siyang umalis upang iligtas ang minamahal. Hinarap niya ang mga sumalakay at narating niya si Pagtaring. Pareho silang nasawi sa labanan.",
+      "Nalungkot ang mga diyos nang makita ang nangyari. Sa alamat, ginawang bundok ng mga diyos ang mga labi nina Magayon at Pagtaring. Nagtagpo ang mga dalisdis nito sa iisang tuktok. Nakilala ang bundok bilang Bulkang Mayon.",
+      "Makikita ngayon ang Mayon sa Albay. Kilala ito sa halos magkasinghugis na mga dalisdis. Sa mga nagkukuwento ng alamat na ito, ang bulkan ay nagpapaalala sa tapang ni Magayon at sa pagmamahalan nila ni Pagtaring."
+    ],
+    "audio": "daragang-magayon-fil.mp3",
+    "quiz": [
+      {
+        "question": "Sino si Pagtaring sa bersiyong ito?",
+        "choices": ["Ang mandirigmang minamahal ni Magayon.", "Ang ama ni Magayon.", "Isa sa mga nainggit na manliligaw."],
+        "answer": 0,
+        "explanation": "Nagmula si Pagtaring sa ibang pamayanan at nagmahalan sila ni Magayon."
+      },
+      {
+        "question": "Bakit hinanap ni Magayon si Pagtaring?",
+        "choices": ["Gusto niya itong ipakilala sa kaniyang ama.", "Nalaman niyang may nagbabalak na pumatay kay Pagtaring.", "May dala siyang mensahe mula sa pamayanan ni Pagtaring."],
+        "answer": 1,
+        "explanation": "Nang malaman ni Magayon ang plano, umalis siya upang iligtas si Pagtaring."
+      },
+      {
+        "question": "Ano ang ginawa ng mga nagdadalamhating diyos sa alamat?",
+        "choices": ["Isang ilog na dumadaloy sa Albay.", "Isang pulo sa baybayin ng Bikol.", "Isang bundok na nakilala bilang Mayon."],
+        "answer": 2,
+        "explanation": "Ginawa ng mga diyos ang bundok pagkamatay nina Magayon at Pagtaring. Ito ang Bulkang Mayon."
+      }
+    ]
+  }
+}

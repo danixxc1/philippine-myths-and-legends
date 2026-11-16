@@ -1,0 +1,41 @@
+---
+import { islands } from '../lib/catalog.mjs';
+import type { Locale } from '../lib/catalog.mjs';
+import { islandPath, regions, words } from '../lib/locale';
+import outlines from '../lib/island-outlines.json';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = words[locale];
+---
+<div class="map-panel" aria-labelledby="map-title" data-map>
+  <div class="map-plate">
+    <div class="map-heading">
+      <h2 id="map-title">{t.mapTitle}</h2>
+      <p>{t.mapHint}</p>
+    </div>
+    <svg class="island-map" viewBox="42 0 420 480" aria-hidden="true" focusable="false">
+      <defs><pattern id="map-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#d7c497" stroke-opacity=".2" stroke-width="1"/></pattern></defs>
+      <rect x="42" width="420" height="480" fill="url(#map-grid)" />
+      <g class="coastlines">
+        {islands.map((island) => (
+          <a href={islandPath(locale, island)} tabindex="-1" data-map-link={island} class:list={['coast-link', island]}>
+            <path class="coast-shadow" d={outlines[island]} transform="translate(2 4)" />
+            <path class="coast-shape" d={outlines[island]} />
+          </a>
+        ))}
+      </g>
+      <g class="map-leaders" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4">
+        <path d="M224 131h80l23-32" /><path d="M258 264h-85l-26-20" /><path d="M312 345h30l18 15" />
+      </g>
+      <g class="map-compass" fill="none" stroke="currentColor" stroke-width="1.5" transform="translate(91 403)">
+        <path d="M0-20 5-5 20 0 5 5 0 20-5 5-20 0-5-5Z M0-20V20 M-20 0H20" />
+        <circle r="15" />
+      </g>
+    </svg>
+    <nav class="map-links" aria-label={t.mapNav}>
+      {islands.map((island) => <a class:list={['map-link', island]} data-map-link={island} href={islandPath(locale, island)}><span aria-hidden="true"></span>{regions[island].name}<Icon name="arrow-right" size={15} /></a>)}
+    </nav>
+  </div>
+</div>

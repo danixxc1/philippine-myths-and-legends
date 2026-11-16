@@ -1,0 +1,107 @@
+{
+  "slug": "bakunawa-seven-moons",
+  "island": "visayas",
+  "category": "myths",
+  "published": true,
+  "order": 1,
+  "sources": [
+    {
+      "label": "Fernando A. Buyser, Ang Bakunawa, reproduced by The Aswang Project",
+      "url": "https://www.aswangproject.com/bakunawa-and-the-seven-moons-the-original-story-with-translation-and-annotations/"
+    }
+  ],
+  "image": "bakunawa-seven-moons.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "Bakunawa and the Seven Moons",
+    "summary": "When a giant serpent swallows six moons, people lift their voices to save the last one.",
+    "community": "Cebuano-speaking communities of the Visayas",
+    "note": "This retelling follows Fernando A. Buyser’s Bisaya text. In his version, Bathala plants bamboo on the last moon before Bakunawa comes for it, and the people pray as well as make noise.",
+    "alt": "A giant serpent rises from the sea toward glowing moons.",
+    "body": [
+      "Long ago, Bathala made seven moons, one to light each night of the week. People looked forward to watching the sky after sunset. So did Bakunawa, a serpent so huge it could coil around the world. Bakunawa envied the moons and gulped down six of them.",
+      "Bathala planted bamboo on the last moon. From Earth, the bamboo looked like dark marks against its bright face. The people kept watch, hoping that the moon they had left would stay in the sky.",
+      "Then Bakunawa came for that moon, too. Children and grown-ups ran outside and called for the serpent to give it back. They pounded drums and struck anything that would make a loud sound. Some knelt to pray while the noise rang out around them.",
+      "At last Bakunawa spat out the moon. The drums fell quiet as the light returned. In Buyser’s telling, people remembered the serpent when the moon grew dark during a lunar eclipse. Some would shout for their moon again."
+    ],
+    "audio": "bakunawa-seven-moons-en.mp3",
+    "quiz": [
+      {
+        "question": "Why did Bathala make seven moons?",
+        "choices": [
+          "To give one to each village",
+          "To light all seven nights of the week",
+          "To mark seven seasons"
+        ],
+        "answer": 1,
+        "explanation": "Bathala made one moon for each night of the week."
+      },
+      {
+        "question": "In this story, what makes the dark marks on the last moon?",
+        "choices": [
+          "Dust from a storm",
+          "The shadow of Bakunawa’s tail",
+          "The bamboo Bathala planted"
+        ],
+        "answer": 2,
+        "explanation": "From down on Earth, the bamboo on the moon looked like dark marks."
+      },
+      {
+        "question": "What did people do when Bakunawa came for the last moon?",
+        "choices": [
+          "Shouted, beat drums, and prayed",
+          "Went inside and waited for sunrise",
+          "Sailed out to look for the other moons"
+        ],
+        "answer": 0,
+        "explanation": "People made as much noise as they could, and some prayed for the moon’s return."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Ang Bakunawa at ang Pitong Buwan",
+    "summary": "Nang lamunin ng dambuhalang ahas ang anim na buwan, nagsigawan ang mga tao para mailigtas ang natitira.",
+    "community": "Mga pamayanang nagsasalita ng Cebuano sa Visayas",
+    "note": "Batay ang salaysay na ito sa tekstong Bisaya ni Fernando A. Buyser. Sa bersiyon niya, nagtanim si Bathala ng kawayan sa huling buwan bago ito hinabol ng Bakunawa. Bukod sa pag-iingay, nanalangin din ang mga tao.",
+    "alt": "Umaahon mula sa dagat ang dambuhalang ahas na patungo sa mga nagniningning na buwan.",
+    "body": [
+      "Noong unang panahon, gumawa si Bathala ng pitong buwan. Bawat isa ay nagbigay-liwanag sa isang gabi ng linggo. Gustong-gusto ng mga tao na tumingala sa langit pagkagat ng dilim. Nakatingala rin ang Bakunawa, isang ahas na napakalaki at kayang pumulupot sa buong daigdig. Nainggit ito sa mga buwan at nilamon ang anim sa mga ito.",
+      "Nagtanim si Bathala ng kawayan sa natitirang buwan. Mula sa lupa, parang maiitim na batik sa liwanag ng buwan ang mga kawayan. Nagbantay ang mga tao sa pag-asang mananatili sa langit ang nag-iisa nilang buwan.",
+      "Isang gabi, sinunggaban din ito ng Bakunawa. Naglabasan ang mga bata at matatanda. Nagsigawan silang ibalik ang buwan. Pinalo nila ang mga tambol at anumang bagay na makapag-iingay. Habang umaalingawngaw ang sigawan, may mga lumuhod at nanalangin.",
+      "Sa wakas, iniluwa ng Bakunawa ang buwan. Tumigil ang mga tambol nang bumalik ang liwanag. Sa salaysay ni Buyser, naaalala ng mga tao ang ahas kapag dumidilim ang buwan tuwing may eklipse. May mga sumisigaw ulit na ibalik sa kanila ang buwan."
+    ],
+    "audio": "bakunawa-seven-moons-fil.mp3",
+    "quiz": [
+      {
+        "question": "Bakit gumawa si Bathala ng pitong buwan?",
+        "choices": [
+          "Para bigyan ng tig-isa ang bawat baryo",
+          "Para maliwanagan ang pitong gabi ng linggo",
+          "Para maging tanda ng pitong panahon"
+        ],
+        "answer": 1,
+        "explanation": "Isang buwan ang ginawa ni Bathala para sa bawat gabi ng linggo."
+      },
+      {
+        "question": "Sa kuwento, saan galing ang maiitim na batik sa natitirang buwan?",
+        "choices": [
+          "Sa alikabok na dala ng bagyo",
+          "Sa anino ng buntot ng Bakunawa",
+          "Sa mga kawayang itinanim ni Bathala"
+        ],
+        "answer": 2,
+        "explanation": "Kapag tinitingnan mula sa lupa, mukhang maiitim na batik ang mga kawayan sa buwan."
+      },
+      {
+        "question": "Ano ang ginawa ng mga tao nang sunggaban ng Bakunawa ang huling buwan?",
+        "choices": [
+          "Sumigaw, nagpalo ng tambol, at nanalangin",
+          "Pumasok sa bahay at naghintay ng pagsikat ng araw",
+          "Naglayag para hanapin ang iba pang buwan"
+        ],
+        "answer": 0,
+        "explanation": "Nag-ingay nang todo ang mga tao. Nanalangin din ang ilan na maibalik ang buwan."
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "slug": "sun-and-moon",
+  "island": "luzon",
+  "category": "myths",
+  "published": true,
+  "order": 1,
+  "sources": [
+    {
+      "label": "Mabel Cook Cole, Philippine Folk Tales (1916), ‘The Sun and the Moon,’ Itneg version",
+      "url": "https://www.gutenberg.org/files/12814/12814-h/12814-h.htm"
+    },
+    {
+      "label": "National Commission on Indigenous Peoples, Tinggian and Itneg communities in Abra",
+      "url": "https://ncip.gov.ph/news/tzu-chi-gives-relief-to-earthquake-affected-communities-in-abra-the-tinggian-itneg-iccs-ips/"
+    }
+  ],
+  "image": "sun-and-moon.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "The Sun and the Moon",
+    "summary": "A quarrel between the Sun and the Moon leaves a mark in the night sky.",
+    "community": "Itneg (Tinggian), northern Luzon",
+    "note": "This retelling follows the tale labeled ‘Tinguian’ in Mabel Cook Cole’s 1916 collection. The book also has a Visayan tale with the same title and a different quarrel.",
+    "alt": "The Sun flings a spray of fine sand toward the Moon in the sky.",
+    "body": [
+      "Long ago, the Sun and the Moon could speak. One day they argued about whose light was more useful. The Sun was so proud of his brilliant light that he thought he already knew the answer.",
+      "“You shine because I give you light,” he told the Moon. “How would you shine without me?”",
+      "The Moon thought of the people below. “Your light comes with a lot of heat,” she said. “When I come out at night, women can sit outside and twist soft fibers into thread. They like working under my light.”",
+      "The Sun grew angry. He grabbed a handful of sand and flung it straight at the Moon. The grains scattered across her bright face, leaving dark patches behind.",
+      "On a clear night, look closely at the full Moon. In this story, those dark patches are the marks the sand left behind."
+    ],
+    "audio": "sun-and-moon-en.mp3",
+    "quiz": [
+      {
+        "question": "What does the Sun claim during the quarrel?",
+        "choices": ["He gives the Moon her light.", "He cools the air at night.", "He teaches people to make thread."],
+        "answer": 0,
+        "explanation": "The Sun claims that the Moon shines because he gives her light."
+      },
+      {
+        "question": "What do women do outdoors by moonlight in the story?",
+        "choices": ["Gather baskets of fruit.", "Twist fibers into thread.", "Shape clay into pots."],
+        "answer": 1,
+        "explanation": "The Moon says her light lets women make thread outside at night."
+      },
+      {
+        "question": "What leaves the dark patches on the Moon’s face?",
+        "choices": ["Shadows from drifting clouds.", "Soot from a fire.", "Sand thrown by the Sun."],
+        "answer": 2,
+        "explanation": "The angry Sun throws sand, and it leaves dark marks on the Moon’s face."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Ang Araw at ang Buwan",
+    "summary": "May naiwang marka sa langit matapos magtalo ang Araw at ang Buwan.",
+    "community": "Itneg (Tinggian), hilagang Luzon",
+    "note": "Hango ito sa kuwentong tinawag na ‘Tinguian’ sa koleksiyon ni Mabel Cook Cole noong 1916. Mayroon ding kuwentong Bisaya roon na kapareho ang pamagat at iba ang pinagmulan ng pagtatalo.",
+    "alt": "Naghagis ng pinong buhangin ang Araw patungo sa Buwan sa langit.",
+    "body": [
+      "Noong unang panahon, nakapagsasalita ang Araw at ang Buwan. Minsan, nagtalo sila kung kaninong liwanag ang mas kapaki-pakinabang. Ipinagmamalaki ng Araw ang napakaliwanag niyang sinag. Para sa kaniya, madali lang sagutin ang tanong.",
+      "“Sa akin galing ang liwanag mo,” sabi ng Araw sa Buwan. “Kaya mo kayang magliwanag kung wala ako?”",
+      "Naisip ng Buwan ang mga tao sa lupa. “Napakainit ng sinag mo,” sagot niya. “Kapag lumilitaw ako sa gabi, nakauupo sa labas ang mga babae. Sa liwanag ko, nakagagawa sila ng sinulid mula sa malalambot na hibla.”",
+      "Nagalit ang Araw sa sagot ng Buwan. Dumampot siya ng isang dakot na buhangin at inihagis iyon sa mukha ng Buwan. Kumalat ang mga butil sa maliwanag na mukha nito at nag-iwan ng maiitim na marka.",
+      "Kapag maaliwalas ang langit at kabilugan ng buwan, pagmasdan ang mga marka sa mukha nito. Sa kuwentong ito, bakas pa rin iyon ng ibinatong buhangin."
+    ],
+    "audio": "sun-and-moon-fil.mp3",
+    "quiz": [
+      {
+        "question": "Ano ang ipinagmamalaki ng Araw habang nagtatalo sila?",
+        "choices": ["Siya raw ang nagbibigay ng liwanag sa Buwan.", "Siya raw ang nagpapalamig ng hangin tuwing gabi.", "Siya raw ang nagtuturo sa mga tao na gumawa ng sinulid."],
+        "answer": 0,
+        "explanation": "Ipinagmamalaki ng Araw na sa kaniya raw galing ang liwanag ng Buwan."
+      },
+      {
+        "question": "Ano ang ginagawa ng mga babae sa labas sa liwanag ng Buwan?",
+        "choices": ["Namimitas sila ng prutas.", "Gumagawa sila ng sinulid mula sa mga hibla.", "Humuhubog sila ng mga palayok."],
+        "answer": 1,
+        "explanation": "Sabi ng Buwan, nakagagawa ng sinulid sa labas ang mga babae sa tulong ng liwanag niya."
+      },
+      {
+        "question": "Saan nagmula ang maiitim na marka sa mukha ng Buwan?",
+        "choices": ["Sa anino ng mga ulap.", "Sa uling mula sa apoy.", "Sa buhanging inihagis ng Araw."],
+        "answer": 2,
+        "explanation": "Naghagis ng buhangin ang nagalit na Araw, at nag-iwan ito ng mga marka sa mukha ng Buwan."
+      }
+    ]
+  }
+}

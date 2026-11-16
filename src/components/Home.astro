@@ -1,0 +1,50 @@
+---
+import type { Locale } from '../lib/catalog.mjs';
+import { islands } from '../lib/catalog.mjs';
+import { islandPath, mapPath, otherLocale, regions, searchPath, words } from '../lib/locale';
+import Frame from '../layouts/Frame.astro';
+import IslandMap from './IslandMap.astro';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = words[locale];
+---
+<Frame {locale} otherPath={mapPath(otherLocale(locale))}>
+  <section class="home-hero" aria-labelledby="home-title">
+    <img class="cover" src="/art/archipelago.webp" alt="" width="1440" height="900" fetchpriority="high" />
+    <div class="wrapper home-grid">
+      <div class="home-copy">
+        <h1 id="home-title" class="pixel-heading" aria-label={t.site}>{t.homeLines.map((line) => <span>{line}</span>)}</h1>
+        <p>{t.homeIntro}</p>
+        <div class="hero-actions">
+          <a href="#destinations" class="button button-gold"><Icon name="compass" /> {locale === 'en' ? 'Explore the islands' : 'Tuklasin ang mga pulo'}<Icon name="arrow-down" size={16} /></a>
+          <a href={searchPath(locale)} class="hero-text-link">{t.browse}<Icon name="arrow-right" size={18} /></a>
+        </div>
+      </div>
+      <IslandMap {locale} />
+    </div>
+  </section>
+  <section class="region-band" id="destinations" aria-labelledby="destination-title">
+    <div class="wrapper section-pad">
+      <h2 id="destination-title">{locale === 'en' ? 'Explore by island group' : 'Galugarin ang mga pangkat ng pulo'}</h2>
+      <ul class="region-list" role="list">
+        {islands.map((island) => (
+          <li><a href={islandPath(locale, island)} class:list={['region-card', island]}>
+            <img src={`/art/${island}.webp`} alt="" width="540" height="440" loading="lazy" decoding="async" />
+            <div><h3>{regions[island].name}</h3><p>{regions[island][locale]}</p></div>
+            <span class="region-arrow"><Icon name="arrow-right" size={22} /></span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section id="about" class="wrapper about-section" aria-labelledby="about-title">
+    <Icon name="book" size={30} />
+    <div>
+      <h2 id="about-title">{t.museum}</h2>
+      <p>{t.credit} {t.sourcesBlurb}</p>
+      <p class="credits-text">{t.aboutIllustrations} <a href="https://www.naturalearthdata.com/about/terms-of-use/">{t.generalMap}</a></p>
+    </div>
+  </section>
+</Frame>
