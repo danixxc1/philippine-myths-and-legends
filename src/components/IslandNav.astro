@@ -1,0 +1,19 @@
+---
+import { categories } from '../lib/catalog.mjs';
+import type { Category, Island, Locale } from '../lib/catalog.mjs';
+import { categoryName, islandPath, mapPath, words } from '../lib/locale';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale; island: Island; category?: Category }
+const { locale, island, category } = Astro.props;
+const t = words[locale];
+---
+<nav class="wrapper island-bar" aria-label={t.islandNav}>
+  <a class="map-return" href={mapPath(locale)}><Icon name="arrow-left" size={17} />{t.map}</a>
+  <div class="category-links">
+    <a aria-current={category ? undefined : 'page'} href={islandPath(locale, island)}>{t.overview}</a>
+    {categories.map((option) => (
+      <a aria-current={option === category ? 'page' : undefined} href={islandPath(locale, island, option)}>{categoryName[locale][option]}</a>
+    ))}
+  </div>
+</nav>

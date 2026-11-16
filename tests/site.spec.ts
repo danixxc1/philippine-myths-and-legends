@@ -9,14 +9,30 @@ const published = readdirSync(records).filter((file) => file.endsWith('.json')).
 const sample = published.find((entry) => entry.slug === 'mariang-makiling') ?? published[0];
 const storyPath = sample ? `/en/stories/${sample.slug}/` : '/en/stories/';
 
-test('explores an island, changes category, and reads the story in Filipino', async ({ page }) => {
+test('explores an island, changes category, and reads the story in Filipino', async ({ page, hasTouch }) => {
   await page.goto('/');
   const map = page.getByRole('navigation', { name: 'Island destinations' });
-  await map.getByRole('link', { name: 'Luzon', exact: true }).click();
+  const luzon = map.getByRole('link', { name: 'Luzon', exact: true });
+  if (hasTouch) {
+    const explore = page.getByRole('link', { name: 'Explore Luzon', exact: true });
+    // Some browsers report a touch-generated click as a mouse event.
+    await luzon.dispatchEvent('pointerdown', { pointerType: 'touch', button: 0 });
+    await luzon.dispatchEvent('click', { detail: 1, button: 0 });
+    await expect(page).toHaveURL('/');
+    await expect(explore).toBeVisible();
+    await page.keyboard.press('Escape');
+    await luzon.tap();
+    await explore.tap();
+  } else {
+    await luzon.click();
+  }
+  await expect(page).toHaveURL('/en/luzon/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Luzon' })).toBeVisible();
+  await page.locator('#collections').getByRole('link', { name: /^Myths / }).click();
   await expect(page).toHaveURL('/en/luzon/myths/');
   await expect(page.getByRole('heading', { level: 1, name: 'Mythology' })).toBeVisible();
 
-  const categories = page.getByRole('navigation', { name: 'Story categories' });
+  const categories = page.getByRole('navigation', { name: 'Island navigation' });
   await categories.getByRole('link', { name: 'Legends', exact: true }).click();
   await expect(page).toHaveURL('/en/luzon/legends/');
   await expect(page.getByRole('heading', { level: 1, name: 'Legends' })).toBeVisible();
@@ -27,11 +43,16 @@ test('explores an island, changes category, and reads the story in Filipino', as
     return;
   }
   const legendPath = `/en/stories/${legend.slug}/`;
-  const storyLink = page.locator(`a.story-card-link[href="${legendPath}"]`);
+  const storyLink = page.locator(`a.scene-link[href="${legendPath}"]`);
   await expect(storyLink).toHaveCount(1);
   await storyLink.click();
   await expect(page).toHaveURL(legendPath);
   await expect(page.getByRole('heading', { level: 1, name: legend.en.title })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Back to stories Luzon', exact: true }).click();
+  await expect(page).toHaveURL(`/en/luzon/legends/#story-${legend.slug}`);
+  await expect(page.locator(`#story-${legend.slug}`)).toBeInViewport();
+  await page.locator(`#story-${legend.slug}`).getByRole('link', { name: /Read the story/ }).click();
 
   await page.getByRole('link', { name: 'Read this page in Filipino' }).click();
   await expect(page).toHaveURL(`/fil/stories/${legend.slug}/`);
@@ -97,6 +118,7 @@ test('filters stories by title and recovers from an empty search', async ({ page
 test('serves every localized story and its narration, with the expected release headers', async ({ request }) => {
   for (const locale of ['en', 'fil']) {
     for (const island of ['luzon', 'visayas', 'mindanao']) {
+      expect((await request.get(`/${locale}/${island}/`)).status()).toBe(200);
       for (const category of ['myths', 'legends']) {
         expect((await request.get(`/${locale}/${island}/${category}/`)).status()).toBe(200);
       }
@@ -137,8 +159,66 @@ test('persists reading choices and keeps the local narration playable', async ({
   expect(seconds).toBeGreaterThan(20);
 });
 
+test('keeps the map preview available to hover and keyboard, and dismisses it with Escape', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Mouse and keyboard behavior');
+  await page.goto('/en/');
+  const luzon = page.getByRole('link', { name: 'Luzon', exact: true });
+  const explore = page.getByRole('link', { name: 'Explore Luzon', exact: true });
+  await luzon.hover();
+  await expect(explore).toBeVisible();
+  const target = await explore.boundingBox();
+  expect(target).not.toBeNull();
+  await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height / 2, { steps: 20 });
+  await expect(explore).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(explore).toBeHidden();
+  await luzon.focus();
+  await expect(explore).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(explore).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(luzon).toBeFocused();
+  await expect(explore).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/en/luzon/');
+
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/fil/');
+  const mindanao = page.getByRole('link', { name: 'Mindanao', exact: true });
+  await mindanao.hover();
+  await expect(page.getByRole('link', { name: 'Tuklasin ang Mindanao', exact: true })).toBeVisible();
+  await mindanao.click();
+  await expect(page).toHaveURL('/fil/mindanao/');
+});
+
+test('keeps story scenes static with reduced motion and fits larger text in Filipino', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/fil/visayas/legends/');
+  await page.getByLabel('Mga opsiyon sa pagbabasa').click();
+  await page.getByLabel('Lakihan ang teksto').check();
+  await page.getByLabel('Bawasan ang galaw').check();
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Tuklasin ang mga alamat', exact: true }).click();
+  const scene = page.locator('[data-scene]').first();
+  await expect(scene).toBeVisible();
+  expect(await scene.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBe(0);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+  test('travels from the map to an illustrated story sequence', async ({ page }) => {
+    await page.goto('/en/');
+    await page.getByRole('link', { name: 'Visayas', exact: true }).click();
+    await expect(page).toHaveURL('/en/visayas/');
+    await page.locator('#collections').getByRole('link', { name: /^Myths / }).click();
+    await expect(page).toHaveURL('/en/visayas/myths/');
+    const scene = page.locator('[data-scene]').first();
+    await expect(scene).toBeVisible();
+    await expect(scene.getByRole('link')).toBeVisible();
+  });
+
   test('keeps the story, language switch, and quiz answers readable', async ({ page }) => {
     test.skip(!sample, 'Requires one published story.');
     await page.goto(storyPath);
@@ -153,6 +233,7 @@ test.describe('without JavaScript', () => {
 
 const pages = [
   { name: 'home', path: '/' },
+  { name: 'overview', path: '/fil/mindanao/' },
   { name: 'category', path: '/en/luzon/myths/' },
   ...(sample ? [{ name: 'story', path: storyPath }] : []),
   { name: 'search', path: '/en/stories/' },

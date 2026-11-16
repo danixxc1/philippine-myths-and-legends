@@ -30,7 +30,7 @@ components:
       - name: audio
         label: MP3 filename
         type: string
-        pattern: '^[a-z0-9][a-z0-9-]*\.mp3$'
+        pattern: '^(?:[a-z0-9][a-z0-9-]*\.mp3)?$'
         description: Upload in Media, then enter the exact filename including .mp3.
       - name: quiz
         label: Quiz
@@ -126,7 +126,7 @@ content:
       - name: image
         label: Illustration filename
         type: string
-        pattern: '^[a-z0-9][a-z0-9-]*\.(webp|png|jpe?g)$'
+        pattern: '^(?:[a-z0-9][a-z0-9-]*\.(webp|png|jpe?g))?$'
         description: Upload in Media, then enter the exact filename including its extension.
       - name: imageCredit
         label: Illustration credit
