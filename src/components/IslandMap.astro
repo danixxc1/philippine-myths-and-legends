@@ -1,41 +1,88 @@
 ---
-import { islands } from '../lib/catalog.mjs';
-import type { Locale } from '../lib/catalog.mjs';
-import { islandPath, regions, words } from '../lib/locale';
+import { categories, islands } from '../lib/catalog.mjs';
+import type { Locale, Story } from '../lib/catalog.mjs';
+import { categoryName, islandPath, regions, words } from '../lib/locale';
+import { collection } from '../lib/stories';
 import outlines from '../lib/island-outlines.json';
 import Icon from './Icon.astro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = words[locale];
+const destinations = islands.map((island) => ({
+  island,
+  href: islandPath(locale, island),
+  name: regions[island].name,
+  previews: categories.map((category) => collection(island, category)[0]).filter((entry): entry is Story => Boolean(entry)),
+}));
+const seaLabel = locale === 'en' ? 'Philippine Sea' : 'Dagat ng Pilipinas';
 ---
-<div class="map-panel" aria-labelledby="map-title" data-map>
+<div class="map-panel" data-map>
   <div class="map-plate">
-    <div class="map-heading">
-      <h2 id="map-title">{t.mapTitle}</h2>
-      <p>{t.mapHint}</p>
-    </div>
     <svg class="island-map" viewBox="42 0 420 480" aria-hidden="true" focusable="false">
-      <defs><pattern id="map-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#d7c497" stroke-opacity=".2" stroke-width="1"/></pattern></defs>
-      <rect x="42" width="420" height="480" fill="url(#map-grid)" />
+      <defs>
+        {[
+          ['luzon', '#ffe0a0', '#bd8d4f'],
+          ['visayas', '#a1e8d1', '#4d9d91'],
+          ['mindanao', '#d8e8a0', '#77a168'],
+        ].map(([island, light, dark]) => (
+          <linearGradient id={`land-${island}`} x2=".85" y2="1">
+            <stop stop-color={light} />
+            <stop offset="1" stop-color={dark} />
+          </linearGradient>
+        ))}
+        <pattern id="map-relief" width="22" height="19" patternUnits="userSpaceOnUse">
+          <path d="M-4 12Q2 8 8 10T24 6 M-4 17Q2 13 8 15T24 11 M-4 3Q2-1 8 1T24-3" fill="none" stroke="#213f32" stroke-opacity=".19" stroke-width="1" />
+        </pattern>
+      </defs>
+      <g class="sea-contours" fill="none" aria-hidden="true">
+        {[72, 50, 30, 14].map((width) => (
+          <g stroke-width={width}>
+            {islands.map((island) => <path d={outlines[island]} />)}
+          </g>
+        ))}
+      </g>
       <g class="coastlines">
-        {islands.map((island) => (
-          <a href={islandPath(locale, island)} tabindex="-1" data-map-link={island} class:list={['coast-link', island]}>
+        {destinations.map(({ island, href }) => (
+          <a {href} tabindex="-1" data-map-link={island} class:list={['coast-link', island]}>
             <path class="coast-shadow" d={outlines[island]} transform="translate(2 4)" />
-            <path class="coast-shape" d={outlines[island]} />
+            <path class="coast-shape" d={outlines[island]} fill={`url(#land-${island})`} />
+            <path class="coast-relief" d={outlines[island]} fill="url(#map-relief)" />
           </a>
         ))}
       </g>
-      <g class="map-leaders" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4">
-        <path d="M224 131h80l23-32" /><path d="M258 264h-85l-26-20" /><path d="M312 345h30l18 15" />
+      <g class="map-leaders" fill="none" stroke="currentColor" stroke-width="1">
+        <path d="M224 129h49l27-36h21" /><path d="M258 259h-71l-19-23h-25" /><path d="M319 336h31l17 19h20" />
+        <circle cx="224" cy="129" r="3" /><circle cx="258" cy="259" r="3" /><circle cx="319" cy="336" r="3" />
       </g>
-      <g class="map-compass" fill="none" stroke="currentColor" stroke-width="1.5" transform="translate(91 403)">
-        <path d="M0-20 5-5 20 0 5 5 0 20-5 5-20 0-5-5Z M0-20V20 M-20 0H20" />
-        <circle r="15" />
+      <g class="map-compass" fill="none" stroke="currentColor" stroke-width="1" transform="translate(399 68)">
+        <path d="M0-16 4-4 16 0 4 4 0 16-4 4-16 0-4-4Z M0-16V16 M-16 0H16" />
+        <circle r="12" />
+        <text x="0" y="-22" text-anchor="middle" fill="currentColor" stroke="none">N</text>
       </g>
+      <text class="map-sea-label" x="365" y="197" text-anchor="middle">{seaLabel}</text>
     </svg>
     <nav class="map-links" aria-label={t.mapNav}>
-      {islands.map((island) => <a class:list={['map-link', island]} data-map-link={island} href={islandPath(locale, island)}><span aria-hidden="true"></span>{regions[island].name}<Icon name="arrow-right" size={15} /></a>)}
+      {destinations.map(({ island, href, name, previews }) => (
+        <div class="map-destination" data-map-destination={island}>
+          <a class:list={['map-link', island]} data-map-link={island} {href}>
+            <span aria-hidden="true"></span>{name}<Icon name="arrow-right" size={15} />
+          </a>
+          <div class="map-preview" id={`preview-${island}`} data-map-preview={island} hidden>
+            {previews.length > 0 && (
+              <ul class="map-preview-stories" role="list">
+                {previews.map((entry) => (
+                  <li>
+                    <img src={`/media/stories/${entry.image}`} alt="" width="128" height="84" loading="lazy" decoding="async" />
+                    <span><small>{categoryName[locale][entry.category]}</small>{entry[locale].title}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a class="map-explore" data-map-explore={island} {href}>{t.exploreIsland} {name}<Icon name="arrow-right" size={16} /></a>
+          </div>
+        </div>
+      ))}
     </nav>
   </div>
 </div>

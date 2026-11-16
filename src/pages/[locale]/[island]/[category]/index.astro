@@ -1,10 +1,10 @@
 ---
 import { categories, islands, locales } from '../../../../lib/catalog.mjs';
 import type { Category, Island, Locale } from '../../../../lib/catalog.mjs';
-import { categoryHeading, categoryIntro, categoryName, islandPath, mapPath, otherLocale, regions, words } from '../../../../lib/locale';
+import { categoryHeading, categoryName, islandPath, otherLocale, regions, sceneId, searchPath, storyPath, words } from '../../../../lib/locale';
 import { collection } from '../../../../lib/stories';
 import Icon from '../../../../components/Icon.astro';
-import StoryCard from '../../../../components/StoryCard.astro';
+import IslandNav from '../../../../components/IslandNav.astro';
 import Frame from '../../../../layouts/Frame.astro';
 
 export function getStaticPaths() {
@@ -16,31 +16,49 @@ const t = words[locale];
 const region = regions[island].name;
 const categoryLabel = categoryName[locale][category];
 const entries = collection(island, category);
-const explore = locale === 'en' ? `Explore ${region} ${category}` : `Tuklasin ang ${categoryLabel.toLocaleLowerCase('fil')} ng ${region}`;
+const explore = locale === 'en' ? `Explore the ${category}` : `Tuklasin ang ${categoryLabel.toLocaleLowerCase('fil')}`;
 ---
-<Frame {locale} title={`${region} • ${categoryLabel}`} otherPath={islandPath(otherLocale(locale), island, category)}>
-  <nav class="island-bar" aria-label={t.categoryNav}>
-    <div class="wrapper category-row">
-      <a class="map-return" href={mapPath(locale)}><Icon name="arrow-left" size={18} />{t.map}</a>
-      <div class="category-links">
-        {categories.map((option) => <a aria-current={option === category ? 'page' : undefined} href={islandPath(locale, island, option)}>{categoryName[locale][option]}</a>)}
-      </div>
-    </div>
-  </nav>
-  <section class:list={['region-hero', island, category]} aria-labelledby="region-title">
-    <img src={`/art/${island}.webp`} alt="" width="720" height="760" fetchpriority="high" />
+<Frame {locale} title={`${region} • ${categoryLabel}`} overlay otherPath={islandPath(otherLocale(locale), island, category)}>
+  <section class:list={['region-hero', 'category-hero', island, category]} aria-labelledby="region-title">
+    <img class="region-landscape" src={`/art/${island}.webp`} alt="" width="768" height="1024" fetchpriority="high" />
+    <IslandNav {locale} {island} {category} />
     <div class="wrapper region-hero-copy">
+      <p class="region-name">{region}</p>
       <h1 id="region-title" class="pixel-heading">{categoryHeading[locale][category]}</h1>
-      <p class="region-welcome">{t.welcome} {region}</p>
-      <p>{categoryIntro(locale, category)}</p>
-      <a class="button button-gold" href="#stories">{explore}<Icon name="arrow-down" size={17} /></a>
+      <a class="hero-scroll" href="#stories">{explore}<Icon name="arrow-down" size={20} /></a>
     </div>
   </section>
-  <section class="region-band" id="stories" aria-labelledby="stories-title">
-    <div class="wrapper section-pad">
-      <h2 id="stories-title">{locale === 'en' ? `${region} ${category}` : `${categoryLabel} ng ${region}`}</h2>
-      {entries.length ? <ul class="story-list" role="list">{entries.map((entry) => <StoryCard {entry} {locale} />)}</ul> : <p>{t.nothing}</p>}
-      <a class="end-link" href={mapPath(locale)}><Icon name="map" size={21} />{t.bottomMap}<Icon name="arrow-right" size={17} /></a>
+  <section class:list={['story-trail', island, category]} id="stories" aria-label={`${region} · ${categoryLabel}`}>
+    <svg class="trail-river" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M64-4C65 11 18 15 21 31S88 51 76 69 26 83 36 104" />
+      <path d="M64-4C65 11 18 15 21 31S88 51 76 69 26 83 36 104" />
+      <path d="M64-4C65 11 18 15 21 31S88 51 76 69 26 83 36 104" />
+    </svg>
+    <div class="wrapper trail-inner">
+      {entries.length ? (
+        <ol class="scene-list" role="list">
+          {entries.map((entry) => {
+            const content = entry[locale];
+            const id = sceneId(entry.slug);
+            return (
+              <li class="story-scene" id={id} data-scene>
+                <a class="scene-link" href={storyPath(locale, entry.slug)}>
+                  <div class="scene-art">
+                    <img src={`/media/stories/${entry.image}`} alt={content.alt} width="640" height="420" loading="lazy" decoding="async" />
+                  </div>
+                  <div class="scene-copy">
+                    <p class="scene-community">{content.community}</p>
+                    <h2>{content.title}</h2>
+                    <p>{content.summary}</p>
+                    <span class="scene-read">{t.read}<Icon name="arrow-right" size={20} /></span>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      ) : <p class="trail-empty">{t.nothing}</p>}
+      <a class="trail-search" href={searchPath(locale)}><Icon name="search" size={19} />{t.search}</a>
     </div>
   </section>
 </Frame>

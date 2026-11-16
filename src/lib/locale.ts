@@ -1,16 +1,16 @@
 import type { Category, Island, Locale } from './catalog.mjs';
 
 export const regions: Record<Island, { name: string; en: string; fil: string }> = {
-  luzon: { name: 'Luzon', en: 'Mountain trails, old forests, and stories from the north.', fil: 'Mga landas sa bundok, matatandang gubat, at kuwento mula sa hilaga.' },
-  visayas: { name: 'Visayas', en: 'Sea passages and stories carried from island to island.', fil: 'Mga lagusan sa dagat at kuwentong naglakbay mula isla hanggang isla.' },
-  mindanao: { name: 'Mindanao', en: 'Highlands, lakes, and stories from many communities.', fil: 'Mga kabundukan, lawa, at kuwento mula sa maraming pamayanan.' },
+  luzon: { name: 'Luzon', en: 'From the Cordillera highlands to the forests of Makiling and the slopes of Mayon, these retellings bring together stories from different parts of Luzon.', fil: 'Mula sa kabundukan ng Cordillera hanggang sa gubat ng Makiling at mga dalisdis ng Mayon, matatagpuan sa Luzon ang mga lugar na pinagmulan ng mga kuwentong ito.' },
+  visayas: { name: 'Visayas', en: 'Across the Visayas, old stories give shape to the sun and moon, the mountains of Negros, and the waters of Leyte.', fil: 'Sa mga kuwento ng Visayas, may pinagmulan ang araw at buwan, ang mga bundok ng Negros, at ang katubigan ng Leyte.' },
+  mindanao: { name: 'Mindanao', en: 'In Mindanao, these retellings draw from Blaan, Bukidnon, and Maranao traditions, from the making of the world to the origins of Lake Lanao.', fil: 'Sa Mindanao, nagmula sa mga tradisyong Blaan, Bukidnon, at Maranao ang mga kuwentong ito, mula sa paglikha ng daigdig hanggang sa pinagmulan ng Lawa ng Lanao.' },
 };
 
 export const words = {
   en: {
     site: 'Philippine Myths & Legends', homeLines: ['Philippine', 'Myths &', 'Legends'],
     homeIntro: 'Journey across the Philippines through stories passed down from one generation to the next.',
-    mapTitle: 'Choose an island group', mapHint: 'Tap the map or choose a destination below.', browse: 'Browse stories',
+    mapHint: 'Choose an island group to begin.', exploreIsland: 'Explore', browse: 'Browse stories',
     map: 'Back to map', mapNav: 'Island destinations', categoryNav: 'Story categories', skip: 'Skip to content',
     language: 'Filipino', languageLabel: 'Read this page in Filipino', reading: 'Reading options',
     larger: 'Larger text', contrast: 'High contrast', motion: 'Reduce motion',
@@ -21,18 +21,19 @@ export const words = {
     score: '{correct} of {total} correct', backStories: 'Back to stories', previous: 'Previous story', next: 'Next story',
     search: 'Find a story', searchLabel: 'Search by title, island group, community, or category',
     searchPlaceholder: 'Try Bakunawa or Luzon', matches: '{count} stories', noMatches: 'No stories match. Try a different word or island group.',
-    museum: 'About this project', credit: 'An educational project for Integrative Programming and Technologies 2.',
+    about: 'About this website', aboutMascot: 'The lantern in the logo is Sulo, the website’s mascot.', aboutIntro: 'Explore Philippine myths and legends by island group. Read or listen to illustrated retellings in English and Filipino, then try a short quiz.',
+    overview: 'Overview', collections: 'Explore the stories', islandNav: 'Island navigation',
     sourcesBlurb: 'Each story names the community or place associated with its version and links to the sources used in the retelling.',
-    generalMap: 'Map outlines from Natural Earth.', aboutIllustrations: 'The pixel-art scenes are AI-assisted illustrations created for this project.',
+    generalMap: 'Map outlines from Natural Earth.', aboutIllustrations: 'The pixel-art scenes are AI-assisted illustrations created for this website.',
     illustration: 'Illustration', bottomMap: 'Explore another island', nothing: 'This collection has no published stories yet.',
-    footer: 'Philippine Myths & Legends', welcome: 'Welcome to', storyHeading: 'Stories to explore',
+    storyHeading: 'Stories to explore',
   },
   fil: {
     site: 'Mga Mito at Alamat ng Pilipinas', homeLines: ['Mga Mito', 'at Alamat', 'ng Pilipinas'],
     homeIntro: 'Lakbayin ang Pilipinas sa mga kuwentong ipinasa mula sa isang henerasyon hanggang sa susunod.',
-    mapTitle: 'Pumili ng pangkat ng mga pulo', mapHint: 'Pindutin ang mapa o pumili ng destinasyon sa ibaba.', browse: 'Tingnan ang mga kuwento',
+    mapHint: 'Pumili ng pangkat ng mga pulo para magsimula.', exploreIsland: 'Tuklasin ang', browse: 'Tingnan ang mga kuwento',
     map: 'Bumalik sa mapa', mapNav: 'Mga destinasyon sa mapa', categoryNav: 'Mga uri ng kuwento', skip: 'Dumiretso sa nilalaman',
-    language: 'English', languageLabel: 'Basahin ang pahinang ito sa Ingles', reading: 'Mga opsiyon sa pagbabasa',
+    language: 'English', languageLabel: 'English, basahin ang pahinang ito sa Ingles', reading: 'Mga opsiyon sa pagbabasa',
     larger: 'Lakihan ang teksto', contrast: 'Palinawin ang kulay', motion: 'Bawasan ang galaw',
     read: 'Basahin ang kuwento', story: 'Ang kuwento', context: 'Pinagmulan ng kuwento', references: 'Mga sanggunian at kredito',
     listen: 'Pakinggan ang kuwento', narration: 'Sintetikong pagsasalaysay', audioError: 'Hindi mapatugtog ang audio. Mababasa sa ibaba ang buong kuwento.',
@@ -41,11 +42,12 @@ export const words = {
     score: '{correct} sa {total} ang tama', backStories: 'Bumalik sa mga kuwento', previous: 'Naunang kuwento', next: 'Susunod na kuwento',
     search: 'Maghanap ng kuwento', searchLabel: 'Maghanap ayon sa pamagat, pangkat ng pulo, pamayanan, o uri',
     searchPlaceholder: 'Halimbawa, Bakunawa o Luzon', matches: '{count} kuwento', noMatches: 'Walang nahanap. Subukan ang ibang salita o pangkat ng pulo.',
-    museum: 'Tungkol sa proyekto', credit: 'Isang proyektong pang-edukasyon para sa Integrative Programming and Technologies 2.',
+    about: 'Tungkol sa website', aboutMascot: 'Si Sulo, ang parol sa logo, ang maskot ng website.', aboutIntro: 'Tuklasin ang mga mito at alamat ng Pilipinas ayon sa pangkat ng mga pulo. Basahin o pakinggan ang mga kuwentong may ilustrasyon sa Filipino o Ingles, saka sumagot ng maikling pagsusulit.',
+    overview: 'Panimula', collections: 'Tuklasin ang mga kuwento', islandNav: 'Nabigasyon ng pangkat ng mga pulo',
     sourcesBlurb: 'Tinukoy sa bawat kuwento ang pamayanan o lugar na kaugnay ng bersiyon nito at ang mga sangguniang ginamit.',
-    generalMap: 'Mula sa Natural Earth ang mga guhit ng mapa.', aboutIllustrations: 'Nilikha para sa proyektong ito ang mga larawang pixel art sa tulong ng AI.',
+    generalMap: 'Mula sa Natural Earth ang mga guhit ng mapa.', aboutIllustrations: 'Nilikha para sa website na ito ang mga larawang pixel art sa tulong ng AI.',
     illustration: 'Ilustrasyon', bottomMap: 'Tuklasin ang iba pang mga pulo', nothing: 'Wala pang nailalathalang kuwento sa koleksiyong ito.',
-    footer: 'Mga Mito at Alamat ng Pilipinas', welcome: 'Maligayang pagdating sa', storyHeading: 'Mga kuwentong matutuklasan',
+    storyHeading: 'Mga kuwentong matutuklasan',
   },
 } as const;
 
@@ -69,7 +71,8 @@ export function categoryIntro(locale: Locale, category: Category) {
 }
 
 export const mapPath = (locale: Locale) => `/${locale}/`;
-export const islandPath = (locale: Locale, island: Island, category: Category = 'myths') => `/${locale}/${island}/${category}/`;
+export const islandPath = (locale: Locale, island: Island, category?: Category) => `/${locale}/${island}/${category ? `${category}/` : ''}`;
 export const storyPath = (locale: Locale, slug: string) => `/${locale}/stories/${slug}/`;
+export const sceneId = (slug: string) => `story-${slug}`;
 export const searchPath = (locale: Locale) => `/${locale}/stories/`;
 export const otherLocale = (locale: Locale): Locale => locale === 'en' ? 'fil' : 'en';

@@ -1,0 +1,50 @@
+---
+import { categories, islands, locales } from '../../../lib/catalog.mjs';
+import type { Island, Locale } from '../../../lib/catalog.mjs';
+import { categoryIntro, categoryName, islandPath, otherLocale, regions, words } from '../../../lib/locale';
+import { collection } from '../../../lib/stories';
+import Icon from '../../../components/Icon.astro';
+import IslandNav from '../../../components/IslandNav.astro';
+import Frame from '../../../layouts/Frame.astro';
+
+export function getStaticPaths() {
+  return locales.flatMap((locale) => islands.map((island) => ({ params: { locale, island } })));
+}
+
+const { locale, island } = Astro.params as { locale: Locale; island: Island };
+const t = words[locale];
+const region = regions[island];
+---
+<Frame {locale} title={region.name} overlay otherPath={islandPath(otherLocale(locale), island)}>
+  <section class:list={['region-hero', 'overview-hero', island]} aria-labelledby="region-title">
+    <img class="region-landscape" src={`/art/${island}.webp`} alt="" width="768" height="1024" fetchpriority="high" />
+    <IslandNav {locale} {island} />
+    <div class="wrapper region-hero-copy">
+      <h1 id="region-title" class="pixel-heading">{region.name}</h1>
+      <a class="hero-scroll" href="#collections">{t.collections}<Icon name="arrow-down" size={20} /></a>
+    </div>
+  </section>
+  <section class:list={['overview-collections', island]} id="collections" aria-labelledby="collections-title">
+    <div class="wrapper section-pad">
+      <div class="overview-intro">
+        <h2 id="collections-title">{t.collections}</h2>
+        <p>{region[locale]}</p>
+      </div>
+      <div class="collection-links">
+        {categories.map((category) => {
+          const featured = collection(island, category)[0];
+          return (
+            <a class="collection-link" href={islandPath(locale, island, category)} data-scene>
+              <img src={featured ? `/media/stories/${featured.image}` : `/art/${island}.webp`} alt="" width="640" height="420" loading="lazy" decoding="async" />
+              <div class="collection-copy">
+                <h3>{categoryName[locale][category]}</h3>
+                <p>{categoryIntro(locale, category)}</p>
+              </div>
+              <Icon name="arrow-right" size={25} />
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</Frame>

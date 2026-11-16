@@ -7,8 +7,8 @@ import Icon from '../components/Icon.astro';
 import { mapPath, otherLocale, searchPath, words } from '../lib/locale';
 import type { Locale } from '../lib/catalog.mjs';
 
-interface Props { locale: Locale; otherPath?: string; title?: string }
-const { locale, otherPath, title } = Astro.props;
+interface Props { locale: Locale; otherPath?: string; title?: string; overlay?: boolean }
+const { locale, otherPath, title, overlay = false } = Astro.props;
 const t = words[locale];
 ---
 <!doctype html>
@@ -18,18 +18,18 @@ const t = words[locale];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={t.homeIntro} />
     <meta name="theme-color" content="#102b29" />
-    <title>{title ? `${title} | ${t.site}` : t.site}</title>
+    <title>{title ? `${title} | Kuwentong Pulo` : `Kuwentong Pulo | ${t.site}`}</title>
     <link rel="icon" type="image/svg+xml" href="/art/favicon.svg" />
     {otherPath && <link rel="alternate" hreflang={otherLocale(locale)} href={otherPath} />}
     <script is:inline src="/interactions.js" defer></script>
   </head>
-  <body>
+  <body class:list={{ 'overlay-layout': overlay }}>
     <a class="skip-link" href="#main">{t.skip}</a>
     <header class="site-header">
       <div class="wrapper header-row">
         <a class="wordmark" href={mapPath(locale)}>
-          <span class="wordmark-icon"><Icon name="book" size={22} /></span>
-          <span>{t.site}</span>
+          <img class="wordmark-icon" src="/art/favicon.svg" alt="" width="44" height="44" />
+          <span>Kuwentong Pulo</span>
         </a>
         <nav class="utility" aria-label={locale === 'en' ? 'Website tools' : 'Mga gamit sa website'}>
           <a class="utility-search" href={searchPath(locale)} aria-label={t.search}><Icon name="search" size={19} /><span>{t.search}</span></a>
@@ -49,9 +49,8 @@ const t = words[locale];
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer">
       <div class="wrapper footer-row">
-        <a class="wordmark" href={mapPath(locale)}><span class="wordmark-icon"><Icon name="book" size={21} /></span>{t.footer}</a>
-        <span>{t.credit}</span>
-        <a href={`${mapPath(locale)}#about`}>{t.museum}</a>
+        <a class="wordmark" href={mapPath(locale)}><img class="wordmark-icon" src="/art/favicon.svg" alt="" width="44" height="44" />Kuwentong Pulo</a>
+        <a href={`${mapPath(locale)}#about`}>{t.about}</a>
       </div>
     </footer>
   </body>
