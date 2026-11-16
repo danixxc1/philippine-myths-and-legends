@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="13" fill="#173934"/>
-  <path d="M11 17h13l8 5 8-5h13v29H40l-8 5-8-5H11zM32 22v29" fill="none" stroke="#f5c86a" stroke-width="4" stroke-linejoin="round"/>
+  <title>Sulo, the Kuwentong Pulo lantern</title>
+  <path fill="#102c29" d="M13 8h38l5 5v38l-5 5H13l-5-5V13z"/>
+  <path fill="none" stroke="#466d58" stroke-width="2" d="M13 8h38l5 5v38l-5 5H13l-5-5V13z"/>
+  <path fill="#ce9754" d="M27 13h10v4h5v8H22v-8h5zm-9 14h28v4H18zm2 20h24v5H20z"/>
+  <path fill="#ebbb65" d="M21 29h22l-2 17H23z"/>
+  <path fill="#fff0ad" d="M25 29h14l-1 15H26z"/>
+  <path fill="#ffd375" d="M28 19h8v7h-8z"/>
+  <path fill="#112d27" d="M27 32h3v4h-3zm7 0h3v4h-3zm-5 7h6v2h-6z"/>
+  <path fill="#d79552" d="M24 37h3v2h-3zm13 0h3v2h-3z"/>
+  <path fill="#ffde82" d="M48 16h2v3h3v2h-3v3h-2v-3h-3v-2h3zM15 32h2v4h-2z"/>
 </svg>
