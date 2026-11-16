@@ -141,6 +141,40 @@ if (map) {
   });
 }
 
+const scrollHero = document.querySelector('[data-scroll-hero]');
+if (scrollHero) {
+  const scenes = Array.from(document.querySelectorAll('.story-scene[data-scene]'));
+  const clamp = (value) => Math.max(0, Math.min(1, value));
+  let frame = 0;
+
+  const update = () => {
+    frame = 0;
+    if (reduceMotion()) return;
+    const height = root.clientHeight;
+    const hero = scrollHero.getBoundingClientRect();
+    const visible = scenes.map((scene) => [scene, scene.getBoundingClientRect()])
+      .filter(([, rect]) => rect.top < height && rect.bottom > 0);
+
+    scrollHero.style.setProperty('--hero-travel', clamp(-hero.top / (height * .68)));
+    for (const [scene, rect] of visible) {
+      const travel = clamp((height - rect.top) / (height + rect.height));
+      const arrival = clamp((height * .94 - rect.top) / (height * .58));
+      scene.style.setProperty('--scene-travel', travel);
+      scene.style.setProperty('--scene-arrival', arrival);
+    }
+  };
+  const schedule = () => {
+    if (!frame && !reduceMotion()) frame = requestAnimationFrame(update);
+  };
+
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  addEventListener('pageshow', schedule);
+  motionPreference.addEventListener('change', schedule);
+  settings?.querySelector('[data-preference="motion"]')?.addEventListener('change', schedule);
+  schedule();
+}
+
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
@@ -149,7 +183,7 @@ if ('IntersectionObserver' in window) {
       observer.unobserve(target);
     }
   });
-  document.querySelectorAll('[data-scene]').forEach((scene) => observer.observe(scene));
+  document.querySelectorAll('.collection-link[data-scene]').forEach((scene) => observer.observe(scene));
 }
 
 const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');

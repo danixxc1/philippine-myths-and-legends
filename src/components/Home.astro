@@ -10,6 +10,11 @@ const t = words[locale];
 ---
 <Frame {locale} overlay otherPath={mapPath(otherLocale(locale))}>
   <section class="home-hero" aria-labelledby="home-title">
+    <picture class="home-landscape">
+      <source media="(max-width: 47rem)" srcset="/art/lantern-coast-phone.webp" />
+      <img src="/art/lantern-coast.webp" width="1536" height="1024" alt="" fetchpriority="high" />
+    </picture>
+    <div class="home-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="wrapper home-grid">
       <div class="home-copy">
         <h1 id="home-title" class="pixel-heading" aria-label={t.site}>{t.homeLines.map((line) => <span>{line}</span>)}</h1>
@@ -22,7 +27,7 @@ const t = words[locale];
     <h2 id="about-title">{t.about}</h2>
     <div>
       <p>{t.aboutIntro} {t.sourcesBlurb}</p>
-      <p class="credits-text">{t.aboutIllustrations} {t.aboutMascot} <a href="https://www.naturalearthdata.com/about/terms-of-use/">{t.generalMap}</a></p>
+      <p class="credits-text">{t.aboutMascot} <a href="https://www.naturalearthdata.com/about/terms-of-use/">{t.generalMap}</a></p>
     </div>
   </section>
 </Frame>

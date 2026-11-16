@@ -1,6 +1,6 @@
 # Kuwentong Pulo · Philippine Myths & Legends
 
-A bilingual Astro site with an interactive map, island overviews, illustrated story trails, narration, and story quizzes. Sulo the lantern is the site mascot. Editors work in Pages CMS on a content branch of the private GitHub repository. Cloudflare Pages builds the public site from reviewed changes in `main`. [Open the live website](https://philippine-folklore-ipt.pages.dev/)
+A bilingual Astro site with an interactive map, island overviews, illustrated story trails, narration, and story quizzes. Sulo the lantern is the site mascot. Editors work in Pages CMS on a content branch of the private GitHub repository. Cloudflare Pages builds the public site from reviewed changes in `main`. [Open the live website](https://kuwentongpulo.pages.dev/)
 
 ## Run locally
 
@@ -48,10 +48,10 @@ Export to a fresh `dist-release/` folder when checking a local release so media 
 
 ## Release to Cloudflare Pages
 
-The `philippine-folklore-ipt` Pages project builds from this private GitHub repository. The production branch is `main`, the build command is `npm run release`, the output directory is `dist`, and `NODE_VERSION` is `24`. Automatic preview branch deployments are disabled. [Cloudflare Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/) · [Branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
+The `kuwentongpulo` Pages project builds from this private GitHub repository. The production branch is `main`, the build command is `npm run release`, the output directory is `dist`, and `NODE_VERSION` is `24`. Automatic preview branch deployments are disabled. [Cloudflare Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/) · [Branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
 
 1. Open a pull request to `main`. Use `content-edits` for story and media revisions. Review the changes and wait for **Verify site and catalog** to pass before merging.
-2. Check the project's **Deployments** page in Cloudflare. A successful build publishes to [philippine-folklore-ipt.pages.dev](https://philippine-folklore-ipt.pages.dev/). The release includes published stories and their referenced media.
+2. Check the project's **Deployments** page in Cloudflare. A successful build publishes to [kuwentongpulo.pages.dev](https://kuwentongpulo.pages.dev/). The release includes published stories and their referenced media.
 3. Open the live URL and check the revised pages in English and Filipino. Verify navigation, illustrations, audio, and quiz answers as applicable. Record the deployment and source commit with the project evidence.
 4. If a deployed release needs to be reverted, roll back in Cloudflare and correct or revert the Git change before the next release. [Cloudflare rollback](https://developers.cloudflare.com/pages/configuration/rollbacks/)
 
