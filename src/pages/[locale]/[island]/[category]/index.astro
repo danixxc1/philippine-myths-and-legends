@@ -19,7 +19,7 @@ const entries = collection(island, category);
 const explore = locale === 'en' ? `Explore the ${category}` : `Tuklasin ang ${categoryLabel.toLocaleLowerCase('fil')}`;
 ---
 <Frame {locale} title={`${region} • ${categoryLabel}`} overlay otherPath={islandPath(otherLocale(locale), island, category)}>
-  <section class:list={['region-hero', 'category-hero', island, category]} aria-labelledby="region-title">
+  <section class:list={['region-hero', 'category-hero', island, category]} aria-labelledby="region-title" data-scroll-hero>
     <img class="region-landscape" src={`/art/${island}.webp`} alt="" width="768" height="1024" fetchpriority="high" />
     <IslandNav {locale} {island} {category} />
     <div class="wrapper region-hero-copy">
@@ -29,13 +29,7 @@ const explore = locale === 'en' ? `Explore the ${category}` : `Tuklasin ang ${ca
     </div>
   </section>
   <section class:list={['story-trail', island, category]} id="stories" aria-label={`${region} · ${categoryLabel}`}>
-    <svg class="trail-river" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path d="M64-4C65 11 18 15 21 31S88 51 76 69 26 83 36 104" />
-      <path d="M64-4C65 11 18 15 21 31S88 51 76 69 26 83 36 104" />
-      <path d="M64-4C65 11 18 15 21 31S88 51 76 69 26 83 36 104" />
-    </svg>
-    <div class="wrapper trail-inner">
-      {entries.length ? (
+    {entries.length ? (
         <ol class="scene-list" role="list">
           {entries.map((entry) => {
             const content = entry[locale];
@@ -46,18 +40,21 @@ const explore = locale === 'en' ? `Explore the ${category}` : `Tuklasin ang ${ca
                   <div class="scene-art">
                     <img src={`/media/stories/${entry.image}`} alt={content.alt} width="640" height="420" loading="lazy" decoding="async" />
                   </div>
-                  <div class="scene-copy">
-                    <p class="scene-community">{content.community}</p>
-                    <h2>{content.title}</h2>
-                    <p>{content.summary}</p>
-                    <span class="scene-read">{t.read}<Icon name="arrow-right" size={20} /></span>
+                  <div class="wrapper scene-caption">
+                    <div class="scene-copy">
+                      <p class="scene-community">{content.community}</p>
+                      <h2>{content.title}</h2>
+                      <p>{content.summary}</p>
+                      <span class="scene-read">{t.read}<Icon name="arrow-right" size={20} /></span>
+                    </div>
                   </div>
                 </a>
               </li>
             );
           })}
         </ol>
-      ) : <p class="trail-empty">{t.nothing}</p>}
+    ) : <p class="wrapper trail-empty">{t.nothing}</p>}
+    <div class="wrapper trail-end">
       <a class="trail-search" href={searchPath(locale)}><Icon name="search" size={19} />{t.search}</a>
     </div>
   </section>

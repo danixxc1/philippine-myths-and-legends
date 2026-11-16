@@ -14,9 +14,7 @@ interface Props { entry: Story }
 const { entry } = Astro.props;
 const locale = Astro.params.locale as Locale;
 const content = entry[locale];
-const imageCredit = locale === 'fil' && entry.imageCredit === 'AI-assisted pixel-art illustration'
-  ? 'Ilustrasyong pixel art na ginawa sa tulong ng AI'
-  : entry.imageCredit;
+const imageCredit = entry.imageCredit === 'AI-assisted pixel-art illustration' ? '' : entry.imageCredit;
 const t = words[locale];
 const island = regions[entry.island].name;
 const category = categoryName[locale][entry.category];
@@ -59,7 +57,7 @@ const next = neighbors[position + 1];
         <details>
           <summary>{t.references}</summary>
           <ul>{entry.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>
-          <p>{t.illustration} · {imageCredit}</p>
+          {imageCredit && <p>{t.illustration} · {imageCredit}</p>}
           <p>{t.narration} · {locale === 'en'
             ? <a href="https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD">Piper LJSpeech</a>
             : <><a href="https://huggingface.co/facebook/mms-tts-tgl">Meta MMS Tagalog</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></>}</p>

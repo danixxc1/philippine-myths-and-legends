@@ -206,6 +206,76 @@ test('keeps story scenes static with reduced motion and fits larger text in Fili
   expect(overflow).toBe(0);
 });
 
+test('scrolls through distinct story landscapes and reverses the hero motion', async ({ page }) => {
+  test.skip(published.filter((entry) => entry.island === 'luzon' && entry.category === 'myths').length < 2,
+    'Requires two published Luzon myths.');
+  await page.goto('/en/luzon/myths/');
+  const title = page.getByRole('heading', { name: 'Mythology', exact: true });
+  const titlePosition = () => title.evaluate((element) => getComputedStyle(element).transform);
+  const scroll = (top: number) => page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), top);
+  const atTop = await titlePosition();
+  await scroll(225);
+  await expect.poll(titlePosition).not.toBe(atTop);
+  await scroll(0);
+  await expect.poll(titlePosition).toBe(atTop);
+
+  const scenes = page.locator('.story-scene');
+  const first = scenes.nth(0);
+  const second = scenes.nth(1);
+  const firstArt = first.locator('img');
+  await expect(second.locator('img')).not.toHaveAttribute('src', (await firstArt.getAttribute('src'))!);
+  const start = await first.evaluate((element) => element.getBoundingClientRect().top + scrollY);
+  const height = page.viewportSize()!.height;
+  await expect(first).toHaveCSS('width', `${page.viewportSize()!.width}px`);
+  await scroll(start - height * .72);
+  const artPosition = () => firstArt.evaluate((element) => getComputedStyle(element).transform);
+  const entering = await artPosition();
+  await scroll(start - height * .22);
+  await expect.poll(artPosition).not.toBe(entering);
+  await scroll(start);
+  await expect(first.getByRole('link')).toBeInViewport();
+  await scroll(await second.evaluate((element) => element.getBoundingClientRect().top + scrollY));
+  await expect(second.getByRole('link')).toBeInViewport();
+});
+
+test('keeps the site motion preference active on category pages', async ({ page }) => {
+  await page.goto('/en/luzon/myths/');
+  await page.getByLabel('Reading options').click();
+  await page.getByLabel('Reduce motion').check();
+  await page.keyboard.press('Escape');
+  const title = page.getByRole('heading', { name: 'Mythology', exact: true });
+  const initial = await title.evaluate((element) => getComputedStyle(element).transform);
+  await page.evaluate(async () => {
+    scrollTo({ top: 230, behavior: 'instant' });
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  expect(await title.evaluate((element) => getComputedStyle(element).transform)).toBe(initial);
+});
+
+test('keeps the story action visible when tabbing in a short landscape viewport', async ({ page, hasTouch }) => {
+  test.skip(hasTouch || !published.some((entry) => entry.island === 'luzon' && entry.category === 'myths'),
+    'Requires a keyboard viewport and one published Luzon myth.');
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto('/en/luzon/myths/');
+  await page.getByRole('link', { name: 'Explore the myths', exact: true }).focus();
+  await page.keyboard.press('Tab');
+  const scene = page.locator('.scene-link').first();
+  await expect(scene).toBeFocused();
+  await expect(scene.locator('.scene-read')).toBeInViewport({ ratio: 1 });
+});
+
+test('omits generic illustration-generation labels from the public website', async ({ page }) => {
+  const artLabel = /AI-assisted illustration|AI-assisted pixel-art|tulong ng AI/i;
+  for (const locale of ['en', 'fil']) {
+    await page.goto(`/${locale}/`);
+    await expect(page.locator('main')).not.toContainText(artLabel);
+    if (sample) {
+      await page.goto(`/${locale}/stories/${sample.slug}/`);
+      await expect(page.locator('.story-context')).not.toContainText(artLabel);
+    }
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('travels from the map to an illustrated story sequence', async ({ page }) => {
