@@ -1,0 +1,105 @@
+{
+  "slug": "tungkung-langit-and-alunsina",
+  "published": false,
+  "island": "visayas",
+  "category": "myths",
+  "order": 3,
+  "sources": [
+    {
+      "label": "F. Landa Jocano, “How the World Was Created,” reproduced in the PEAC Grade 7 English learning module, Reading 2",
+      "url": "https://peac.org.ph/wp-content/uploads/2020/05/2016_ENGG7Q1.pdf"
+    },
+    {
+      "label": "National Commission for Culture and the Arts, Sagisag Kultura, “Alunsína” (2015)",
+      "url": "https://philippineculturaleducation.com.ph/alunsina/"
+    }
+  ],
+  "en": {
+    "title": "Tungkung Langit and Alunsina",
+    "summary": "After losing Alunsina, Tungkung Langit fills the sky with lights in the hope that she will see them.",
+    "community": "Panay Island, Western Visayas",
+    "note": "This retelling follows the Panay account attributed to F. Landa Jocano in the PEAC learning module. The NCCA’s Sagisag Kultura gives another telling in which Alunsina chooses to leave after the quarrel.",
+    "body": [
+      "Before the world took shape, there was a vast, misty deep. Out of it came two deities, Tungkung Langit and Alunsina. They married and made a home high above the mist, where the water was always warm and the breeze was cool.",
+      "Tungkung Langit often went away to bring order to the world around them. One day, Alunsina sent the sea breeze to follow him. When Tungkung Langit found out, they quarreled. He took away her powers and drove her from their home. Once she was gone, he missed her and searched for her for months.",
+      "He made a wide sea below the sky, hoping its surface might show him Alunsina’s reflection. When he saw no sign of her, he made land and covered it with grass, trees, and flowers. Then he set her treasures in the sky, hoping they would catch her eye. The beads of her necklace became the stars, her comb became the moon, and her crown became the sun.",
+      "Alunsina never returned. In this telling, the rain is Tungkung Langit’s tears falling to earth. When thunder rolls, it is his voice calling for Alunsina."
+    ],
+    "quiz": [
+      {
+        "question": "Why did Tungkung Langit make the sea?",
+        "choices": [
+          "He hoped to see Alunsina’s reflection.",
+          "He wanted to cool the breeze.",
+          "He wanted somewhere to keep the flowers."
+        ],
+        "answer": 0,
+        "explanation": "He hoped the wide surface of the sea would reflect Alunsina if she was somewhere above it."
+      },
+      {
+        "question": "Which of Alunsina’s treasures became the moon?",
+        "choices": [
+          "Her necklace",
+          "Her crown",
+          "Her comb"
+        ],
+        "answer": 2,
+        "explanation": "Her comb became the moon. Her necklace gave the sky its stars, and her crown became the sun."
+      },
+      {
+        "question": "What does the thunder sound like in the story?",
+        "choices": [
+          "The sea breeze passing through the trees",
+          "Tungkung Langit calling for Alunsina",
+          "Alunsina knocking at the door"
+        ],
+        "answer": 1,
+        "explanation": "The thunder is the sound of Tungkung Langit calling out to Alunsina."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Sina Tungkung Langit at Alunsina",
+    "summary": "Nang mawala si Alunsina, pinuno ni Tungkung Langit ng liwanag ang kalangitan sa pag-asang makikita iyon ni Alunsina.",
+    "community": "Pulo ng Panay, Kanlurang Visayas",
+    "note": "Sinusundan nito ang bersiyon mula sa Panay na iniugnay kay F. Landa Jocano sa modyul ng PEAC. Sa isa pang bersiyon sa Sagisag Kultura ng NCCA, si Alunsina mismo ang nagpasyang umalis matapos ang kanilang pag-aaway.",
+    "body": [
+      "Bago nabuo ang daigdig, mayroon lamang malawak na kailalimang nababalot ng hamog. Mula roon lumitaw ang dalawang bathala na sina Tungkung Langit at Alunsina. Nagpakasal sila at nanirahan sa itaas ng hamog, sa isang lugar na laging maligamgam ang tubig at malamig ang simoy.",
+      "Madalas umalis si Tungkung Langit upang ayusin ang daigdig sa paligid nila. Isang araw, inutusan ni Alunsina ang hanging mula sa dagat na sundan si Tungkung Langit. Nang malaman niya ito, nag-away sila. Inalis ni Tungkung Langit ang kapangyarihan ni Alunsina at pinalayas siya. Nang mawala si Alunsina, nangulila siya at ilang buwan niya itong hinanap.",
+      "Lumikha siya ng malawak na dagat sa ilalim ng langit sa pag-asang masasalamin doon si Alunsina. Wala siyang nakitang bakas nito, kaya gumawa siya ng lupa at pinatubo roon ang mga damo, puno, at bulaklak. Inilagay niya sa langit ang mga hiyas ni Alunsina sa pag-asang mapapansin niya ang mga ito. Naging mga bituin ang mga butil ng kanyang kuwintas, naging buwan ang kanyang suklay, at naging araw ang kanyang korona.",
+      "Hindi na bumalik si Alunsina. Sa kuwentong ito, ang ulan ay mga luhang pumapatak mula sa mga mata ni Tungkung Langit. Kapag kumukulog, tinatawag niya si Alunsina."
+    ],
+    "quiz": [
+      {
+        "question": "Bakit nilikha ni Tungkung Langit ang dagat?",
+        "choices": [
+          "Umaasa siyang masasalamin dito si Alunsina.",
+          "Gusto niyang palamigin ang simoy.",
+          "Kailangan niya ng paglalagyan ng mga bulaklak."
+        ],
+        "answer": 0,
+        "explanation": "Umaasa siyang kung nasa itaas man si Alunsina, makikita niya ito sa tubig na parang nasa salamin."
+      },
+      {
+        "question": "Alin sa mga gamit ni Alunsina ang naging buwan?",
+        "choices": [
+          "Ang kanyang kuwintas",
+          "Ang kanyang korona",
+          "Ang kanyang suklay"
+        ],
+        "answer": 2,
+        "explanation": "Naging buwan ang suklay. Naging mga bituin ang kuwintas at naging araw ang korona."
+      },
+      {
+        "question": "Ano ang naririnig kapag kumukulog sa kuwento?",
+        "choices": [
+          "Ang hanging mula sa dagat na dumaraan sa mga puno",
+          "Ang pagtawag ni Tungkung Langit kay Alunsina",
+          "Ang pagkatok ni Alunsina sa pinto"
+        ],
+        "answer": 1,
+        "explanation": "Sa kuwento, ang kulog ay ang tinig ni Tungkung Langit habang tinatawag niya si Alunsina."
+      }
+    ]
+  }
+}
