@@ -9,11 +9,12 @@ const { locale } = Astro.props;
 const t = words[locale];
 ---
 <Frame {locale} overlay otherPath={mapPath(otherLocale(locale))}>
-  <section class="home-hero" aria-labelledby="home-title">
+  <section class="home-hero" aria-labelledby="home-title" data-home-glow>
     <picture class="home-landscape">
       <source media="(max-width: 47rem)" srcset="/art/lantern-coast-phone.webp" />
       <img src="/art/lantern-coast.webp" width="1536" height="1024" alt="" fetchpriority="high" />
     </picture>
+    <div class="home-glow" aria-hidden="true"><div class="home-shimmer"></div></div>
     <div class="home-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="wrapper home-grid">
       <div class="home-copy">
@@ -21,6 +22,7 @@ const t = words[locale];
         <p>{t.mapHint}</p>
       </div>
       <IslandMap {locale} />
+      <button class="glow-control" type="button" data-glow-control data-pause={t.pauseGlow} data-resume={t.resumeGlow} hidden>{t.pauseGlow}</button>
     </div>
   </section>
   <section id="about" class="wrapper about-section" aria-labelledby="about-title">
