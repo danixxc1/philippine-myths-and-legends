@@ -1,0 +1,105 @@
+{
+  "slug": "dayapan-and-the-first-crops",
+  "published": false,
+  "island": "luzon",
+  "category": "myths",
+  "order": 3,
+  "sources": [
+    {
+      "label": "Mabel Cook Cole, Philippine Folk Tales (1916), “How the Tinguian Learned to Plant”",
+      "url": "https://sacred-texts.com/book/philippine-folk-tales/how-the-tinguian-learned-to-plant"
+    },
+    {
+      "label": "National Commission for Culture and the Arts, Peoples of the Philippines, “Tinggian”",
+      "url": "https://ncca.gov.ph/about-culture-and-arts/culture-profile/glimpses-peoples-of-the-philippines/tinggian/"
+    }
+  ],
+  "en": {
+    "title": "Dayapan and the First Crops",
+    "summary": "A spirit brings Dayapan two crops that will change how her community finds food.",
+    "community": "Itneg (Tinguian) people of Abra",
+    "note": "This retelling follows the version in Mabel Cook Cole’s 1916 collection. Cole uses the name Tinguian for the community and Sayung for the ceremony that Kaboniyan teaches Dayapan.",
+    "body": [
+      "Long ago, the Itneg gathered food from the forest and caught fish in the streams. They had yet to learn how to grow crops. From the sky, the great spirit Kadaklan saw that people often went hungry or fell ill. He sent Kaboniyan to teach them.",
+      "In Caalang lived a woman named Dayapan, who had been ill for seven years. One day she went to bathe at a spring. There Kaboniyan entered her body and spoke to her. He brought her rice and sugarcane and told her to grow them near her home. When both were ready to harvest, she was to store the rice in a granary and crush the cane in a press.",
+      "Dayapan took the crops home. When she tried to plant them, Kaboniyan entered her body again and guided her. After the first harvest he led her through a ceremony called Sayung, and she recovered. As the ceremony came to an end, she went to bathe in the river. She tied a dog and a rooster by the water, as the spirit had asked. While she bathed, the dog killed the rooster.",
+      "Dayapan waited for Kaboniyan in tears. When he returned, he told her that what had happened was a sign. Some people would recover after the ceremony, and others would still die. Dayapan gathered her neighbors and shared what she had learned. The people began planting crops each year, and when someone fell ill, they called on Dayapan."
+    ],
+    "quiz": [
+      {
+        "question": "Who sent Kaboniyan to teach the people?",
+        "choices": [
+          "Dayapan",
+          "Kadaklan",
+          "A villager from Caalang"
+        ],
+        "answer": 1,
+        "explanation": "Kadaklan saw the people going hungry and falling ill, so he sent Kaboniyan down to them."
+      },
+      {
+        "question": "What did Kaboniyan give Dayapan to plant?",
+        "choices": [
+          "Corn and beans",
+          "Millet and bananas",
+          "Rice and sugarcane"
+        ],
+        "answer": 2,
+        "explanation": "He brought her rice and sugarcane and showed her how to grow both crops."
+      },
+      {
+        "question": "What was the granary for?",
+        "choices": [
+          "Storing the harvested rice",
+          "Crushing the sugarcane",
+          "Sheltering the dog and rooster"
+        ],
+        "answer": 0,
+        "explanation": "The granary kept the rice until the people needed it. A separate press was used for the cane."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Si Dayapan at ang mga Unang Pananim",
+    "summary": "May dalang dalawang pananim ang espiritung dumalaw kay Dayapan. Babaguhin nito ang paraan ng pagkuha ng pagkain ng kanyang pamayanan.",
+    "community": "Mga Itneg (Tinguian) ng Abra",
+    "note": "Hango ang salaysay sa bersiyong inilathala ni Mabel Cook Cole noong 1916. Tinguian ang tawag ni Cole sa pamayanan at Sayung ang tawag sa seremonyang itinuro ni Kaboniyan kay Dayapan.",
+    "body": [
+      "Noong unang panahon, kumukuha ng pagkain ang mga Itneg sa gubat at nangingisda sa mga sapa. Wala pa silang alam sa pagtatanim. Mula sa langit, napansin ng dakilang espiritung si Kadaklan na madalas silang magutom o magkasakit. Ipinadala niya si Kaboniyan upang turuan sila.",
+      "Sa Caalang nakatira si Dayapan, na pitong taon nang maysakit. Isang araw, naligo siya sa bukal. Doon pumasok si Kaboniyan sa katawan niya at kinausap siya. Binigyan siya ng espiritu ng palay at tubo at sinabihang itanim ang mga ito malapit sa bahay niya. Pagkaani, kailangan niyang itabi ang palay sa kamalig at pigain ang tubo.",
+      "Iniuwi ni Dayapan ang mga pananim. Nang magtanim siya, pumasok muli si Kaboniyan sa katawan niya upang gabayan siya. Matapos ang unang ani, tinuruan siya ni Kaboniyan ng seremonyang tinatawag na Sayung, at gumaling siya. Sa pagtatapos ng seremonya, pumunta siya sa ilog upang maligo. Itinali niya ang isang aso at isang tandang sa tabi ng tubig, gaya ng bilin ng espiritu. Habang naliligo siya, pinatay ng aso ang tandang.",
+      "Umiiyak na hinintay ni Dayapan si Kaboniyan. Pagbalik nito, sinabi nitong isang palatandaan ang nangyari. May gagaling pagkatapos ng seremonya at may mamamatay pa rin. Tinipon ni Dayapan ang mga kapitbahay at ibinahagi ang kanyang natutuhan. Nagtanim na sila taon-taon, at kapag may nagkakasakit, tinatawag nila si Dayapan."
+    ],
+    "quiz": [
+      {
+        "question": "Sino ang nagpadala kay Kaboniyan upang turuan ang mga tao?",
+        "choices": [
+          "Si Dayapan",
+          "Si Kadaklan",
+          "Isang taga-Caalang"
+        ],
+        "answer": 1,
+        "explanation": "Nakita ni Kadaklan na nagugutom at nagkakasakit ang mga tao, kaya pinapunta niya sa lupa si Kaboniyan."
+      },
+      {
+        "question": "Ano ang ibinigay ni Kaboniyan kay Dayapan para itanim?",
+        "choices": [
+          "Mais at patani",
+          "Dawa at saging",
+          "Palay at tubo"
+        ],
+        "answer": 2,
+        "explanation": "May dalang palay at tubo si Kaboniyan. Itinuro niya kay Dayapan kung paano palaguin ang dalawang pananim."
+      },
+      {
+        "question": "Para saan ang kamalig?",
+        "choices": [
+          "Para paglagyan ng inaning palay",
+          "Para pigain ang tubo",
+          "Para silungan ng aso at tandang"
+        ],
+        "answer": 0,
+        "explanation": "Itinatabi sa kamalig ang palay hanggang sa kailanganin ito. May hiwalay na pangpiga para sa tubo."
+      }
+    ]
+  }
+}
