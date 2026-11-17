@@ -344,7 +344,7 @@ body { position: relative; }
 .overview-hero h1 { color: var(--gold); }
 .overview-hero::before {
   background: linear-gradient(90deg, #071c18f2 0%, #071c18dd 27%, #071c1852 60%, transparent 92%),
-    linear-gradient(180deg, #071c18b8, transparent 38%, #071c18c2);
+    linear-gradient(180deg, #071c18eb 0%, #071c18d4 22%, transparent 48%, #071c18c2);
 }
 .overview-copy { place-content: center start; justify-items: start; text-align: start; gap: 1.25rem; }
 .overview-copy p { max-width: 43ch; color: #f1f5ec; font-size: clamp(1.05rem, 2vw, 1.35rem); text-shadow: 0 1px 10px #071c18; }
@@ -666,7 +666,7 @@ body { position: relative; }
   .map-link.luzon { left: auto; right: 5%; }
 
   .about-section { grid-template-columns: minmax(0, 1fr); }
-  .overview-hero::before { background: linear-gradient(180deg, #071c18d1 0%, #071c186b 28%, #071c18d6 65%, #071c18f0); }
+  .overview-hero::before { background: linear-gradient(180deg, #071c18eb 0%, #071c18d4 24%, #071c186b 42%, #071c18d6 65%, #071c18f0); }
   .overview-copy { align-content: end; padding-block: 2.6rem; gap: .7rem; }
   .catalog-hero::before { background: linear-gradient(90deg, #0a211ff5, #0a211fa8), linear-gradient(0deg, #0a211f7a, transparent); }
   .story-head-grid { grid-template-columns: minmax(0, 1fr); }
