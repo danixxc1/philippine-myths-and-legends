@@ -102,17 +102,30 @@ test('filters stories by title and recovers from an empty search', async ({ page
   await expect(search).toBeVisible();
   await expect(results.first()).toBeVisible();
   const initialCount = await results.count();
+  const island = page.getByLabel('Island group', { exact: true });
+  const category = page.getByLabel('Story type', { exact: true });
+  await island.selectOption(sample.island);
+  await category.selectOption(sample.category);
+  const filteredCount = published.filter((entry) => entry.island === sample.island && entry.category === sample.category).length;
+  await expect(results).toHaveCount(filteredCount);
 
   await search.fill(sample.en.title);
   await expect(results.locator(`a[href="${storyPath}"]`)).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('1 story');
+  await page.getByRole('button', { name: 'Clear search text' }).click();
+  await expect(search).toBeFocused();
+  await expect(results).toHaveCount(filteredCount);
 
   await search.fill('zzzz-no-such-story');
   await expect(results).toHaveCount(0);
   await expect(empty).toBeVisible();
 
-  await search.clear();
+  await page.getByRole('button', { name: 'Reset search' }).click();
+  await expect(search).toBeFocused();
   await expect(results).toHaveCount(initialCount);
   await expect(empty).toBeHidden();
+  await page.getByRole('link', { name: 'Back to map', exact: true }).click();
+  await expect(page).toHaveURL('/en/');
 });
 
 test('serves every localized story and its narration, with the expected release headers', async ({ request }) => {
@@ -239,6 +252,9 @@ test('reveals alternating scenes along one waterfront and reverses the motion', 
   await scroll(start);
   await expect.poll(artOpacity).toBe(1);
   await expect(first.getByRole('link')).toBeInViewport();
+  await expect(first.locator('.scene-copy')).toHaveCSS('background-image', 'none');
+  await expect(page.locator('#stories .floating-lights i')).toHaveCount(12);
+  await expect(page.locator('#stories')).toHaveAttribute('data-glow', 'playing');
   const firstHeight = (await first.boundingBox())!.height;
   await scroll(start + firstHeight - height * .13);
   await expect.poll(artOpacity).toBeLessThan(.9);
@@ -280,6 +296,8 @@ test('keeps the story action visible when tabbing in a short landscape viewport'
   await page.goto('/en/luzon/myths/');
   await page.getByRole('link', { name: 'Explore the myths', exact: true }).focus();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Pause glow animation' })).toBeFocused();
+  await page.keyboard.press('Tab');
   const scene = page.locator('.scene-link').first();
   await expect(scene).toBeFocused();
   await expect(scene).toBeInViewport({ ratio: 1 });
@@ -296,6 +314,8 @@ test('keeps the landing glow visible and remembers a keyboard pause', async ({ p
     return Number(animation?.currentTime ?? 0);
   });
   await expect(pause).toBeVisible();
+  await expect(pause).toHaveText('');
+  await expect(hero.locator('.floating-lights i')).toHaveCount(12);
   await expect.poll(animated, { timeout: 8000 }).toBeGreaterThan(5000);
   await pause.focus();
   await page.keyboard.press('Enter');

@@ -5,6 +5,8 @@ import { categoryHeading, categoryName, islandPath, otherLocale, regions, sceneI
 import { collection } from '../../../../lib/stories';
 import Icon from '../../../../components/Icon.astro';
 import IslandNav from '../../../../components/IslandNav.astro';
+import FloatingLights from '../../../../components/FloatingLights.astro';
+import GlowControl from '../../../../components/GlowControl.astro';
 import Frame from '../../../../layouts/Frame.astro';
 
 export function getStaticPaths() {
@@ -28,13 +30,17 @@ const explore = locale === 'en' ? `Explore the ${category}` : `Tuklasin ang ${ca
       <a class="hero-scroll" href="#stories">{explore}<Icon name="arrow-down" size={20} /></a>
     </div>
   </section>
-  <section class:list={['story-trail', island, category]} id="stories" aria-label={`${region} · ${categoryLabel}`}>
+  <section class:list={['story-trail', island, category]} id="stories" aria-label={`${region} · ${categoryLabel}`} data-glow-region={entries.length ? true : undefined}>
     {entries.length > 0 && (
-      <picture class="journey-waterfront" aria-hidden="true">
-        <source media="(max-width: 47rem)" srcset={`/art/journey-${island}-phone.webp`} />
-        <img src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
-      </picture>
+      <div class="journey-waterfront" data-glow-view aria-hidden="true">
+        <picture>
+          <source media="(max-width: 47rem)" srcset={`/art/journey-${island}-phone.webp`} />
+          <img src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+        </picture>
+        <FloatingLights />
+      </div>
     )}
+    {entries.length > 0 && <div class="journey-glow-control"><GlowControl {locale} /></div>}
     <div class="wrapper trail-content">
       {entries.length ? (
         <ol class="scene-list" role="list">

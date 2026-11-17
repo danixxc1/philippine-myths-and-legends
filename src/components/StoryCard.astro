@@ -10,7 +10,7 @@ const island = regions[entry.island].name;
 const category = categoryName[locale][entry.category];
 const Heading = searchable ? 'h2' : 'h3';
 ---
-<li class="story-card" data-search-item={searchable ? `${content.title} ${content.community} ${island} ${category}` : undefined}>
+<li class="story-card" data-search-item={searchable ? `${content.title} ${content.community} ${island} ${category}` : undefined} data-island={entry.island} data-category={entry.category}>
   <a class="story-card-link" href={storyPath(locale, entry.slug)}>
     <div class="story-card-art">
       <img src={`/media/stories/${entry.image}`} alt="" width="640" height="420" loading="lazy" decoding="async" />
