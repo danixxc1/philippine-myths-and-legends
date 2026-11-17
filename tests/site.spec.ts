@@ -241,12 +241,13 @@ test('reveals alternating scenes along one waterfront and reverses the motion', 
   const scenes = page.locator('.story-scene');
   const first = scenes.nth(0);
   const second = scenes.nth(1);
+  const last = scenes.last();
   const firstArt = first.locator('img');
   await expect(second.locator('img')).not.toHaveAttribute('src', (await firstArt.getAttribute('src'))!);
   await expect(page.locator('.journey-waterfront img')).toHaveAttribute('src', '/art/journey-luzon.webp');
   const start = await first.evaluate((element) => element.getBoundingClientRect().top + scrollY);
   const height = page.viewportSize()!.height;
-  const artOpacity = () => first.locator('.scene-art').evaluate((element) => Number(getComputedStyle(element).opacity));
+  const artOpacity = (scene = first) => scene.locator('.scene-art').evaluate((element) => Number(getComputedStyle(element).opacity));
   await scroll(start - height * .72);
   await expect.poll(artOpacity).toBeLessThan(.9);
   await scroll(start);
@@ -271,8 +272,11 @@ test('reveals alternating scenes along one waterfront and reverses the motion', 
   const secondCopy = (await second.locator('.scene-copy').boundingBox())!;
   if (hasTouch) expect(secondImage.y).toBeLessThan(secondCopy.y);
   else expect(secondImage.x).toBeGreaterThan(secondCopy.x);
+  await scroll(await last.evaluate((element) => element.getBoundingClientRect().top + scrollY));
+  await expect(last.getByRole('link')).toBeInViewport();
+  await expect.poll(() => artOpacity(last)).toBe(1);
   await scroll(await page.evaluate(() => document.documentElement.scrollHeight));
-  await expect.poll(() => second.locator('.scene-art').evaluate((element) => Number(getComputedStyle(element).opacity))).toBeLessThan(.95);
+  await expect.poll(() => artOpacity(last)).toBeLessThan(.95);
 });
 
 test('keeps the site motion preference active on category pages', async ({ page }) => {

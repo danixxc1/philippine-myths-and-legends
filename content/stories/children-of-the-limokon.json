@@ -1,0 +1,109 @@
+{
+  "slug": "children-of-the-limokon",
+  "published": true,
+  "island": "mindanao",
+  "category": "myths",
+  "order": 3,
+  "sources": [
+    {
+      "label": "Mabel Cook Cole, Philippine Folk Tales (1916), “The Children of the Limokon”",
+      "url": "https://sacred-texts.com/book/philippine-folk-tales/the-children-of-the-limokon"
+    },
+    {
+      "label": "DENR Environmental Management Bureau Region XI, Mayo River profile, 2023 Annual Water Quality Assessment Report",
+      "url": "https://r11.emb.gov.ph/wp-content/uploads/2024/02/2023-Annual-Water-Quality-Assessment-Report.pdf"
+    }
+  ],
+  "image": "children-of-the-limokon.webp",
+  "imageCredit": "AI-assisted pixel-art illustration",
+  "en": {
+    "title": "The Children of the Limokon",
+    "summary": "A talking dove lays two eggs along the Mayo River. From them come two people who have yet to find each other.",
+    "community": "Mandaya people of the Mayo River, Davao Oriental",
+    "note": "This retelling follows the Mandaya origin story in Mabel Cook Cole’s 1916 collection. Cole describes the limokon as a kind of dove and places the tale along the Mayo River.",
+    "alt": "A dove perches beside an egg as the Mayo River winds through forest toward the sea.",
+    "body": [
+      "Before people lived on earth, birds called limokon could speak. One limokon laid two eggs along the Mayo River. It left one at the river’s mouth and the other farther upstream. A man hatched from the egg by the sea, and a woman hatched from the egg upriver.",
+      "The man spent a long time alone by the river, wishing for someone to live with. One day, as he crossed the water, something swept into his legs and nearly knocked him under. He looked down and found that it was a strand of hair. He decided to go upstream to see where it had come from.",
+      "He searched both banks until he found the woman. He was glad to have a companion at last. They married and raised a family. In this telling, their children became the ancestors of the Mandaya who live along the Mayo River."
+    ],
+    "audio": "children-of-the-limokon-en.mp3",
+    "quiz": [
+      {
+        "question": "Where did the man hatch?",
+        "choices": [
+          "At the source of the Mayo River",
+          "In a tree above the river",
+          "At the mouth of the Mayo River"
+        ],
+        "answer": 2,
+        "explanation": "The man came from the egg the limokon laid where the river meets the sea."
+      },
+      {
+        "question": "What made the man decide to go upriver?",
+        "choices": [
+          "He found a strand of hair in the current.",
+          "He heard a woman singing.",
+          "He saw the limokon carrying a message."
+        ],
+        "answer": 0,
+        "explanation": "A strand of hair drifted against his legs, and he went upstream to look for where it had come from."
+      },
+      {
+        "question": "Who are descended from the two people in this story?",
+        "choices": [
+          "The Itneg of Abra",
+          "The Mandaya of the Mayo River",
+          "The Bontok of Mountain Province"
+        ],
+        "answer": 1,
+        "explanation": "The story traces the ancestry of the Mandaya along the Mayo River to the two people."
+      }
+    ]
+  },
+  "fil": {
+    "title": "Ang mga Anak ng Limokon",
+    "summary": "Nangitlog sa tabi ng Ilog Mayo ang isang kalapating nakapagsasalita. Mula sa dalawang itlog, napisa ang dalawang taong hindi pa nagkikita.",
+    "community": "Mga Mandaya sa Ilog Mayo, Davao Oriental",
+    "note": "Hango ito sa kuwentong Mandaya tungkol sa pinagmulan ng kanilang pamayanan na nasa koleksiyon ni Mabel Cook Cole noong 1916. Sa salaysay ni Cole, isang uri ng kalapati ang limokon at sa Ilog Mayo naganap ang kuwento.",
+    "alt": "Dumapo ang kalapati sa tabi ng itlog habang bumabagtas ang Ilog Mayo sa gubat patungo sa dagat.",
+    "body": [
+      "Noong wala pang tao sa daigdig, nakapagsasalita ang mga ibong tinatawag na limokon. Isang limokon ang nangitlog sa dalawang lugar sa tabi ng Ilog Mayo. Iniwan nito ang isang itlog sa bunganga ng ilog at ang isa pa sa dakong itaas ng ilog. Isang lalaki ang lumabas sa itlog na malapit sa dagat. Isang babae naman ang lumabas sa itlog na nasa dakong itaas.",
+      "Matagal na namuhay nang mag-isa ang lalaki sa tabi ng ilog. Madalas niyang hilinging magkaroon ng kasama. Isang araw, habang tumatawid siya, may tinangay ang agos na tumama sa kanyang mga binti. Muntik na siyang malunod. Nang tingnan niya kung ano iyon, nakita niyang isang hibla pala ng buhok. Nagpasya siyang sundan ang ilog paakyat upang hanapin kung saan iyon galing.",
+      "Sinuyod niya ang magkabilang pampang hanggang sa matagpuan ang babae. Natuwa siya dahil may kasama na siya. Nagpakasal ang dalawa at nagkaroon ng pamilya. Sa salaysay na ito, ang mga anak nila ang naging mga ninuno ng mga Mandaya sa tabi ng Ilog Mayo."
+    ],
+    "audio": "children-of-the-limokon-fil.mp3",
+    "quiz": [
+      {
+        "question": "Saan napisa ang itlog na pinagmulan ng lalaki?",
+        "choices": [
+          "Sa pinagmumulan ng Ilog Mayo",
+          "Sa punong nakahilig sa ilog",
+          "Sa bunganga ng Ilog Mayo"
+        ],
+        "answer": 2,
+        "explanation": "Sa pinagtagpuan ng ilog at dagat iniwan ng limokon ang itlog na pinagmulan ng lalaki."
+      },
+      {
+        "question": "Bakit sinundan ng lalaki ang ilog paakyat?",
+        "choices": [
+          "May nakita siyang hibla ng buhok sa agos.",
+          "Narinig niyang kumakanta ang isang babae.",
+          "Nakita niya ang limokon na may dalang mensahe."
+        ],
+        "answer": 0,
+        "explanation": "May hibla ng buhok na tumama sa kanyang mga binti. Sinundan niya ang ilog para malaman kung saan ito nanggaling."
+      },
+      {
+        "question": "Sino ang mga inapo ng dalawa sa kuwentong ito?",
+        "choices": [
+          "Ang mga Itneg ng Abra",
+          "Ang mga Mandaya sa Ilog Mayo",
+          "Ang mga Bontok ng Mountain Province"
+        ],
+        "answer": 1,
+        "explanation": "Sa kuwentong Mandaya, ang dalawang tao ang mga ninuno ng mga nakatira sa tabi ng Ilog Mayo."
+      }
+    ]
+  }
+}
