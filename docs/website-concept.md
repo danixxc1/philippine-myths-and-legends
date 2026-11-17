@@ -4,8 +4,8 @@ An educational IPT2 website for learners ages 6–14, families, and teachers. Le
 
 ## Website structure
 
-- **Home.** An interactive map previews stories associated with Luzon, Visayas, and Mindanao. Visitors can use the named destinations or select islands on the map. A touch selection opens the preview before the visitor enters. The header includes story search and features Sulo, the lantern mascot.
-- **Island collections.** Each island group opens with an illustrated Overview and a choice of Myths or Legends. The island navigation includes Overview, Myths, Legends, and Back to map. Each category begins with a centered hero and leads into full-width story scenes with their own scenery. The hero and scene layers respond to scrolling in both directions. Reduced motion leaves the art and links in their static positions.
+- **Home.** An interactive map previews stories associated with Luzon, Visayas, and Mindanao. Visitors can use the named destinations or select islands on the map. A touch selection opens the preview before the visitor enters. The landing lantern stays lit and its shimmer can be paused. The header includes story search and features Sulo, the lantern mascot.
+- **Island collections.** Each island group opens with an illustrated Overview and a choice of Myths or Legends. The island navigation includes Overview, Myths, Legends, and Back to map. A centered category hero leads into paired illustrations and captions that alternate across a shared waterfront on desktop and stack on phones. The hero and story layers respond to scrolling in both directions. Reduced motion leaves the art and links in their static positions.
 - **Story pages.** Each story has an illustrated retelling, a community or place of origin, a source and version note, optional synthetic narration, and a three-question quiz. The story text serves as the narration transcript. Previous and next links stay within the same island group and category.
 - **Maintainer editor.** Designated team members use a separate Pages CMS editor to add, revise, unpublish, or remove stories. The team reviews changes in GitHub before the release owner publishes an approved build.
 

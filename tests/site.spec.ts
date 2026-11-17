@@ -120,7 +120,13 @@ test('serves every localized story and its narration, with the expected release 
     for (const island of ['luzon', 'visayas', 'mindanao']) {
       expect((await request.get(`/${locale}/${island}/`)).status()).toBe(200);
       for (const category of ['myths', 'legends']) {
-        expect((await request.get(`/${locale}/${island}/${category}/`)).status()).toBe(200);
+        const categoryPage = await request.get(`/${locale}/${island}/${category}/`);
+        expect(categoryPage.status()).toBe(200);
+        if (published.some((entry) => entry.island === island && entry.category === category)) {
+          const html = await categoryPage.text();
+          expect(html).toContain(`/art/journey-${island}.webp`);
+          expect(html).toContain(`/art/journey-${island}-phone.webp`);
+        }
       }
     }
     for (const entry of published) {
@@ -206,7 +212,7 @@ test('keeps story scenes static with reduced motion and fits larger text in Fili
   expect(overflow).toBe(0);
 });
 
-test('scrolls through distinct story landscapes and reverses the hero motion', async ({ page }) => {
+test('reveals alternating scenes along one waterfront and reverses the motion', async ({ page, hasTouch }) => {
   test.skip(published.filter((entry) => entry.island === 'luzon' && entry.category === 'myths').length < 2,
     'Requires two published Luzon myths.');
   await page.goto('/en/luzon/myths/');
@@ -224,18 +230,33 @@ test('scrolls through distinct story landscapes and reverses the hero motion', a
   const second = scenes.nth(1);
   const firstArt = first.locator('img');
   await expect(second.locator('img')).not.toHaveAttribute('src', (await firstArt.getAttribute('src'))!);
+  await expect(page.locator('.journey-waterfront img')).toHaveAttribute('src', '/art/journey-luzon.webp');
   const start = await first.evaluate((element) => element.getBoundingClientRect().top + scrollY);
   const height = page.viewportSize()!.height;
-  await expect(first).toHaveCSS('width', `${page.viewportSize()!.width}px`);
+  const artOpacity = () => first.locator('.scene-art').evaluate((element) => Number(getComputedStyle(element).opacity));
   await scroll(start - height * .72);
-  const artPosition = () => firstArt.evaluate((element) => getComputedStyle(element).transform);
-  const entering = await artPosition();
-  await scroll(start - height * .22);
-  await expect.poll(artPosition).not.toBe(entering);
+  await expect.poll(artOpacity).toBeLessThan(.9);
   await scroll(start);
+  await expect.poll(artOpacity).toBe(1);
   await expect(first.getByRole('link')).toBeInViewport();
+  const firstHeight = (await first.boundingBox())!.height;
+  await scroll(start + firstHeight - height * .13);
+  await expect.poll(artOpacity).toBeLessThan(.9);
+  await scroll(start);
+  await expect.poll(artOpacity).toBe(1);
+  const firstImage = (await firstArt.boundingBox())!;
+  const firstCopy = (await first.locator('.scene-copy').boundingBox())!;
+  if (hasTouch) expect(firstImage.y).toBeLessThan(firstCopy.y);
+  else expect(firstImage.x).toBeLessThan(firstCopy.x);
   await scroll(await second.evaluate((element) => element.getBoundingClientRect().top + scrollY));
   await expect(second.getByRole('link')).toBeInViewport();
+  await expect.poll(() => second.locator('.scene-art').evaluate((element) => Number(getComputedStyle(element).opacity))).toBe(1);
+  const secondImage = (await second.locator('img').boundingBox())!;
+  const secondCopy = (await second.locator('.scene-copy').boundingBox())!;
+  if (hasTouch) expect(secondImage.y).toBeLessThan(secondCopy.y);
+  else expect(secondImage.x).toBeGreaterThan(secondCopy.x);
+  await scroll(await page.evaluate(() => document.documentElement.scrollHeight));
+  await expect.poll(() => second.locator('.scene-art').evaluate((element) => Number(getComputedStyle(element).opacity))).toBeLessThan(.95);
 });
 
 test('keeps the site motion preference active on category pages', async ({ page }) => {
@@ -261,7 +282,65 @@ test('keeps the story action visible when tabbing in a short landscape viewport'
   await page.keyboard.press('Tab');
   const scene = page.locator('.scene-link').first();
   await expect(scene).toBeFocused();
-  await expect(scene.locator('.scene-read')).toBeInViewport({ ratio: 1 });
+  await expect(scene).toBeInViewport({ ratio: 1 });
+});
+
+test('keeps the landing glow visible and remembers a keyboard pause', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Desktop keyboard and continuous animation timing.');
+  await page.goto('/en/');
+  const hero = page.locator('.home-hero');
+  const halo = hero.locator('.home-glow');
+  const pause = page.getByRole('button', { name: 'Pause glow animation' });
+  const animated = () => hero.locator('.home-shimmer').evaluate((element) => {
+    const animation = element.getAnimations()[0];
+    return Number(animation?.currentTime ?? 0);
+  });
+  await expect(pause).toBeVisible();
+  await expect.poll(animated, { timeout: 8000 }).toBeGreaterThan(5000);
+  await pause.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Resume glow animation' })).toBeFocused();
+  await expect(hero).toHaveAttribute('data-glow', 'paused');
+  await expect(halo).toBeVisible();
+  await page.reload();
+  const resume = page.getByRole('button', { name: 'Resume glow animation' });
+  await expect(resume).toBeVisible();
+  await resume.click();
+  await expect(hero).toHaveAttribute('data-glow', 'playing');
+  await page.locator('#about').evaluate((element) => {
+    element.style.minHeight = '110vh';
+    scrollTo({ top: element.getBoundingClientRect().top + scrollY + 2, behavior: 'instant' });
+  });
+  await expect(hero).toHaveAttribute('data-glow', 'paused');
+  await page.goto('/en/');
+  await page.getByLabel('Reading options').click();
+  const reduce = page.getByLabel('Reduce motion');
+  await reduce.check();
+  await expect(pause).toBeHidden();
+  await expect(halo).toBeVisible();
+  await reduce.uncheck();
+  await page.evaluate(() => {
+    localStorage.setItem('folklore-motion', 'true');
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await expect(pause).toBeHidden();
+  await expect(reduce).toBeChecked();
+  await reduce.uncheck();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(pause).toBeHidden();
+  await expect(halo).toBeVisible();
+});
+
+test('gives both language footers direct links to the map, story search, and About', async ({ page }) => {
+  for (const locale of ['en', 'fil']) {
+    await page.goto(`/${locale}/luzon/myths/`);
+    const footer = page.getByRole('contentinfo').getByRole('navigation');
+    await expect(footer.getByRole('link')).toHaveCount(3);
+    for (const href of [`/${locale}/`, `/${locale}/stories/`, `/${locale}/#about`]) {
+      await expect(footer.locator(`a[href="${href}"]`)).toBeVisible();
+    }
+  }
 });
 
 test('omits generic illustration-generation labels from the public website', async ({ page }) => {

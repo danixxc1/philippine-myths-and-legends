@@ -49,8 +49,15 @@ const t = words[locale];
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer">
       <div class="wrapper footer-row">
-        <a class="wordmark" href={mapPath(locale)}><img class="wordmark-icon" src="/art/favicon.svg" alt="" width="44" height="44" />Kuwentong Pulo</a>
-        <a href={`${mapPath(locale)}#about`}>{t.about}</a>
+        <a class="wordmark footer-brand" href={mapPath(locale)}>
+          <img class="wordmark-icon" src="/art/favicon.svg" alt="" width="52" height="52" />
+          <span class="footer-brand-text"><strong>Kuwentong Pulo</strong><span>{t.site}</span></span>
+        </a>
+        <nav class="footer-nav" aria-label={t.footerNav}>
+          <a href={mapPath(locale)}>{t.footerMap}</a>
+          <a href={searchPath(locale)}>{t.search}</a>
+          <a href={`${mapPath(locale)}#about`}>{t.about}</a>
+        </nav>
       </div>
     </footer>
   </body>

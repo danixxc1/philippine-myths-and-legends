@@ -1,7 +1,7 @@
 ---
 import { categories, islands, locales } from '../../../../lib/catalog.mjs';
 import type { Category, Island, Locale } from '../../../../lib/catalog.mjs';
-import { categoryHeading, categoryName, islandPath, otherLocale, regions, sceneId, searchPath, storyPath, words } from '../../../../lib/locale';
+import { categoryHeading, categoryName, islandPath, otherLocale, regions, sceneId, storyPath, words } from '../../../../lib/locale';
 import { collection } from '../../../../lib/stories';
 import Icon from '../../../../components/Icon.astro';
 import IslandNav from '../../../../components/IslandNav.astro';
@@ -29,33 +29,36 @@ const explore = locale === 'en' ? `Explore the ${category}` : `Tuklasin ang ${ca
     </div>
   </section>
   <section class:list={['story-trail', island, category]} id="stories" aria-label={`${region} · ${categoryLabel}`}>
-    {entries.length ? (
+    {entries.length > 0 && (
+      <picture class="journey-waterfront" aria-hidden="true">
+        <source media="(max-width: 47rem)" srcset={`/art/journey-${island}-phone.webp`} />
+        <img src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+      </picture>
+    )}
+    <div class="wrapper trail-content">
+      {entries.length ? (
         <ol class="scene-list" role="list">
           {entries.map((entry) => {
             const content = entry[locale];
             const id = sceneId(entry.slug);
             return (
               <li class="story-scene" id={id} data-scene>
-                <a class="scene-link" href={storyPath(locale, entry.slug)}>
-                  <div class="scene-art">
-                    <img src={`/media/stories/${entry.image}`} alt={content.alt} width="640" height="420" loading="lazy" decoding="async" />
-                  </div>
-                  <div class="wrapper scene-caption">
-                    <div class="scene-copy">
-                      <p class="scene-community">{content.community}</p>
-                      <h2>{content.title}</h2>
-                      <p>{content.summary}</p>
-                      <span class="scene-read">{t.read}<Icon name="arrow-right" size={20} /></span>
-                    </div>
-                  </div>
-                </a>
+                <div class="scene-art">
+                  <img src={`/media/stories/${entry.image}`} alt={content.alt} width="640" height="420" loading="lazy" decoding="async" />
+                </div>
+                <div class="scene-copy">
+                  <p class="scene-community">{content.community}</p>
+                  <h2 id={`${id}-title`}>{content.title}</h2>
+                  <p>{content.summary}</p>
+                  <a class="scene-link" href={storyPath(locale, entry.slug)} aria-labelledby={`${id}-read ${id}-title`}>
+                    <span id={`${id}-read`}>{t.read}</span><Icon name="arrow-right" size={20} />
+                  </a>
+                </div>
               </li>
             );
           })}
         </ol>
-    ) : <p class="wrapper trail-empty">{t.nothing}</p>}
-    <div class="wrapper trail-end">
-      <a class="trail-search" href={searchPath(locale)}><Icon name="search" size={19} />{t.search}</a>
+      ) : <p class="trail-empty">{t.nothing}</p>}
     </div>
   </section>
 </Frame>

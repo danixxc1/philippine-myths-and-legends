@@ -6,10 +6,16 @@ if (settings) {
     const name = control.dataset.preference;
     const key = `folklore-${name}`;
     const apply = () => root.classList.toggle(`reading-${name}`, control.checked);
-    try {
-      control.checked = localStorage.getItem(key) === 'true';
-    } catch { /* Preferences still work for this page when storage is unavailable. */ }
-    apply();
+    const restore = () => {
+      try {
+        control.checked = localStorage.getItem(key) === 'true';
+      } catch { /* Preferences still work for this page when storage is unavailable. */ }
+      apply();
+    };
+    restore();
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) restore();
+    });
     control.addEventListener('change', () => {
       apply();
       try { localStorage.setItem(key, String(control.checked)); } catch { /* Storage is optional. */ }
@@ -26,6 +32,43 @@ if (settings) {
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const reduceMotion = () => motionPreference.matches || root.classList.contains('reading-motion');
+const motionControl = settings?.querySelector('[data-preference="motion"]');
+
+const homeGlow = document.querySelector('[data-home-glow]');
+if (homeGlow && 'IntersectionObserver' in window) {
+  const button = homeGlow.querySelector('[data-glow-control]');
+  const key = 'folklore-glow-paused';
+  let paused = false;
+  let inView = false;
+  const restorePause = () => {
+    try { paused = localStorage.getItem(key) === 'true'; } catch { /* Storage is optional. */ }
+  };
+
+  const sync = () => {
+    const reduced = reduceMotion();
+    button.hidden = reduced;
+    button.textContent = paused ? button.dataset.resume : button.dataset.pause;
+    homeGlow.dataset.glow = !reduced && !paused && inView && !document.hidden ? 'playing' : 'paused';
+  };
+  button.addEventListener('click', () => {
+    paused = !paused;
+    try { localStorage.setItem(key, String(paused)); } catch { /* The control still works for this visit. */ }
+    sync();
+  });
+  new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .01;
+    sync();
+  }, { threshold: .01 }).observe(homeGlow);
+  document.addEventListener('visibilitychange', sync);
+  addEventListener('pageshow', () => {
+    restorePause();
+    sync();
+  });
+  motionPreference.addEventListener('change', sync);
+  motionControl?.addEventListener('change', sync);
+  restorePause();
+  sync();
+}
 
 const map = document.querySelector('[data-map]');
 if (map) {
@@ -144,6 +187,7 @@ if (map) {
 const scrollHero = document.querySelector('[data-scroll-hero]');
 if (scrollHero) {
   const scenes = Array.from(document.querySelectorAll('.story-scene[data-scene]'));
+  const lastScene = scenes.at(-1);
   const clamp = (value) => Math.max(0, Math.min(1, value));
   let frame = 0;
 
@@ -151,16 +195,20 @@ if (scrollHero) {
     frame = 0;
     if (reduceMotion()) return;
     const height = root.clientHeight;
+    const remaining = Math.max(0, root.scrollHeight - height - scrollY);
     const hero = scrollHero.getBoundingClientRect();
     const visible = scenes.map((scene) => [scene, scene.getBoundingClientRect()])
       .filter(([, rect]) => rect.top < height && rect.bottom > 0);
 
     scrollHero.style.setProperty('--hero-travel', clamp(-hero.top / (height * .68)));
     for (const [scene, rect] of visible) {
-      const travel = clamp((height - rect.top) / (height + rect.height));
-      const arrival = clamp((height * .94 - rect.top) / (height * .58));
-      scene.style.setProperty('--scene-travel', travel);
+      const arrival = clamp((height * .94 - rect.top) / (height * .43));
+      const passedTop = Math.max(0, -rect.top);
+      // The final scene also eases out on the way to the footer.
+      const ending = scene === lastScene ? .7 * clamp(passedTop / Math.max(height * .1, remaining + passedTop)) : 0;
+      const departure = Math.max(ending, clamp((height * .49 - rect.bottom) / (height * .38)));
       scene.style.setProperty('--scene-arrival', arrival);
+      scene.style.setProperty('--scene-departure', departure);
     }
   };
   const schedule = () => {
@@ -171,7 +219,7 @@ if (scrollHero) {
   addEventListener('resize', schedule);
   addEventListener('pageshow', schedule);
   motionPreference.addEventListener('change', schedule);
-  settings?.querySelector('[data-preference="motion"]')?.addEventListener('change', schedule);
+  motionControl?.addEventListener('change', schedule);
   schedule();
 }
 
