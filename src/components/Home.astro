@@ -3,26 +3,28 @@ import type { Locale } from '../lib/catalog.mjs';
 import { mapPath, otherLocale, words } from '../lib/locale';
 import Frame from '../layouts/Frame.astro';
 import IslandMap from './IslandMap.astro';
+import FloatingLights from './FloatingLights.astro';
+import GlowControl from './GlowControl.astro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = words[locale];
 ---
 <Frame {locale} overlay otherPath={mapPath(otherLocale(locale))}>
-  <section class="home-hero" aria-labelledby="home-title" data-home-glow>
+  <section class="home-hero" aria-labelledby="home-title" data-glow-region>
     <picture class="home-landscape">
       <source media="(max-width: 47rem)" srcset="/art/lantern-coast-phone.webp" />
       <img src="/art/lantern-coast.webp" width="1536" height="1024" alt="" fetchpriority="high" />
     </picture>
     <div class="home-glow" aria-hidden="true"><div class="home-shimmer"></div></div>
-    <div class="home-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <FloatingLights />
     <div class="wrapper home-grid">
       <div class="home-copy">
         <h1 id="home-title" class="pixel-heading" aria-label={t.site}>{t.homeLines.map((line) => <span>{line}</span>)}</h1>
         <p>{t.mapHint}</p>
       </div>
       <IslandMap {locale} />
-      <button class="glow-control" type="button" data-glow-control data-pause={t.pauseGlow} data-resume={t.resumeGlow} hidden>{t.pauseGlow}</button>
+      <GlowControl {locale} />
     </div>
   </section>
   <section id="about" class="wrapper about-section" aria-labelledby="about-title">

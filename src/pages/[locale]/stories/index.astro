@@ -1,7 +1,7 @@
 ---
-import { locales } from '../../../lib/catalog.mjs';
+import { categories, islands, locales } from '../../../lib/catalog.mjs';
 import type { Locale } from '../../../lib/catalog.mjs';
-import { otherLocale, searchPath, words } from '../../../lib/locale';
+import { categoryName, mapPath, otherLocale, regions, searchPath, words } from '../../../lib/locale';
 import { stories } from '../../../lib/stories';
 import Frame from '../../../layouts/Frame.astro';
 import StoryCard from '../../../components/StoryCard.astro';
@@ -14,14 +14,42 @@ const locale = Astro.params.locale as Locale;
 const t = words[locale];
 ---
 <Frame {locale} title={t.search} otherPath={searchPath(otherLocale(locale))}>
-  <section class="wrapper section-pad catalog" data-search>
-    <h1>{t.search}</h1>
-    <div class="search-form" data-search-form hidden>
-      <label for="story-search">{t.searchLabel}</label>
-      <div class="search-field"><Icon name="search" /><input type="search" id="story-search" placeholder={t.searchPlaceholder} data-search-input /></div>
-      <p role="status" data-result-count data-template={t.matches}>{t.matches.replace('{count}', String(stories.length))}</p>
+  <section class="catalog" data-search aria-labelledby="catalog-title">
+    <div class="catalog-hero">
+      <picture class="catalog-landscape">
+        <source media="(max-width: 47rem)" srcset="/art/story-archive-phone.webp" />
+        <img src="/art/story-archive.webp" alt="" width="1536" height="1024" fetchpriority="high" />
+      </picture>
+      <div class="wrapper catalog-heading">
+        <a class="catalog-back" href={mapPath(locale)}><Icon name="arrow-left" size={18} />{t.map}</a>
+        <h1 id="catalog-title">{t.search}</h1>
+        <div class="search-form" data-search-form hidden>
+          <label for="story-search">{t.searchLabel}</label>
+          <div class="search-field">
+            <Icon name="search" />
+            <input type="search" id="story-search" placeholder={t.searchPlaceholder} data-search-input />
+            <button type="button" class="search-clear" data-search-clear aria-label={t.clearSearch} title={t.clearSearch} hidden><Icon name="close" size={18} /></button>
+          </div>
+          <div class="search-filters">
+            <div>
+              <label for="search-island">{t.searchIsland}</label>
+              <select id="search-island" data-search-island><option value="">{t.allIslands}</option>{islands.map((island) => <option value={island}>{regions[island].name}</option>)}</select>
+            </div>
+            <div>
+              <label for="search-category">{t.searchCategory}</label>
+              <select id="search-category" data-search-category><option value="">{t.allCategories}</option>{categories.map((category) => <option value={category}>{categoryName[locale][category]}</option>)}</select>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <p class="empty-state" data-no-results hidden>{t.noMatches}</p>
-    <ul class="story-list catalog-list" role="list" aria-label={t.browse}>{stories.map((entry) => <StoryCard {entry} {locale} searchable />)}</ul>
+    <div class="wrapper section-pad catalog-results">
+      <p class="catalog-status" role="status" data-result-count data-template={t.matches} data-single={t.oneMatch}>{stories.length === 1 ? t.oneMatch : t.matches.replace('{count}', String(stories.length))}</p>
+      <div class="empty-state" data-no-results hidden>
+        <p>{t.noMatches}</p>
+        <button type="button" class="button button-dark" data-search-reset>{t.resetSearch}</button>
+      </div>
+      <ul class="story-list catalog-list" role="list" aria-label={t.browse}>{stories.map((entry) => <StoryCard {entry} {locale} searchable />)}</ul>
+    </div>
   </section>
 </Frame>

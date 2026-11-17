@@ -34,9 +34,9 @@ const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const reduceMotion = () => motionPreference.matches || root.classList.contains('reading-motion');
 const motionControl = settings?.querySelector('[data-preference="motion"]');
 
-const homeGlow = document.querySelector('[data-home-glow]');
-if (homeGlow && 'IntersectionObserver' in window) {
-  const button = homeGlow.querySelector('[data-glow-control]');
+const glowRegion = document.querySelector('[data-glow-region]');
+if (glowRegion && 'IntersectionObserver' in window) {
+  const button = glowRegion.querySelector('[data-glow-control]');
   const key = 'folklore-glow-paused';
   let paused = false;
   let inView = false;
@@ -47,8 +47,11 @@ if (homeGlow && 'IntersectionObserver' in window) {
   const sync = () => {
     const reduced = reduceMotion();
     button.hidden = reduced;
-    button.textContent = paused ? button.dataset.resume : button.dataset.pause;
-    homeGlow.dataset.glow = !reduced && !paused && inView && !document.hidden ? 'playing' : 'paused';
+    const label = paused ? button.dataset.resume : button.dataset.pause;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.dataset.paused = String(paused);
+    glowRegion.dataset.glow = !reduced && !paused && inView && !document.hidden ? 'playing' : 'paused';
   };
   button.addEventListener('click', () => {
     paused = !paused;
@@ -58,7 +61,7 @@ if (homeGlow && 'IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => {
     inView = entry.intersectionRatio >= .01;
     sync();
-  }, { threshold: .01 }).observe(homeGlow);
+  }, { threshold: .01 }).observe(glowRegion.querySelector('[data-glow-view]') ?? glowRegion);
   document.addEventListener('visibilitychange', sync);
   addEventListener('pageshow', () => {
     restorePause();
@@ -238,6 +241,9 @@ const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/\p{Diac
 const search = document.querySelector('[data-search]');
 if (search) {
   const input = search.querySelector('[data-search-input]');
+  const island = search.querySelector('[data-search-island]');
+  const category = search.querySelector('[data-search-category]');
+  const clear = search.querySelector('[data-search-clear]');
   const items = Array.from(search.querySelectorAll('[data-search-item]'), (element) => ({
     element, text: normalize(element.dataset.searchItem),
   }));
@@ -247,15 +253,32 @@ if (search) {
     const query = normalize(input.value).trim().split(/\s+/);
     let count = 0;
     for (const { element, text } of items) {
-      const matches = query.every((word) => text.includes(word));
+      const matches = (!island.value || element.dataset.island === island.value) &&
+        (!category.value || element.dataset.category === category.value) && query.every((word) => text.includes(word));
       element.hidden = !matches;
       if (matches) count += 1;
     }
-    status.textContent = status.dataset.template.replace('{count}', count);
+    const message = count === 1 ? status.dataset.single : status.dataset.template.replace('{count}', count);
+    if (status.textContent !== message) status.textContent = message;
     noResults.hidden = count !== 0;
+    clear.hidden = input.value.length === 0;
   };
   search.querySelector('[data-search-form]').hidden = false;
   input.addEventListener('input', filter);
+  island.addEventListener('change', filter);
+  category.addEventListener('change', filter);
+  clear.addEventListener('click', () => {
+    input.value = '';
+    input.focus();
+    filter();
+  });
+  search.querySelector('[data-search-reset]').addEventListener('click', () => {
+    input.value = '';
+    island.value = '';
+    category.value = '';
+    input.focus();
+    filter();
+  });
   addEventListener('pageshow', filter);
 }
 

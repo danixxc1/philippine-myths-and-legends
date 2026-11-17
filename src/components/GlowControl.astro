@@ -1,0 +1,21 @@
+---
+import type { Locale } from '../lib/catalog.mjs';
+import { words } from '../lib/locale';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale }
+const t = words[Astro.props.locale];
+---
+<button
+  class="glow-control"
+  type="button"
+  aria-label={t.pauseGlow}
+  title={t.pauseGlow}
+  data-glow-control
+  data-pause={t.pauseGlow}
+  data-resume={t.resumeGlow}
+  hidden
+>
+  <span class="glow-pause"><Icon name="pause" size={18} /></span>
+  <span class="glow-resume"><Icon name="play" size={18} /></span>
+</button>
