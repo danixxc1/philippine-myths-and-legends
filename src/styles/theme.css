@@ -1,20 +1,3 @@
-.theme-toggle {
-  display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  padding: 0;
-  border: 1px solid #567266;
-  border-radius: .4rem;
-  background: #102b29b0;
-  color: inherit;
-}
-.theme-toggle:hover { background: #28483d; }
-.theme-toggle > span { display: grid; }
-.theme-toggle .theme-moon,
-:root[data-theme='light'] .theme-toggle .theme-sun { display: none; }
-:root[data-theme='light'] .theme-toggle .theme-moon { display: grid; }
-
 .day-landscape {
   position: absolute;
   inset: 0;
@@ -95,11 +78,11 @@
   background: linear-gradient(180deg, #f8f1e2f7, #f8f1e254);
 }
 :root[data-theme='light'] .overlay-layout :is(.wordmark, .utility) { text-shadow: none; }
-:root[data-theme='light'] :is(.language-link, .reader-controls summary, .theme-toggle) {
+:root[data-theme='light'] :is(.language-link, .reader-controls summary) {
   background: #fff9eb;
   border-color: var(--theme-line);
 }
-:root[data-theme='light'] :is(.utility a, .reader-controls summary, .theme-toggle):hover { background: #ede8d3; }
+:root[data-theme='light'] :is(.utility a, .reader-controls summary):hover { background: #ede8d3; }
 :root[data-theme='light'] .reader-controls :is(fieldset, legend) { background: var(--paper); color: var(--ink); }
 :root[data-theme='light'] .reader-controls fieldset { border-color: var(--theme-line); }
 
@@ -113,7 +96,7 @@
 }
 :root[data-theme='light'] .home-copy h1,
 :root[data-theme='light'] .overview-copy p { text-shadow: none; }
-:root[data-theme='light'] .home-copy h1 span:last-child { color: var(--theme-accent); }
+:root[data-theme='light'] .home-copy h1 > span:last-child { color: var(--theme-accent); }
 :root[data-theme='light'] :is(.home-copy p, .overview-copy p, .region-name) { color: var(--ink); }
 :root[data-theme='light'] .island-map { color: #284e3c; }
 :root[data-theme='light'] .map-sea-label { fill: #214a3e; opacity: 1; }

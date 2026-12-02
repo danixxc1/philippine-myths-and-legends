@@ -32,6 +32,13 @@ export const words = {
     generalMap: 'Map outlines from Natural Earth.',
     illustration: 'Illustration', bottomMap: 'Explore another island', nothing: 'This collection has no published stories yet.',
     storyHeading: 'Stories to explore',
+    readAlong: 'Listen and read along', play: 'Play the story', pause: 'Pause the story', speed: 'Reading speed', speeds: 'Normal|Slow|Slower',
+    follow: 'Turn pages with the voice', bookLabel: 'Storybook', tapWord: 'Tip: tap any word to hear the story from there.',
+    theEnd: 'The End', onceUpon: 'A story from', secrets: 'Where this story comes from', secretsHint: 'Story secrets', closeSecrets: 'Close',
+    startQuiz: 'Start quiz', later: 'Maybe later', nextQuestion: 'Next question', seeScore: 'See my score', closeQuiz: 'Close quiz',
+    questionOf: 'Question {n} of {total}', quizCheer: ['Keep reading, you’ll get it next time!', 'Nice try! You remembered some of it.', 'Great job! You remembered a lot!', 'Amazing! You remembered everything!'],
+    reopenQuiz: 'Open the story quiz', progress: 'Narration progress',
+    footerFine: 'A student project for young readers. Made with care, lamplight, and lots of stories.',
   },
   fil: {
     site: 'Mga Mito at Alamat ng Pilipinas', homeLines: ['Mga Mito', 'at Alamat', 'ng Pilipinas'],
@@ -58,6 +65,13 @@ export const words = {
     generalMap: 'Mula sa Natural Earth ang mga guhit ng mapa.',
     illustration: 'Ilustrasyon', bottomMap: 'Tuklasin ang iba pang mga pulo', nothing: 'Wala pang nailalathalang kuwento sa koleksiyong ito.',
     storyHeading: 'Mga kuwentong matutuklasan',
+    readAlong: 'Makinig at sabayan sa pagbasa', play: 'Patugtugin ang kuwento', pause: 'I-pause ang kuwento', speed: 'Bilis ng pagbasa', speeds: 'Karaniwan|Mabagal|Mas mabagal',
+    follow: 'Ilipat ang pahina kasabay ng boses', bookLabel: 'Aklat ng kuwento', tapWord: 'Tip: pindutin ang kahit anong salita para pakinggan ang kuwento mula roon.',
+    theEnd: 'Wakas', onceUpon: 'Isang kuwento mula sa', secrets: 'Pinagmulan ng kuwento', secretsHint: 'Mga lihim ng kuwento', closeSecrets: 'Isara',
+    startQuiz: 'Simulan ang pagsusulit', later: 'Mamaya na lang', nextQuestion: 'Susunod na tanong', seeScore: 'Tingnan ang aking iskor', closeQuiz: 'Isara ang pagsusulit',
+    questionOf: 'Tanong {n} sa {total}', quizCheer: ['Magbasa pa, kaya mo iyan sa susunod!', 'Magaling na pagsubok! May naalala ka.', 'Magaling! Marami kang naalala!', 'Kahanga-hanga! Naalala mo lahat!'],
+    reopenQuiz: 'Buksan ang pagsusulit', progress: 'Takbo ng pagsasalaysay',
+    footerFine: 'Proyekto ng mga mag-aaral para sa mga batang mambabasa. Ginawa nang may malasakit, liwanag ng parol, at maraming kuwento.',
   },
 } as const;
 
@@ -81,7 +95,7 @@ export function categoryIntro(locale: Locale, category: Category) {
 }
 
 export const mapPath = (locale: Locale) => `/${locale}/`;
-export const islandPath = (locale: Locale, island: Island, category?: Category) => `/${locale}/${island}/${category ? `${category}/` : ''}`;
+export const islandPath = (locale: Locale, island: Island, category?: Category) => `/${locale}/${island}/${category ? `#${category}` : ''}`;
 export const storyPath = (locale: Locale, slug: string) => `/${locale}/stories/${slug}/`;
 export const sceneId = (slug: string) => `story-${slug}`;
 export const searchPath = (locale: Locale) => `/${locale}/stories/`;

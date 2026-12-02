@@ -14,32 +14,41 @@ const tracks = [
 const labels = locale === 'en' ? {
   group: 'Background music',
   short: 'Music',
+  open: 'Show music controls',
   play: 'Play background music',
   pause: 'Pause background music',
   previous: 'Previous track',
   next: 'Next track',
   waiting: 'Paused for narration',
   error: 'Track unavailable',
+  nowPlaying: 'Now playing',
+  tapToStart: 'Tap anywhere to start',
+  sounds: 'Sound effects',
 } : {
   group: 'Musikang pansaliw',
   short: 'Musika',
+  open: 'Ipakita ang kontrol ng musika',
   play: 'Patugtugin ang musika',
   pause: 'I-pause ang musika',
   previous: 'Nakaraang tugtog',
   next: 'Susunod na tugtog',
   waiting: 'Naka-pause habang may pagsasalaysay',
   error: 'Hindi mapatugtog',
+  nowPlaying: 'Tumutugtog ngayon',
+  tapToStart: 'Pindutin kahit saan para magsimula',
+  sounds: 'Mga tunog',
 };
 ---
-<details class="music-menu" data-music-menu hidden>
-  <summary title={labels.group}>
-    <Icon name="music" size={19} />
-    <span>{labels.short}</span>
-  </summary>
+<div class="music-menu" data-music-menu data-state="closed" hidden>
+  <button type="button" class="music-pill" data-music-pill aria-expanded="false" aria-controls="music-panel" aria-label={labels.open} title={labels.group}>
+    <span class="music-pill-icon"><Icon name="music" size={19} /></span>
+    <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="music-pill-label">{labels.short}</span>
+  </button>
   <div
-    class="music-player" role="group" aria-label={labels.group} data-music-player
+    class="music-player" id="music-panel" role="group" aria-label={labels.group} data-music-player
     data-tracks={JSON.stringify(tracks)} data-play={labels.play} data-pause={labels.pause}
-    data-waiting={labels.waiting} data-error={labels.error}
+    data-waiting={labels.waiting} data-error={labels.error} data-now-playing={labels.nowPlaying} data-tap-to-start={labels.tapToStart}
   >
     <button type="button" data-music-toggle aria-label={labels.play} title={labels.play}>
       <span class="music-play-icon"><Icon name="play" size={19} /></span>
@@ -55,6 +64,9 @@ const labels = locale === 'en' ? {
     <button type="button" data-music-next aria-label={labels.next} title={labels.next}>
       <Icon name="next-track" size={17} />
     </button>
+    <button type="button" class="music-sfx" data-sound-toggle aria-pressed="true" aria-label={labels.sounds} title={labels.sounds}>
+      <Icon name="sparkle" size={18} />
+    </button>
   </div>
-</details>
+</div>
 <audio data-background-music preload="none" hidden transition:persist="background-music"></audio>

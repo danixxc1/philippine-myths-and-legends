@@ -1,12 +1,15 @@
 import { navigate } from 'astro:transitions/client';
 import { mountMusic } from './music.js';
+import { mountLantern } from './lantern.js';
+import { mountScrollbar } from './scrollbar.js';
+import { mountStory } from './story.js';
+import { mountJourney } from './journey.js';
+import { sfx } from './sound.js';
 
 const root = document.documentElement;
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const reduceMotion = () => motionPreference.matches || root.classList.contains('reading-motion');
 const preferences = new Map();
-const bookProgress = new Map();
-let theme = root.dataset.theme === 'light' ? 'light' : 'dark';
 let glowPaused = false;
 
 function restoreReadingPreferences() {
@@ -27,109 +30,242 @@ function rememberPageState(key, value) {
   } catch { /* Controls still work if the browser limits history writes. */ }
 }
 
-function mountStoryBook(signal) {
-  const book = document.querySelector('[data-story-book]');
-  const controls = book?.querySelector('[data-story-page-controls]');
-  if (!controls) return;
+// The header floats over the page, steps aside while reading down, and
+// slides back as soon as the visitor scrolls up.
+function mountHeader(signal) {
+  const header = document.querySelector('[data-site-header]');
+  if (!header) return;
+  let lastY = scrollY;
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const y = scrollY;
+    header.dataset.scrolled = String(y > 24);
+    const menuOpen = header.querySelector('details[open]');
+    if (y > lastY + 6 && y > 180 && !menuOpen) header.dataset.hidden = 'true';
+    else if (y < lastY - 6 || y <= 180) {
+      if (header.dataset.hidden === 'true') dispatchEvent(new Event('folklore:header-shown'));
+      header.dataset.hidden = 'false';
+    }
+    lastY = y;
+  };
+  addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true, signal });
+  signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
+  update();
+}
 
-  const stack = book.querySelector('[data-story-leaves]');
-  const heading = book.querySelector('h2');
-  const leaves = Array.from(stack.querySelectorAll('[data-story-leaf]'));
-  const previous = controls.querySelector('[data-story-page-previous]');
-  const next = controls.querySelector('[data-story-page-next]');
-  const status = controls.querySelector('[data-story-page-status]');
-  const progressKey = `folklore-book:${location.pathname}`;
-  let saved = bookProgress.get(progressKey);
+// Mist closes in when leaving the map and parts on the island page.
+function revealArrival() {
+  const mist = document.querySelector('[data-mist]');
+  if (!mist) return;
+  let arriving = mist.dataset.state === 'closed';
   try {
-    const stored = sessionStorage.getItem(progressKey);
-    if (stored !== null) saved = Number(stored);
-  } catch { /* Keep the open tab's in-memory position. */ }
-  let index = Number.isInteger(saved) && saved > 0 && saved < leaves.length ? saved : 0;
-  let turnLayer;
-  let turnTimer;
+    if (!arriving && sessionStorage.getItem('folklore-arrival')) arriving = !reduceMotion();
+    sessionStorage.removeItem('folklore-arrival');
+  } catch { /* Optional. */ }
+  if (!arriving) {
+    delete mist.dataset.state;
+    return;
+  }
+  mist.dataset.state = 'opening';
+  setTimeout(() => { if (mist.dataset.state === 'opening') delete mist.dataset.state; }, 1050);
+}
 
-  const render = () => {
-    leaves.forEach((leaf, page) => { leaf.hidden = page !== index; });
-    previous.disabled = index === 0;
-    next.disabled = index === leaves.length - 1;
-    status.textContent = status.dataset.format.replace('{page}', String(index + 1)).replace('{total}', String(leaves.length));
+function mountMap(signal) {
+  const map = document.querySelector('[data-map]');
+  if (!map) return;
+  const destinations = new Map(Array.from(map.querySelectorAll('[data-map-destination]'), (element) => {
+    const link = element.querySelector('[data-map-link]');
+    const panel = element.querySelector('[data-map-preview]');
+    link.setAttribute('aria-controls', panel.id);
+    link.setAttribute('aria-expanded', 'false');
+    panel.hidden = false;
+    panel.inert = true;
+    return [element.dataset.mapDestination, { link, panel }];
+  }));
+  map.dataset.ready = 'true';
+
+  const artwork = map.querySelector('.island-map');
+  const mist = document.querySelector('[data-mist]');
+  let active;
+  let leaving = false;
+  let pointerInside = false;
+  let cancelDive;
+  let routing = false;
+  let lastSound = 0;
+  let lastSoundIsland;
+  const show = (island, { sound = false } = {}) => {
+    if (leaving || active === island) return;
+    if (active) {
+      const { link, panel } = destinations.get(active);
+      link.setAttribute('aria-expanded', 'false');
+      panel.dataset.open = 'false';
+      panel.inert = true;
+    }
+    active = island;
+    if (active) {
+      const { link, panel } = destinations.get(active);
+      link.setAttribute('aria-expanded', 'true');
+      panel.dataset.open = 'true';
+      panel.inert = false;
+      map.dataset.highlight = active;
+      const now = performance.now();
+      if (sound && (lastSoundIsland !== island || now - lastSound > 1500)) {
+        sfx.islandHover(island);
+        lastSound = now;
+        lastSoundIsland = island;
+      }
+    } else {
+      delete map.dataset.highlight;
+    }
   };
-  const finishTurn = () => {
-    clearTimeout(turnTimer);
-    turnLayer?.remove();
-    turnLayer = undefined;
-    stack.style.removeProperty('min-block-size');
+
+  const resetDive = () => {
+    cancelDive?.();
+    leaving = false;
+    routing = false;
+    pointerInside = false;
+    show();
+    delete map.dataset.highlight;
+    map.classList.remove('map-leaving');
   };
-  const copyLeaf = (leaf, face) => {
-    const copy = leaf.cloneNode(true);
-    copy.removeAttribute('data-story-leaf');
-    copy.removeAttribute('tabindex');
-    copy.hidden = false;
-    copy.classList.add('story-turn-face', face);
-    return copy;
-  };
-  const animateTurn = (oldLeaf, incomingLeaf, step, height) => {
-    const layer = document.createElement('div');
-    const sheet = document.createElement('div');
-    const reverseFace = document.createElement('div');
-    layer.className = 'story-turn-layer';
-    layer.dataset.turn = step > 0 ? 'forward' : 'backward';
-    layer.setAttribute('aria-hidden', 'true');
-    sheet.className = 'story-turn-sheet';
-    reverseFace.className = 'story-turn-back';
-    if (step < 0) layer.append(copyLeaf(oldLeaf, 'story-turn-underlay'));
-    sheet.append(copyLeaf(step > 0 ? oldLeaf : incomingLeaf, 'story-turn-front'), reverseFace);
-    layer.append(sheet);
-    stack.style.minBlockSize = `${Math.max(height, stack.getBoundingClientRect().height)}px`;
-    turnLayer = layer;
-    stack.append(layer);
-    const settle = (event) => {
-      if (event.animationName === 'story-leaf-turn' && turnLayer === layer) finishTurn();
+  const enter = (event, link, island) => {
+    if (leaving) {
+      event.preventDefault();
+      return;
+    }
+    sfx.islandEnter(island);
+    if (reduceMotion()) return;
+    event.preventDefault();
+
+    show();
+    map.dataset.highlight = island;
+    leaving = true;
+    const href = link.getAttribute('href');
+    const timers = [];
+    const finish = () => {
+      cancelDive?.();
+      routing = true;
+      if (mist) mist.dataset.state = 'closed';
+      try { sessionStorage.setItem('folklore-arrival', island); } catch { /* Optional. */ }
+      navigate(href, { sourceElement: link }).then(
+        () => { if (!signal.aborted) resetDive(); },
+        () => { if (!signal.aborted) location.assign(href); },
+      );
     };
-    sheet.addEventListener('animationend', settle);
-    sheet.addEventListener('animationcancel', settle);
-    turnTimer = setTimeout(finishTurn, 880);
+    timers.push(setTimeout(() => { if (mist) mist.dataset.state = 'closing'; }, 380));
+    timers.push(setTimeout(finish, 1120));
+    cancelDive = () => {
+      timers.forEach(clearTimeout);
+      cancelDive = undefined;
+    };
+    map.classList.add('map-leaving');
   };
-  const turn = (step) => {
-    const target = index + step;
-    if (target < 0 || target >= leaves.length) return;
-    finishTurn();
-    const oldLeaf = leaves[index];
-    const height = stack.getBoundingClientRect().height;
-    index = target;
-    render();
-    if (!reduceMotion()) animateTurn(oldLeaf, leaves[index], step, height);
-    bookProgress.set(progressKey, index);
-    try { sessionStorage.setItem(progressKey, String(index)); } catch { /* The in-memory position still works for this visit. */ }
-    leaves[index].focus({ preventScroll: true });
-    heading.scrollIntoView({ block: 'start', behavior: 'instant' });
-  };
+  const plainClick = (event) => !event.defaultPrevented && event.button === 0 &&
+    !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
 
-  previous.addEventListener('click', () => turn(-1));
-  next.addEventListener('click', () => turn(1));
-  signal.addEventListener('abort', finishTurn, { once: true });
-  render();
-  controls.hidden = false;
+  for (const link of map.querySelectorAll('[data-map-link]')) {
+    const island = link.dataset.mapLink;
+    let activationPointer;
+    let hoverTimer;
+    link.addEventListener('pointerdown', (event) => { activationPointer = event.pointerType; });
+    link.addEventListener('pointercancel', () => { activationPointer = undefined; });
+    link.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse' || destinations.get(active)?.panel.contains(document.activeElement)) return;
+      clearTimeout(hoverTimer);
+      // A brief grace period lets the pointer cross a neighbouring coastline on the way to an open preview.
+      if (link instanceof SVGElement && active && active !== island) {
+        const previous = active;
+        hoverTimer = setTimeout(() => {
+          if (active === previous && !destinations.get(previous).panel.contains(document.activeElement)) show(island, { sound: true });
+        }, 90);
+      } else {
+        show(island, { sound: true });
+      }
+    });
+    link.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+    link.addEventListener('focus', () => {
+      if (link.matches(':focus-visible')) show(island);
+    });
+    signal.addEventListener('abort', () => clearTimeout(hoverTimer), { once: true });
+    link.addEventListener('click', (event) => {
+      const pointer = event.detail > 0 ? activationPointer || event.pointerType : '';
+      activationPointer = undefined;
+      if (!plainClick(event)) return;
+      if (pointer === 'touch' || pointer === 'pen') {
+        event.preventDefault();
+        show(island, { sound: true });
+        destinations.get(island).panel.querySelector('[data-map-explore]').focus();
+        return;
+      }
+      enter(event, link, island);
+    });
+  }
+
+  for (const link of map.querySelectorAll('[data-map-explore]')) {
+    link.addEventListener('click', (event) => {
+      if (plainClick(event)) enter(event, link, link.dataset.mapExplore);
+    });
+  }
+
+  // The map tilts gently toward the cursor.
+  let tiltFrame = 0;
+  map.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || reduceMotion() || leaving) return;
+    const rect = map.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - .5;
+    const y = (event.clientY - rect.top) / rect.height - .5;
+    cancelAnimationFrame(tiltFrame);
+    tiltFrame = requestAnimationFrame(() => {
+      map.style.setProperty('--tilt-x', `${(-y * 4).toFixed(2)}deg`);
+      map.style.setProperty('--tilt-y', `${(x * 5).toFixed(2)}deg`);
+    });
+  }, { signal });
+  map.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') pointerInside = true;
+  });
+  map.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    pointerInside = false;
+    map.style.setProperty('--tilt-x', '0deg');
+    map.style.setProperty('--tilt-y', '0deg');
+    if (!map.contains(document.activeElement)) show();
+  });
+  map.addEventListener('focusout', (event) => {
+    if (!pointerInside && !map.contains(event.relatedTarget)) show();
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!map.contains(event.target)) show();
+  }, { signal });
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.key !== 'Escape' || !active || leaving) return;
+    const { link, panel } = destinations.get(active);
+    if (panel.contains(document.activeElement)) link.focus();
+    show();
+  }, { signal });
+  document.addEventListener('astro:before-preparation', () => {
+    if (!routing) resetDive();
+  }, { signal });
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      resetDive();
+      if (mist) delete mist.dataset.state;
+    }
+  }, { signal });
+  signal.addEventListener('abort', () => { cancelDive?.(); cancelAnimationFrame(tiltFrame); }, { once: true });
+  void artwork;
 }
 
 function mountPage(signal) {
+  mountScrollbar();
+  mountHeader(signal);
   mountMusic(signal);
-  mountStoryBook(signal);
+  mountLantern(signal);
+  mountStory(signal);
+  mountJourney(signal);
+  revealArrival();
 
   const settings = document.querySelector('[data-reading-options]');
-  const themeButton = document.querySelector('[data-theme-toggle]');
-  const applyTheme = () => {
-    root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f7efdb' : '#102b29';
-    const label = theme === 'light' ? themeButton.dataset.dark : themeButton.dataset.light;
-    themeButton.setAttribute('aria-label', label);
-    themeButton.title = label;
-  };
-  if (themeButton) {
-    applyTheme();
-    themeButton.hidden = false;
-  }
-
   if (settings) {
     for (const control of settings.querySelectorAll('[data-preference]')) {
       const name = control.dataset.preference;
@@ -146,6 +282,7 @@ function mountPage(signal) {
         preferences.set(name, control.checked);
         root.classList.toggle(`reading-${name}`, control.checked);
         try { localStorage.setItem(key, String(control.checked)); } catch { /* Storage is optional. */ }
+        dispatchEvent(new Event('folklore:preferences'));
       });
     }
     settings.hidden = false;
@@ -165,7 +302,7 @@ function mountPage(signal) {
   ]));
   const syncGlow = () => {
     const reduced = reduceMotion();
-    const lightsOff = theme === 'light';
+    const lightsOff = root.dataset.theme === 'light';
     for (const { region, button, inView } of glowRegions.values()) {
       region.dataset.glow = lightsOff ? 'off'
         : (!reduced && !glowPaused && inView && !document.hidden ? 'playing' : 'paused');
@@ -177,6 +314,7 @@ function mountPage(signal) {
       button.dataset.paused = String(glowPaused);
     }
   };
+  addEventListener('folklore:theme', syncGlow, { signal });
   if (glowRegions.size) {
     const key = 'folklore-glow-paused';
     const restorePause = () => {
@@ -210,213 +348,21 @@ function mountPage(signal) {
     syncGlow();
   }
 
-  themeButton?.addEventListener('click', () => {
-    theme = theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('folklore-theme', theme); } catch { /* Theme still works for this visit. */ }
-    applyTheme();
-    syncGlow();
-  });
+  mountMap(signal);
 
-  const map = document.querySelector('[data-map]');
-  if (map) {
-    const destinations = new Map(Array.from(map.querySelectorAll('[data-map-destination]'), (element) => {
-      const link = element.querySelector('[data-map-link]');
-      const panel = element.querySelector('[data-map-preview]');
-      link.setAttribute('aria-controls', panel.id);
-      link.setAttribute('aria-expanded', 'false');
-      return [element.dataset.mapDestination, { link, panel }];
-    }));
-
-    const artwork = map.querySelector('.island-map');
-    let active;
-    let leaving = false;
-    let pointerInside = false;
-    let cancelDive;
-    let routing = false;
-    const show = (island) => {
-      if (leaving || active === island) return;
-      if (active) {
-        const { link, panel } = destinations.get(active);
-        link.setAttribute('aria-expanded', 'false');
-        panel.hidden = true;
-      }
-      active = island;
-      if (active) {
-        const { link, panel } = destinations.get(active);
-        link.setAttribute('aria-expanded', 'true');
-        panel.hidden = false;
-        map.dataset.highlight = active;
-      } else {
-        delete map.dataset.highlight;
-      }
-    };
-
-    const resetDive = () => {
-      cancelDive?.();
-      leaving = false;
-      routing = false;
-      pointerInside = false;
-      show();
-      delete map.dataset.highlight;
-      map.classList.remove('map-leaving');
-    };
-    const enter = (event, link, island) => {
-      if (leaving) {
-        event.preventDefault();
-        return;
-      }
-      if (reduceMotion()) return;
-      event.preventDefault();
-
-      show();
-      map.dataset.highlight = island;
-      leaving = true;
-      const href = link.getAttribute('href');
-      const finish = () => {
-        cancelDive?.();
-        routing = true;
-        navigate(href, { sourceElement: link }).then(
-          () => { if (!signal.aborted) resetDive(); },
-          () => { if (!signal.aborted) location.assign(href); },
-        );
-      };
-      const onAnimationEnd = (event) => {
-        if (event.target === artwork && event.animationName === 'map-dive') finish();
-      };
-      const timeout = setTimeout(finish, 410);
-      artwork.addEventListener('animationend', onAnimationEnd);
-      cancelDive = () => {
-        clearTimeout(timeout);
-        artwork.removeEventListener('animationend', onAnimationEnd);
-        cancelDive = undefined;
-      };
-      map.classList.add('map-leaving');
-    };
-    const plainClick = (event) => !event.defaultPrevented && event.button === 0 &&
-      !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
-
-    for (const link of map.querySelectorAll('[data-map-link]')) {
-      const island = link.dataset.mapLink;
-      let activationPointer;
-      let hoverTimer;
-      link.addEventListener('pointerdown', (event) => { activationPointer = event.pointerType; });
-      link.addEventListener('pointercancel', () => { activationPointer = undefined; });
-      link.addEventListener('pointerenter', (event) => {
-        if (event.pointerType !== 'mouse' || destinations.get(active)?.panel.contains(document.activeElement)) return;
-        // A pointer crossing a neighboring coastline can still reach the open preview.
-        if (link instanceof SVGElement && active && active !== island) {
-          const previous = active;
-          hoverTimer = setTimeout(() => {
-            if (active === previous && !destinations.get(previous).panel.contains(document.activeElement)) show(island);
-          }, 185);
-        } else {
-          show(island);
-        }
-      });
-      link.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-      link.addEventListener('focus', () => {
-        if (link.matches(':focus-visible')) show(island);
-      });
-      signal.addEventListener('abort', () => clearTimeout(hoverTimer), { once: true });
-      link.addEventListener('click', (event) => {
-        const pointer = event.detail > 0 ? activationPointer || event.pointerType : '';
-        activationPointer = undefined;
-        if (!plainClick(event)) return;
-        if (pointer === 'touch' || pointer === 'pen') {
-          event.preventDefault();
-          show(island);
-          destinations.get(island).panel.querySelector('[data-map-explore]').focus();
-          return;
-        }
-        enter(event, link, island);
-      });
-    }
-
-    for (const link of map.querySelectorAll('[data-map-explore]')) {
-      link.addEventListener('click', (event) => {
-        if (plainClick(event)) enter(event, link, link.dataset.mapExplore);
-      });
-    }
-
-    map.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse') pointerInside = true;
-    });
-    map.addEventListener('pointerleave', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      pointerInside = false;
-      if (!map.contains(document.activeElement)) show();
-    });
-    map.addEventListener('focusout', (event) => {
-      if (!pointerInside && !map.contains(event.relatedTarget)) show();
-    });
-    document.addEventListener('pointerdown', (event) => {
-      if (!map.contains(event.target)) show();
-    }, { signal });
-    document.addEventListener('keydown', (event) => {
-      if (event.defaultPrevented || event.key !== 'Escape' || !active || leaving) return;
-      const { link, panel } = destinations.get(active);
-      if (panel.contains(document.activeElement)) link.focus();
-      show();
-    }, { signal });
-    document.addEventListener('astro:before-preparation', () => {
-      if (!routing) resetDive();
-    }, { signal });
-    addEventListener('pageshow', (event) => {
-      if (event.persisted) resetDive();
-    }, { signal });
-    signal.addEventListener('abort', () => cancelDive?.(), { once: true });
-  }
-
-  const scrollHero = document.querySelector('[data-scroll-hero]');
-  if (scrollHero) {
-    const scenes = Array.from(document.querySelectorAll('.story-scene[data-scene]'));
-    const lastScene = scenes.at(-1);
-    const clamp = (value) => Math.max(0, Math.min(1, value));
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      if (reduceMotion()) return;
-      const height = root.clientHeight;
-      const remaining = Math.max(0, root.scrollHeight - height - scrollY);
-      const hero = scrollHero.getBoundingClientRect();
-      const visible = scenes.map((scene) => [scene, scene.getBoundingClientRect()])
-        .filter(([, rect]) => rect.top < height && rect.bottom > 0);
-
-      scrollHero.style.setProperty('--hero-travel', clamp(-hero.top / (height * .68)));
-      for (const [scene, rect] of visible) {
-        const arrival = clamp((height * .94 - rect.top) / (height * .43));
-        const passedTop = Math.max(0, -rect.top);
-        // The final scene also eases out on the way to the footer.
-        const ending = scene === lastScene ? .7 * clamp(passedTop / Math.max(height * .1, remaining + passedTop)) : 0;
-        const departure = Math.max(ending, clamp((height * .49 - rect.bottom) / (height * .38)));
-        scene.style.setProperty('--scene-arrival', arrival);
-        scene.style.setProperty('--scene-departure', departure);
-      }
-    };
-    const schedule = () => {
-      if (!frame && !reduceMotion()) frame = requestAnimationFrame(update);
-    };
-
-    addEventListener('scroll', schedule, { passive: true, signal });
-    addEventListener('resize', schedule, { signal });
-    addEventListener('pageshow', schedule, { signal });
-    motionPreference.addEventListener('change', schedule, { signal });
-    signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
-    motionControl?.addEventListener('change', schedule);
-    schedule();
-  }
-
+  // Elements marked data-reveal rise into view once as the visitor scrolls.
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
-        if (!reduceMotion() && location.hash !== '#' + target.id) target.classList.add('scene-arrived');
+        target.classList.add('revealed');
         observer.unobserve(target);
       }
-    });
-    document.querySelectorAll('.collection-link[data-scene]').forEach((scene) => observer.observe(scene));
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+  } else {
+    document.querySelectorAll('[data-reveal]').forEach((element) => element.classList.add('revealed'));
   }
 
   const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
@@ -476,74 +422,6 @@ function mountPage(signal) {
     });
     restoreSearch();
     addEventListener('pageshow', restoreSearch, { signal });
-  }
-
-  for (const form of document.querySelectorAll('[data-quiz]')) {
-    const fieldsets = Array.from(form.querySelectorAll('fieldset'));
-    const score = form.querySelector('[data-quiz-score]');
-    const retry = form.querySelector('[data-reset]');
-    const clear = () => {
-      score.textContent = '';
-      retry.hidden = true;
-      for (const field of fieldsets) {
-        delete field.dataset.result;
-        field.querySelector('[data-feedback]').hidden = true;
-      }
-    };
-    const grade = (answers, focusMissing) => {
-      const missing = answers.indexOf(null);
-      if (missing >= 0) {
-        score.textContent = form.dataset.incomplete;
-        if (focusMissing) fieldsets[missing].querySelector('input').focus();
-        return;
-      }
-      let correctCount = 0;
-      fieldsets.forEach((field, index) => {
-        const feedback = field.querySelector('[data-feedback]');
-        const correct = answers[index].value === field.dataset.answer;
-        if (correct) correctCount += 1;
-        field.dataset.result = correct ? 'correct' : 'incorrect';
-        feedback.textContent = `${correct ? form.dataset.correct : form.dataset.incorrect} ${feedback.dataset.explanation}`;
-        feedback.hidden = false;
-      });
-      score.textContent = form.dataset.scoreTemplate.replace('{correct}', correctCount).replace('{total}', fieldsets.length);
-      retry.hidden = false;
-    };
-    const selected = () => fieldsets.map((field) => field.querySelector(':checked'));
-    const rememberQuiz = (answers, submitted) => {
-      rememberPageState('quiz', { answers: answers.map((answer) => answer?.value ?? null), submitted });
-    };
-    form.hidden = false;
-    const saved = history.state?.folklore?.quiz;
-    if (saved) {
-      fieldsets.forEach((field, index) => {
-        for (const input of field.querySelectorAll('input[type="radio"]')) {
-          input.checked = input.value === saved.answers[index];
-        }
-      });
-      if (saved.submitted) grade(selected(), false);
-    }
-    form.addEventListener('reset', () => {
-      clear();
-      rememberPageState('quiz', null);
-      fieldsets[0].querySelector('input').focus();
-    });
-    form.addEventListener('change', () => {
-      clear();
-      rememberQuiz(selected(), false);
-    });
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const answers = selected();
-      grade(answers, true);
-      rememberQuiz(answers, true);
-    });
-  }
-
-  for (const audio of document.querySelectorAll('[data-narration]')) {
-    audio.addEventListener('error', () => {
-      audio.closest('section').querySelector('[data-audio-error]').hidden = false;
-    });
   }
 }
 

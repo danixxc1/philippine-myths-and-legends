@@ -4,18 +4,18 @@ import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
 import '@fontsource/silkscreen/latin-400.css';
 import '../styles/site.css';
 import '../styles/theme.css';
+import '../styles/magic.css';
 import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
+import Sulo from '../components/Sulo.astro';
 import { mapPath, otherLocale, searchPath, words } from '../lib/locale';
 import type { Locale } from '../lib/catalog.mjs';
 
 interface Props { locale: Locale; otherPath?: string; title?: string; overlay?: boolean }
 const { locale, otherPath, title, overlay = false } = Astro.props;
 const t = words[locale];
-const themeLabels = locale === 'en'
-  ? { light: 'Switch to light mode', dark: 'Switch to dark mode' }
-  : { light: 'Lumipat sa maliwanag na tema', dark: 'Lumipat sa madilim na tema' };
+const brand = 'Kuwentong Pulo';
 ---
 <!doctype html>
 <html lang={locale} data-theme="dark">
@@ -35,11 +35,11 @@ const themeLabels = locale === 'en'
   </head>
   <body class:list={{ 'overlay-layout': overlay }}>
     <a class="skip-link" href="#main">{t.skip}</a>
-    <header class="site-header">
+    <header class="site-header" data-site-header>
       <div class="wrapper header-row">
-        <a class="wordmark" href={mapPath(locale)} aria-label="Kuwentong Pulo">
+        <a class="wordmark" href={mapPath(locale)} aria-label={brand}>
           <img class="wordmark-icon" src="/art/favicon.svg" alt="" width="44" height="44" />
-          <span>Kuwentong Pulo</span>
+          <span class="wordmark-text" aria-hidden="true">{[...brand].map((letter, index) => <span style={`--i:${index}`}>{letter === ' ' ? ' ' : letter}</span>)}</span>
         </a>
         <nav class="utility" aria-label={locale === 'en' ? 'Website tools' : 'Mga gamit sa website'}>
           <a class="utility-search" href={searchPath(locale)} aria-label={t.search}><Icon name="search" size={19} /><span>{t.search}</span></a>
@@ -53,31 +53,34 @@ const themeLabels = locale === 'en'
               <label><input type="checkbox" data-preference="motion" /> {t.motion}</label>
             </fieldset>
           </details>
-          <button
-            type="button" class="theme-toggle" data-theme-toggle
-            data-light={themeLabels.light} data-dark={themeLabels.dark}
-            aria-label={themeLabels.light} title={themeLabels.light} hidden
-          >
-            <span class="theme-sun"><Icon name="sun" size={20} /></span>
-            <span class="theme-moon"><Icon name="moon" size={20} /></span>
-          </button>
+          <Sulo {locale} />
         </nav>
       </div>
     </header>
     <MusicPlayer {locale} />
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer">
+      <svg class="footer-waves" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="wave wave-back" d="M0 30q90-24 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
+        <path class="wave wave-front" d="M0 36q90-20 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
+      </svg>
+      <div class="footer-fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="wrapper footer-row">
         <a class="wordmark footer-brand" href={mapPath(locale)}>
           <img class="wordmark-icon" src="/art/favicon.svg" alt="" width="52" height="52" />
           <span class="footer-brand-text"><strong>Kuwentong Pulo</strong><span>{t.site}</span></span>
         </a>
         <nav class="footer-nav" aria-label={t.footerNav}>
-          <a href={mapPath(locale)}>{t.footerMap}</a>
-          <a href={searchPath(locale)}>{t.search}</a>
-          <a href={`${mapPath(locale)}#about`}>{t.about}</a>
+          <a href={mapPath(locale)}><Icon name="map" size={17} />{t.footerMap}</a>
+          <a href={searchPath(locale)}><Icon name="search" size={17} />{t.search}</a>
+          <a href={`${mapPath(locale)}#about`}><Icon name="sparkle" size={17} />{t.about}</a>
         </nav>
       </div>
+      <p class="wrapper footer-fine">{t.footerFine}</p>
     </footer>
+    <div class="sky-veil" data-sky-veil aria-hidden="true"><span class="sky-orb"></span></div>
+    <div class="mist" data-mist aria-hidden="true" transition:persist="mist">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
   </body>
 </html>
