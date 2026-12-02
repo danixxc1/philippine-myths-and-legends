@@ -184,7 +184,7 @@ body { position: relative; }
 @keyframes lantern-mote {
   30%, 67% { opacity: .84; }
   from { transform: translate(0, .7rem); }
-  to { opacity: 0; transform: translate(.9rem, -2.8rem); }
+  to { opacity: 0; transform: translate(var(--mote-drift, .9rem), var(--mote-rise, -2.8rem)); }
 }
 .home-grid {
   min-height: calc(100svh - var(--header-clear));

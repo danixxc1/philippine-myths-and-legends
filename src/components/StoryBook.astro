@@ -1,0 +1,55 @@
+---
+import type { Locale } from '../lib/catalog.mjs';
+import { words } from '../lib/locale';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale; body: string[] }
+const { locale, body } = Astro.props;
+const t = words[locale];
+const pageWordTarget = 130;
+const passages = body.flatMap((paragraph) => {
+  const fragments = paragraph.match(/\S+\s*/g) ?? [];
+  if (fragments.length <= pageWordTarget) return [paragraph];
+  return Array.from({ length: Math.ceil(fragments.length / pageWordTarget) }, (_, index) =>
+    fragments.slice(index * pageWordTarget, (index + 1) * pageWordTarget).join('').trim());
+});
+const paragraphWords = passages.map((passage) => passage.trim().split(/\s+/).length);
+let remainingWords = paragraphWords.reduce((total, count) => total + count, 0);
+const pageCount = Math.min(passages.length, Math.ceil(remainingWords / pageWordTarget));
+const pages: string[][] = [];
+let first = 0;
+for (let pagesLeft = pageCount; pagesLeft > 1; pagesLeft -= 1) {
+  const target = remainingWords / pagesLeft;
+  let end = first + 1;
+  let count = paragraphWords[first];
+  while (end < passages.length - pagesLeft + 1 && Math.abs(count + paragraphWords[end] - target) < Math.abs(count - target)) {
+    count += paragraphWords[end];
+    end += 1;
+  }
+  pages.push(passages.slice(first, end));
+  remainingWords -= count;
+  first = end;
+}
+pages.push(passages.slice(first));
+const pageStatus = (index: number) => t.pageCount.replace('{page}', String(index + 1)).replace('{total}', String(pages.length));
+---
+<section class="story-body" aria-labelledby="read-title" data-story-book>
+  <div class="story-divider" aria-hidden="true">
+    <img src="/art/favicon.svg" alt="" width="32" height="32" loading="lazy" decoding="async" />
+  </div>
+  <h2 id="read-title">{t.story}</h2>
+  <div class="story-leaves" data-story-leaves>
+    {pages.map((paragraphs, index) => (
+      <div class:list={['story-leaf', { 'story-leaf-opening': index === 0 }]} data-story-leaf tabindex="-1">
+        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    ))}
+  </div>
+  {pages.length > 1 && (
+    <nav class="story-leaf-navigation" aria-label={t.bookPages} data-story-page-controls hidden>
+      <button type="button" data-story-page-previous disabled><Icon name="arrow-left" size={18} />{t.previousPage}</button>
+      <p data-story-page-status data-format={t.pageCount} role="status">{pageStatus(0)}</p>
+      <button type="button" data-story-page-next>{t.nextPage}<Icon name="arrow-right" size={18} /></button>
+    </nav>
+  )}
+</section>

@@ -8,6 +8,7 @@ import GlowControl from '../../../components/GlowControl.astro';
 import Frame from '../../../layouts/Frame.astro';
 import Icon from '../../../components/Icon.astro';
 import Quiz from '../../../components/Quiz.astro';
+import StoryBook from '../../../components/StoryBook.astro';
 import '../../../styles/illustrated-reading.css';
 
 export function getStaticPaths() {
@@ -54,41 +55,46 @@ const next = neighbors[position + 1];
         <GlowControl {locale} />
       </div>
     </header>
-    <div class="reader story-reader" id="story-reader">
-      <section class="audio-panel" aria-labelledby="listen-title">
-        <div><Icon name="speaker" size={23} /><h2 id="listen-title">{t.listen}</h2></div>
-        <audio controls preload="none" aria-label={t.listen} data-narration src={`/media/stories/${content.audio}`}>
-          <a href={`/media/stories/${content.audio}`}>{t.listen}</a>
-        </audio>
-        <p class="audio-note">{t.narration}</p>
-        <p data-audio-error role="status" hidden>{t.audioError}</p>
-      </section>
-      <section class="story-body" aria-labelledby="read-title">
-        <div class="story-divider" aria-hidden="true">
-          <img src="/art/favicon.svg" alt="" width="32" height="32" loading="lazy" decoding="async" />
+    <div class="story-reading-stage" data-glow-region>
+      <div class="story-reading-pin" aria-hidden="true">
+        <div class="story-reading-scenery" data-glow-view>
+          <FloatingLights />
         </div>
-        <h2 id="read-title">{t.story}</h2>
-        {content.body.map((paragraph) => <p>{paragraph}</p>)}
-      </section>
-      <section class="story-context" aria-labelledby="context-title">
-        <h2 id="context-title">{t.context}</h2>
-        <p><strong>{content.community}</strong></p>
-        <p>{content.note}</p>
-        <details>
-          <summary>{t.references}</summary>
-          <ul>{entry.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>
-          {imageCredit && <p>{t.illustration} · {imageCredit}</p>}
-          <p>{t.narration} · {locale === 'en'
-            ? <a href="https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD">Piper LJSpeech</a>
-            : <><a href="https://huggingface.co/facebook/mms-tts-tgl">Meta MMS Tagalog</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></>}</p>
-        </details>
-      </section>
-      <Quiz questions={content.quiz} {locale} />
-      <nav aria-label={t.storyHeading} class="story-pagination">
-        {previous && <a href={storyPath(locale, previous.slug)}><Icon name="arrow-left" /><span><small>{t.previous}</small>{previous[locale].title}</span></a>}
-        {next && <a class="next-story" href={storyPath(locale, next.slug)}><span><small>{t.next}</small>{next[locale].title}</span><Icon name="arrow-right" /></a>}
-      </nav>
-      <a class="end-link" href={back}><Icon name="map" />{t.backStories}</a>
+      </div>
+      <div class="reader story-reader" id="story-reader">
+        <section class="audio-panel" aria-labelledby="listen-title">
+          <div>
+            <Icon name="speaker" size={23} />
+            <h2 id="listen-title">{t.listen}</h2>
+            <GlowControl {locale} />
+          </div>
+          <audio controls preload="none" aria-label={t.listen} data-narration src={`/media/stories/${content.audio}`}>
+            <a href={`/media/stories/${content.audio}`}>{t.listen}</a>
+          </audio>
+          <p class="audio-note">{t.narration}</p>
+          <p data-audio-error role="status" hidden>{t.audioError}</p>
+        </section>
+        <StoryBook {locale} body={content.body} />
+        <section class="story-context" aria-labelledby="context-title">
+          <h2 id="context-title">{t.context}</h2>
+          <p><strong>{content.community}</strong></p>
+          <p>{content.note}</p>
+          <details>
+            <summary>{t.references}</summary>
+            <ul>{entry.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>
+            {imageCredit && <p>{t.illustration} · {imageCredit}</p>}
+            <p>{t.narration} · {locale === 'en'
+              ? <a href="https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD">Piper LJSpeech</a>
+              : <><a href="https://huggingface.co/facebook/mms-tts-tgl">Meta MMS Tagalog</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></>}</p>
+          </details>
+        </section>
+        <Quiz questions={content.quiz} {locale} />
+        <nav aria-label={t.storyHeading} class="story-pagination">
+          {previous && <a href={storyPath(locale, previous.slug)}><Icon name="arrow-left" /><span><small>{t.previous}</small>{previous[locale].title}</span></a>}
+          {next && <a class="next-story" href={storyPath(locale, next.slug)}><span><small>{t.next}</small>{next[locale].title}</span><Icon name="arrow-right" /></a>}
+        </nav>
+        <a class="end-link" href={back}><Icon name="map" />{t.backStories}</a>
+      </div>
     </div>
   </article>
 </Frame>
