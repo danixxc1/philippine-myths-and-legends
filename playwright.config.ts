@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
   workers: 2,
+  // On CI, failures also appear as annotations on the pull request.
+  reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
     baseURL,
     channel: process.platform === 'win32' ? 'chrome' : undefined,
