@@ -5,6 +5,8 @@ const root = document.documentElement;
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const reduceMotion = () => motionPreference.matches || root.classList.contains('reading-motion');
 const preferences = new Map();
+let theme = root.dataset.theme === 'light' ? 'light' : 'dark';
+let glowPaused = false;
 
 function restoreReadingPreferences() {
   for (const name of ['large', 'contrast', 'motion']) {
@@ -28,6 +30,18 @@ function mountPage(signal) {
   mountMusic(signal);
 
   const settings = document.querySelector('[data-reading-options]');
+  const themeButton = document.querySelector('[data-theme-toggle]');
+  const applyTheme = () => {
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f7efdb' : '#102b29';
+    const label = theme === 'light' ? themeButton.dataset.dark : themeButton.dataset.light;
+    themeButton.setAttribute('aria-label', label);
+    themeButton.title = label;
+  };
+  if (themeButton) {
+    applyTheme();
+    themeButton.hidden = false;
+  }
 
   if (settings) {
     for (const control of settings.querySelectorAll('[data-preference]')) {
@@ -59,45 +73,57 @@ function mountPage(signal) {
   const motionControl = settings?.querySelector('[data-preference="motion"]');
 
   const glowRegion = document.querySelector('[data-glow-region]');
-  if (glowRegion && 'IntersectionObserver' in window) {
+  let syncGlow;
+  if (glowRegion) {
     const button = glowRegion.querySelector('[data-glow-control]');
     const key = 'folklore-glow-paused';
-    let paused = false;
-    let inView = false;
+    let inView = !('IntersectionObserver' in window);
     const restorePause = () => {
-      try { paused = localStorage.getItem(key) === 'true'; } catch { /* Storage is optional. */ }
+      try { glowPaused = localStorage.getItem(key) === 'true'; } catch { /* Storage is optional. */ }
     };
 
-    const sync = () => {
+    syncGlow = () => {
       const reduced = reduceMotion();
-      button.hidden = reduced;
-      const label = paused ? button.dataset.resume : button.dataset.pause;
+      const lightsOff = theme === 'light';
+      glowRegion.dataset.glow = lightsOff ? 'off'
+        : (!reduced && !glowPaused && inView && !document.hidden ? 'playing' : 'paused');
+      if (!button) return;
+      button.hidden = reduced || lightsOff;
+      const label = glowPaused ? button.dataset.resume : button.dataset.pause;
       button.setAttribute('aria-label', label);
       button.title = label;
-      button.dataset.paused = String(paused);
-      glowRegion.dataset.glow = !reduced && !paused && inView && !document.hidden ? 'playing' : 'paused';
+      button.dataset.paused = String(glowPaused);
     };
-    button.addEventListener('click', () => {
-      paused = !paused;
-      try { localStorage.setItem(key, String(paused)); } catch { /* The control still works for this visit. */ }
-      sync();
+    button?.addEventListener('click', () => {
+      glowPaused = !glowPaused;
+      try { localStorage.setItem(key, String(glowPaused)); } catch { /* The control still works for this visit. */ }
+      syncGlow();
     });
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.intersectionRatio >= .01;
-      sync();
-    }, { threshold: .01 });
-    observer.observe(glowRegion.querySelector('[data-glow-view]') ?? glowRegion);
-    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
-    document.addEventListener('visibilitychange', sync, { signal });
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        inView = entry.intersectionRatio >= .01;
+        syncGlow();
+      }, { threshold: .01 });
+      observer.observe(glowRegion.querySelector('[data-glow-view]') ?? glowRegion);
+      signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+    }
+    document.addEventListener('visibilitychange', syncGlow, { signal });
     addEventListener('pageshow', () => {
       restorePause();
-      sync();
+      syncGlow();
     }, { signal });
-    motionPreference.addEventListener('change', sync, { signal });
-    motionControl?.addEventListener('change', sync);
+    motionPreference.addEventListener('change', syncGlow, { signal });
+    motionControl?.addEventListener('change', syncGlow);
     restorePause();
-    sync();
+    syncGlow();
   }
+
+  themeButton?.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('folklore-theme', theme); } catch { /* Theme still works for this visit. */ }
+    applyTheme();
+    syncGlow?.();
+  });
 
   const map = document.querySelector('[data-map]');
   if (map) {

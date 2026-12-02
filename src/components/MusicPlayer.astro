@@ -13,6 +13,7 @@ const tracks = [
 
 const labels = locale === 'en' ? {
   group: 'Background music',
+  short: 'Music',
   play: 'Play background music',
   pause: 'Pause background music',
   previous: 'Previous track',
@@ -21,6 +22,7 @@ const labels = locale === 'en' ? {
   error: 'Track unavailable',
 } : {
   group: 'Musikang pansaliw',
+  short: 'Musika',
   play: 'Patugtugin ang musika',
   pause: 'I-pause ang musika',
   previous: 'Nakaraang tugtog',
@@ -30,7 +32,10 @@ const labels = locale === 'en' ? {
 };
 ---
 <details class="music-menu" data-music-menu hidden>
-  <summary aria-label={labels.group} title={labels.group}><Icon name="music" size={19} /></summary>
+  <summary title={labels.group}>
+    <Icon name="music" size={19} />
+    <span>{labels.short}</span>
+  </summary>
   <div
     class="music-player" role="group" aria-label={labels.group} data-music-player
     data-tracks={JSON.stringify(tracks)} data-play={labels.play} data-pause={labels.pause}

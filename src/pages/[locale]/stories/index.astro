@@ -16,10 +16,11 @@ const t = words[locale];
 <Frame {locale} title={t.search} otherPath={searchPath(otherLocale(locale))}>
   <section class="catalog" data-search aria-labelledby="catalog-title">
     <div class="catalog-hero">
-      <picture class="catalog-landscape">
+      <picture class="catalog-landscape" data-night-art>
         <source media="(max-width: 47rem)" srcset="/art/story-archive-phone.webp" />
         <img src="/art/story-archive.webp" alt="" width="1536" height="1024" fetchpriority="high" />
       </picture>
+      <div class="catalog-landscape day-landscape" aria-hidden="true"></div>
       <div class="wrapper catalog-heading">
         <a class="catalog-back" href={mapPath(locale)}><Icon name="arrow-left" size={18} />{t.map}</a>
         <h1 id="catalog-title">{t.search}</h1>

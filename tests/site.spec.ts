@@ -244,6 +244,25 @@ test('opens the touch preview while the map landscape is still loading', async (
   }
 });
 
+test('keeps the music dock at the bottom right while scrolling', async ({ page }) => {
+  await page.goto('/en/');
+  const dock = page.locator('[data-music-menu]');
+  const summary = dock.locator(':scope > summary');
+  await expect(summary).toBeInViewport({ ratio: 1 });
+  await expect(dock).toHaveJSProperty('open', false);
+  const bounds = (await summary.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(viewport.width - (bounds.x + bounds.width)).toBeLessThan(64);
+  expect(viewport.height - (bounds.y + bounds.height)).toBeLessThan(64);
+
+  await page.evaluate(() => scrollTo({ top: innerHeight, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await expect(summary).toBeInViewport({ ratio: 1 });
+  expect(await summary.boundingBox()).toEqual(bounds);
+  await summary.click();
+  await expect(dock.locator('[data-music-player]')).toBeInViewport({ ratio: 1 });
+});
+
 test('starts background music only on request and wraps through the tracks', async ({ page }) => {
   await page.goto('/en/');
   await page.locator('[data-music-menu] > summary').click();
@@ -468,11 +487,52 @@ test('keeps the story action visible when tabbing in a short landscape viewport'
   await expect(scene).toBeInViewport({ ratio: 1 });
 });
 
+test('preserves light mode across pages, languages, and a reload', async ({ page }) => {
+  test.skip(!sample, 'Requires one published story.');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto(storyPath);
+  const root = page.locator('html');
+  const theme = page.locator('.site-header [data-theme-toggle]');
+  const storyHero = page.locator('.story-hero[data-glow-region]');
+  const scenery = storyHero.locator('.story-scenery');
+  const lightMode = async () => {
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('[data-glow-region]').first()).toHaveAttribute('data-glow', 'off');
+    await expect(page.locator('[data-glow-region]:not([data-glow="off"])')).toHaveCount(0);
+    await expect(page.locator('.floating-lights:visible')).toHaveCount(0);
+  };
+
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(storyHero).toHaveAttribute('data-glow', 'playing');
+  await expect(storyHero.locator('.story-ambient-lamp')).toHaveCount(1);
+  await expect(scenery).toHaveCSS('background-image', /\/art\/journey-.*\.webp/);
+  await expect(theme).toHaveAccessibleName('Switch to light mode');
+  await theme.click();
+  await expect(theme).toHaveAccessibleName('Switch to dark mode');
+  await lightMode();
+  await expect(scenery).toHaveCSS('background-image', new RegExp(`/art/${sample.island}\\.webp`));
+  await expect(storyHero.locator('.story-ambient-lamp')).toBeVisible();
+  await expect(storyHero.locator('.story-lamp-light')).toBeHidden();
+
+  await page.locator('.site-header .wordmark').click();
+  await expect(page).toHaveURL('/en/');
+  await lightMode();
+  await page.getByRole('link', { name: 'Read this page in Filipino' }).click();
+  await expect(page).toHaveURL('/fil/');
+  await expect(root).toHaveAttribute('lang', 'fil');
+  await lightMode();
+  await page.reload();
+  await lightMode();
+  await page.goto('/en/luzon/myths/');
+  await lightMode();
+});
+
 test('keeps the landing glow visible and remembers a keyboard pause', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'Desktop keyboard and continuous animation timing.');
   await page.goto('/en/');
   const hero = page.locator('.home-hero');
   const halo = hero.locator('.home-glow');
+  const theme = page.locator('[data-theme-toggle]');
   const pause = page.getByRole('button', { name: 'Pause glow animation' });
   const animated = () => hero.locator('.home-shimmer').evaluate((element) => {
     const animation = element.getAnimations()[0];
@@ -487,6 +547,11 @@ test('keeps the landing glow visible and remembers a keyboard pause', async ({ p
   await expect(page.getByRole('button', { name: 'Resume glow animation' })).toBeFocused();
   await expect(hero).toHaveAttribute('data-glow', 'paused');
   await expect(halo).toBeVisible();
+  await theme.click();
+  await expect(hero).toHaveAttribute('data-glow', 'off');
+  await theme.click();
+  await expect(hero).toHaveAttribute('data-glow', 'paused');
+  await expect(page.getByRole('button', { name: 'Resume glow animation' })).toBeVisible();
   await page.reload();
   const resume = page.getByRole('button', { name: 'Resume glow animation' });
   await expect(resume).toBeVisible();
@@ -513,6 +578,11 @@ test('keeps the landing glow visible and remembers a keyboard pause', async ({ p
   await reduce.uncheck();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
+  await theme.click();
+  await expect(hero).toHaveAttribute('data-glow', 'off');
+  await theme.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(hero).not.toHaveAttribute('data-glow', 'playing');
   await expect(pause).toBeHidden();
   await expect(halo).toBeVisible();
 });

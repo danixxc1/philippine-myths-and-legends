@@ -3,6 +3,8 @@ import { locales } from '../../../lib/catalog.mjs';
 import type { Locale, Story } from '../../../lib/catalog.mjs';
 import { categoryName, islandPath, otherLocale, regions, sceneId, storyPath, words } from '../../../lib/locale';
 import { collection, stories } from '../../../lib/stories';
+import FloatingLights from '../../../components/FloatingLights.astro';
+import GlowControl from '../../../components/GlowControl.astro';
 import Frame from '../../../layouts/Frame.astro';
 import Icon from '../../../components/Icon.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -25,9 +27,17 @@ const position = neighbors.findIndex(({ slug }) => slug === entry.slug);
 const previous = neighbors[position - 1];
 const next = neighbors[position + 1];
 ---
-<Frame {locale} title={content.title} otherPath={storyPath(otherLocale(locale), entry.slug)}>
+<Frame {locale} title={content.title} overlay otherPath={storyPath(otherLocale(locale), entry.slug)}>
   <article class:list={['illustrated-story', entry.island]}>
-    <header class="story-hero">
+    <header class="story-hero" data-glow-region>
+      <div class="story-scenery" aria-hidden="true"></div>
+      <div class="story-ambient" aria-hidden="true">
+        <div class="story-ambient-lamp">
+          <img src="/art/story-lantern.webp" alt="" width="180" height="266" />
+          <span class="story-lamp-light" data-ambient-light></span>
+        </div>
+        <div class="story-motes" data-ambient-light><FloatingLights /></div>
+      </div>
       <div class="wrapper story-head-grid">
         <div class="story-heading-copy">
           <a class="breadcrumb" href={back}><Icon name="arrow-left" size={17} />{t.backStories}<span aria-hidden="true">/</span>{island}</a>
@@ -39,8 +49,12 @@ const next = neighbors[position + 1];
           <img src={`/media/stories/${entry.image}`} alt={content.alt} width="1120" height="630" fetchpriority="high" />
         </figure>
       </div>
+      <div class="wrapper story-hero-actions">
+        <a class="story-reader-link" href="#story-reader">{t.read}<Icon name="arrow-down" size={20} /></a>
+        <GlowControl {locale} />
+      </div>
     </header>
-    <div class="reader story-reader">
+    <div class="reader story-reader" id="story-reader">
       <section class="audio-panel" aria-labelledby="listen-title">
         <div><Icon name="speaker" size={23} /><h2 id="listen-title">{t.listen}</h2></div>
         <audio controls preload="none" aria-label={t.listen} data-narration src={`/media/stories/${content.audio}`}>
