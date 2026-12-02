@@ -1,13 +1,14 @@
 ---
 import { categories, islands, locales } from '../../../lib/catalog.mjs';
 import type { Island, Locale } from '../../../lib/catalog.mjs';
-import { categoryIntro, categoryName, islandPath, otherLocale, regions, storyPath, words } from '../../../lib/locale';
+import { categoryHeading, categoryIntro, islandPath, mapPath, otherLocale, regions, sceneId, storyPath, words } from '../../../lib/locale';
 import { islandOverviews, overviewWords } from '../../../lib/island-overviews';
 import { collection, stories } from '../../../lib/stories';
 import Icon from '../../../components/Icon.astro';
-import IslandNav from '../../../components/IslandNav.astro';
+import FloatingLights from '../../../components/FloatingLights.astro';
 import Frame from '../../../layouts/Frame.astro';
 import '../../../styles/illustrated-reading.css';
+import '../../../styles/journey.css';
 
 export function getStaticPaths() {
   return locales.flatMap((locale) => islands.map((island) => ({ params: { locale, island } })));
@@ -19,65 +20,134 @@ const region = regions[island];
 const overview = islandOverviews[island];
 const labels = overviewWords[locale];
 const folkloreStory = stories.find((entry) => entry.slug === overview.folklore.slug && entry.island === island);
+const chapters = categories.map((category) => ({ category, entries: collection(island, category) }));
+const total = chapters.reduce((sum, { entries }) => sum + entries.length, 0);
+const others = islands.filter((other) => other !== island);
+const trailStops = [
+  { id: 'overview', label: labels.overview },
+  ...categories.map((category) => ({ id: category, label: categoryHeading[locale][category] })),
+];
 ---
 <Frame {locale} title={region.name} overlay otherPath={islandPath(otherLocale(locale), island)}>
-  <section class:list={['region-hero', 'overview-hero', island]} aria-labelledby="region-title">
-    <picture data-night-art>
-      <source media="(max-width: 48rem)" srcset={`/art/journey-${island}-phone.webp`} width="800" height="534" />
-      <img class="region-landscape" src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" fetchpriority="high" />
-    </picture>
-    <div class="region-landscape day-landscape" aria-hidden="true"></div>
-    <IslandNav {locale} {island} />
-    <div class="wrapper region-hero-copy overview-copy">
-      <h1 id="region-title" class="pixel-heading">{region.name}</h1>
-      <p>{overview.intro[locale]}</p>
-      <a class="hero-scroll" href="#island-intro">{labels.discover.replace('{island}', region.name)}<Icon name="arrow-down" size={20} /></a>
-    </div>
-  </section>
-  <section class:list={['island-intro', island]} id="island-intro" aria-labelledby="island-facts-title" data-island-intro>
-    <div class="wrapper island-intro-grid section-pad">
-      <img class="island-intro-art" src={`/art/${island}.webp`} alt="" width="720" height="724" loading="lazy" decoding="async" />
-      <div class="island-intro-copy">
-        <h2 id="island-facts-title">{labels.facts}</h2>
-        <ul class="island-facts" role="list">
-          {overview.facts.map(({ title, text, source }) => (
-            <li>
-              <h3>{title[locale]}</h3>
-              <p>{text[locale]}</p>
-              <p class="island-source">{labels.source} <a href={source.url}>{source.name[locale]}</a></p>
-            </li>
-          ))}
-        </ul>
-        {folkloreStory && (
-          <aside class="island-folklore" aria-labelledby="island-folklore-title">
-            <h3 id="island-folklore-title">{labels.folklore}</h3>
-            <p>{overview.folklore.text[locale]}</p>
-            <a href={storyPath(locale, folkloreStory.slug)}><Icon name="book" size={19} />{folkloreStory[locale].title}</a>
-          </aside>
-        )}
+  <article class:list={['journey', island]} data-journey data-chapter="overview">
+    <div class="journey-scenery" aria-hidden="true" data-glow-region>
+      <div class="journey-backdrop" data-glow-view>
+        <picture data-night-art>
+          <source media="(max-width: 48rem)" srcset={`/art/journey-${island}-phone.webp`} />
+          <img src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" fetchpriority="high" />
+        </picture>
+        <div class="day-landscape"></div>
+        <div class="journey-tint"></div>
+        <div class="journey-stars">{Array.from({ length: 28 }, (_, i) => <i style={`left:${(i * 41.7) % 100}%;top:${(i * 17.3) % 55}%;animation-delay:${-((i * .61) % 4)}s`}></i>)}</div>
+        <svg class="journey-hills journey-hills-far" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 220V130C120 90 200 70 300 100S480 40 600 70 800 120 900 80 1100 30 1220 80 1380 110 1440 90V220z" /></svg>
+        <svg class="journey-hills journey-hills-near" viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200V110q90-60 200-20t220 10 260-50 240 40 260-30 260 30v110z" /></svg>
+        <FloatingLights />
       </div>
     </div>
-  </section>
-  <section class:list={['overview-collections', island]} id="collections" aria-labelledby="collections-title">
-    <div class="wrapper section-pad">
-      <h2 id="collections-title">{t.collections}</h2>
-      <div class="collection-links">
-        {categories.map((category) => {
-          const entries = collection(island, category);
-          const featured = entries[0];
-          return (
-            <a class:list={['collection-link', category]} href={islandPath(locale, island, category)} data-scene>
-              <img src={featured ? `/media/stories/${featured.image}` : `/art/${island}.webp`} alt="" width="640" height="420" loading="lazy" decoding="async" />
-              <div class="collection-copy">
-                <h3>{categoryName[locale][category]}</h3>
-                <p class="collection-count">{entries.length === 1 ? t.oneMatch : t.matches.replace('{count}', String(entries.length))}</p>
-                <p>{categoryIntro(locale, category)}</p>
-              </div>
-              <Icon name="arrow-right" size={25} />
+
+    <nav class="journey-nav" aria-label={t.islandNav}>
+      <a class="journey-back" href={mapPath(locale)} aria-label={t.map}><Icon name="arrow-left" size={17} /><span>{t.map}</span></a>
+      <ol class="journey-stops" role="list">
+        {trailStops.map(({ id, label }, index) => (
+          <li><a href={`#${id}`} data-stop={id} aria-label={label} aria-current={index === 0 ? 'step' : undefined}><span class="stop-dot" aria-hidden="true"></span><span class="stop-label">{label}</span></a></li>
+        ))}
+      </ol>
+      <span class="journey-meter" aria-hidden="true"><span></span></span>
+    </nav>
+
+    <header class="journey-hero" id="overview">
+      <p class="journey-kicker">{labels.storyCount.replace('{count}', String(total))}</p>
+      <h1 id="region-title" class="pixel-heading">{[...region.name].map((letter, index) => <span style={`--i:${index}`}>{letter}</span>)}</h1>
+      <p class="journey-intro">{overview.intro[locale]}</p>
+      <a class="journey-start" href="#island-intro">{labels.discover.replace('{island}', region.name)}<Icon name="arrow-down" size={20} /></a>
+    </header>
+
+    <div class="journey-path" aria-hidden="true">
+      <svg viewBox="0 0 100 1000" data-trail>
+        <path class="trail-ghost" pathLength="1" d="M50 0 C 80 60, 20 120, 50 180 S 80 300, 50 360 S 20 480, 50 540 S 80 660, 50 720 S 20 840, 50 900 S 60 970, 50 1000" />
+        <path class="trail-glow" pathLength="1" d="M50 0 C 80 60, 20 120, 50 180 S 80 300, 50 360 S 20 480, 50 540 S 80 660, 50 720 S 20 840, 50 900 S 60 970, 50 1000" />
+      </svg>
+      <img class="trail-sulo" src="/art/favicon.svg" alt="" width="40" height="40" data-trail-sulo />
+    </div>
+
+    <section class:list={['journey-stop', 'island-intro', island]} id="island-intro" aria-labelledby="island-facts-title" data-island-intro>
+      <div class="wrapper island-intro-grid">
+        <figure class="journey-postcard" data-reveal>
+          <img src={`/art/${island}.webp`} alt="" width="720" height="724" loading="lazy" decoding="async" />
+        </figure>
+        <div class="island-intro-copy">
+          <h2 id="island-facts-title" data-reveal>{labels.facts}</h2>
+          <ul class="island-facts" role="list">
+            {overview.facts.map(({ title, text, source }, index) => (
+              <li data-reveal style={`--n:${index + 1}`}>
+                <h3>{title[locale]}</h3>
+                <p>{text[locale]}</p>
+                <p class="island-source">{labels.source} <a href={source.url}>{source.name[locale]}</a></p>
+              </li>
+            ))}
+          </ul>
+          {folkloreStory && (
+            <aside class="island-folklore" aria-labelledby="island-folklore-title" data-reveal style="--n:3">
+              <h3 id="island-folklore-title">{labels.folklore}</h3>
+              <p>{overview.folklore.text[locale]}</p>
+              <a href={storyPath(locale, folkloreStory.slug)}><Icon name="book" size={19} />{folkloreStory[locale].title}</a>
+            </aside>
+          )}
+        </div>
+      </div>
+    </section>
+
+    {chapters.map(({ category, entries }, chapterIndex) => (
+      <section class:list={['journey-chapter', category]} id={category} aria-labelledby={`${category}-title`} data-chapter-section={category}>
+        <header class="wrapper chapter-head" data-reveal>
+          <p class="chapter-number">{labels.chapter.replace('{n}', String(chapterIndex + 1))}</p>
+          <h2 id={`${category}-title`} class="pixel-heading">{categoryHeading[locale][category]}</h2>
+          <p>{categoryIntro(locale, category)}</p>
+        </header>
+        <div class="wrapper trail-content">
+          {entries.length ? (
+            <ol class="scene-list" role="list">
+              {entries.map((entry) => {
+                const content = entry[locale];
+                const id = sceneId(entry.slug);
+                return (
+                  <li class="story-scene" id={id} data-scene>
+                    <a class="scene-art" href={storyPath(locale, entry.slug)} tabindex="-1" aria-hidden="true">
+                      <img src={`/media/stories/${entry.image}`} alt="" width="640" height="420" loading="lazy" decoding="async" />
+                    </a>
+                    <div class="scene-copy">
+                      <p class="scene-community">{content.community}</p>
+                      <h3 id={`${id}-title`}>{content.title}</h3>
+                      <p>{content.summary}</p>
+                      <a class="scene-link" href={storyPath(locale, entry.slug)} aria-labelledby={`${id}-read ${id}-title`}>
+                        <span id={`${id}-read`}>{t.read}</span><Icon name="arrow-right" size={20} />
+                      </a>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : <p class="trail-empty">{t.nothing}</p>}
+        </div>
+      </section>
+    ))}
+
+    <section class="journey-end" aria-labelledby="journey-end-title">
+      <div class="wrapper" data-reveal>
+        <img class="journey-end-sulo" src="/art/favicon.svg" alt="" width="96" height="96" loading="lazy" />
+        <h2 id="journey-end-title">{labels.end.replace('{island}', region.name)}</h2>
+        <p>{labels.endText}</p>
+        <div class="journey-next">
+          {others.map((other) => (
+            <a class:list={['journey-next-link', other]} href={islandPath(locale, other)} data-travel={other}>
+              <img src={`/art/journey-${other}.webp`} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
+              <span><small>{labels.travel}</small>{regions[other].name}</span>
+              <Icon name="arrow-right" size={22} />
             </a>
-          );
-        })}
+          ))}
+        </div>
+        <a class="journey-map-link" href={mapPath(locale)}><Icon name="map" size={19} />{labels.backMap}</a>
       </div>
-    </div>
-  </section>
+    </section>
+  </article>
 </Frame>

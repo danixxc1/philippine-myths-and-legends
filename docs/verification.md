@@ -14,8 +14,10 @@ The local release was checked on November 16, 2026. The Cloudflare release was c
 
 ## Narration and publication
 
-English narration was synthesized locally with [Piper LJSpeech](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD). Filipino narration was synthesized locally with [Meta MMS Tagalog](https://huggingface.co/facebook/mms-tts-tgl), licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Automated transcript spot checks covered portions of the audio. A fluent listener still needs to verify the pronunciation of community, place, and character names.
+Since December 3, 2026, narration comes from Microsoft Edge neural voices (`en-US-EmmaMultilingualNeural` and `fil-PH-BlessicaNeural`) through the unofficial `edge-tts` package, using `scripts/generate-narration.py`. The same run writes word timings to `content/timings/` for read-along. The MP3s are kept in Git because the service is not officially supported. The earlier Piper LJSpeech and Meta MMS Tagalog narration was replaced. A fluent listener still needs to verify the pronunciation of community, place, and character names.
 
 The [production site](https://kuwentongpulo.pages.dev/) uses GitHub integration. Cloudflare publishes `main` with automatic preview deployments disabled. GitHub Actions passed on the [initial main commit](https://github.com/danixxc1/philippine-myths-and-legends/actions/runs/43900783854) and the [maintainer branch](https://github.com/danixxc1/philippine-myths-and-legends/actions/runs/43900786898). The Pages CMS test created, edited, and deleted an unpublished example on `content-edits`.
 
 The scroll update passed 34 local browser checks, including reverse hero motion, distinct scene artwork, a short landscape viewport, and the site and device reduced-motion settings.
+
+The interactive update on December 3, 2026 passed the build, the type check, four catalog tests and 46 local browser tests at phone and desktop sizes. It covers the island path, the 3D storybook, read-along, the lantern day and night switch, music start, and the one-question-at-a-time quiz.

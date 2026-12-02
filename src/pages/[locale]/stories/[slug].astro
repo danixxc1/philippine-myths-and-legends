@@ -2,7 +2,8 @@
 import { locales } from '../../../lib/catalog.mjs';
 import type { Locale, Story } from '../../../lib/catalog.mjs';
 import { categoryName, islandPath, otherLocale, regions, sceneId, storyPath, words } from '../../../lib/locale';
-import { collection, stories } from '../../../lib/stories';
+import { collection, narrationTimings, stories } from '../../../lib/stories';
+import { guideFor } from '../../../lib/story-guides';
 import FloatingLights from '../../../components/FloatingLights.astro';
 import GlowControl from '../../../components/GlowControl.astro';
 import Frame from '../../../layouts/Frame.astro';
@@ -10,6 +11,7 @@ import Icon from '../../../components/Icon.astro';
 import Quiz from '../../../components/Quiz.astro';
 import StoryBook from '../../../components/StoryBook.astro';
 import '../../../styles/illustrated-reading.css';
+import '../../../styles/storybook.css';
 
 export function getStaticPaths() {
   return locales.flatMap((locale) => stories.map((entry) => ({ params: { locale, slug: entry.slug }, props: { entry } })));
@@ -22,21 +24,19 @@ const imageCredit = entry.imageCredit === 'AI-assisted pixel-art illustration' ?
 const t = words[locale];
 const island = regions[entry.island].name;
 const category = categoryName[locale][entry.category];
-const back = `${islandPath(locale, entry.island, entry.category)}#${sceneId(entry.slug)}`;
+const back = `${islandPath(locale, entry.island)}#${sceneId(entry.slug)}`;
 const neighbors = collection(entry.island, entry.category);
 const position = neighbors.findIndex(({ slug }) => slug === entry.slug);
 const previous = neighbors[position - 1];
 const next = neighbors[position + 1];
+const guide = guideFor(entry.slug);
+const timings = narrationTimings(content.audio);
 ---
 <Frame {locale} title={content.title} overlay otherPath={storyPath(otherLocale(locale), entry.slug)}>
   <article class:list={['illustrated-story', entry.island]}>
     <header class="story-hero" data-glow-region>
       <div class="story-scenery" aria-hidden="true"></div>
       <div class="story-ambient" aria-hidden="true">
-        <div class="story-ambient-lamp">
-          <img src="/art/story-lantern.webp" alt="" width="180" height="266" />
-          <span class="story-lamp-light" data-ambient-light></span>
-        </div>
         <div class="story-motes" data-ambient-light><FloatingLights /></div>
       </div>
       <div class="wrapper story-head-grid">
@@ -62,39 +62,40 @@ const next = neighbors[position + 1];
         </div>
       </div>
       <div class="reader story-reader" id="story-reader">
-        <section class="audio-panel" aria-labelledby="listen-title">
-          <div>
-            <Icon name="speaker" size={23} />
-            <h2 id="listen-title">{t.listen}</h2>
-            <GlowControl {locale} />
-          </div>
-          <audio controls preload="none" aria-label={t.listen} data-narration src={`/media/stories/${content.audio}`}>
-            <a href={`/media/stories/${content.audio}`}>{t.listen}</a>
-          </audio>
-          <p class="audio-note">{t.narration}</p>
-          <p data-audio-error role="status" hidden>{t.audioError}</p>
-        </section>
-        <StoryBook {locale} body={content.body} />
-        <section class="story-context" aria-labelledby="context-title">
-          <h2 id="context-title">{t.context}</h2>
-          <p><strong>{content.community}</strong></p>
-          <p>{content.note}</p>
-          <details>
-            <summary>{t.references}</summary>
-            <ul>{entry.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>
-            {imageCredit && <p>{t.illustration} · {imageCredit}</p>}
-            <p>{t.narration} · {locale === 'en'
-              ? <a href="https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD">Piper LJSpeech</a>
-              : <><a href="https://huggingface.co/facebook/mms-tts-tgl">Meta MMS Tagalog</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></>}</p>
-          </details>
-        </section>
-        <Quiz questions={content.quiz} {locale} />
+        <StoryBook {locale} body={content.body} title={content.title} community={content.community} image={entry.image} alt={content.alt} audio={content.audio} {timings} />
+        <Quiz questions={content.quiz} {locale} {guide} image={entry.image} />
         <nav aria-label={t.storyHeading} class="story-pagination">
           {previous && <a href={storyPath(locale, previous.slug)}><Icon name="arrow-left" /><span><small>{t.previous}</small>{previous[locale].title}</span></a>}
           {next && <a class="next-story" href={storyPath(locale, next.slug)}><span><small>{t.next}</small>{next[locale].title}</span><Icon name="arrow-right" /></a>}
         </nav>
         <a class="end-link" href={back}><Icon name="map" />{t.backStories}</a>
       </div>
+    </div>
+    <button type="button" class="ruin" popovertarget="story-secrets" data-ruin aria-label={t.secrets} title={t.secrets}>
+      <svg class="ruin-art" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
+        <ellipse class="ruin-glow" cx="32" cy="38" rx="26" ry="18" />
+        <path class="ruin-ground" d="M4 50h56v6H4z" />
+        <path class="ruin-stone" d="M10 22h12v28H10zM42 25h12v25H42z" />
+        <path class="ruin-shade" d="M19 22h3v28h-3zM51 25h3v25h-3z" />
+        <path class="ruin-lintel" d="M6 13l52-3 1 9-52 3z" />
+        <path class="ruin-moss" d="M6 13l10-.6 2 3-4 1-3-1-5 1zM44 10.9l14-.9 1 3-5-.4-4 2-3-1z" />
+        <path class="ruin-rune" d="M14 28h4v2h-4zM15 32h2v6h-2zM14 40h4v2h-4zM46 31l4 4-4 4M47 42h3" />
+        <path class="ruin-core" d="M32 27l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" />
+      </svg>
+      <span class="ruin-sparks" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="ruin-label">{t.secretsHint}</span>
+    </button>
+    <div id="story-secrets" class="story-secrets" popover>
+      <section class="story-context" aria-labelledby="context-title">
+        <h2 id="context-title">{t.context}</h2>
+        <p><strong>{content.community}</strong></p>
+        <p>{content.note}</p>
+        <h3>{t.references}</h3>
+        <ul>{entry.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}</ul>
+        {imageCredit && <p>{t.illustration} · {imageCredit}</p>}
+        <p>{t.narration} · {locale === 'en' ? 'Microsoft Edge neural voice (Emma)' : 'Microsoft Edge neural voice (Blessica)'}</p>
+      </section>
+      <button type="button" class="button button-gold secrets-close" popovertarget="story-secrets" popovertargetaction="hide">{t.closeSecrets}</button>
     </div>
   </article>
 </Frame>

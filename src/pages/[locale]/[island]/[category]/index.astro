@@ -1,71 +1,29 @@
 ---
+// Myths and legends now live on the island's single journey page.
+// This page keeps old links working by sending visitors to the right chapter.
 import { categories, islands, locales } from '../../../../lib/catalog.mjs';
 import type { Category, Island, Locale } from '../../../../lib/catalog.mjs';
-import { categoryHeading, categoryName, islandPath, otherLocale, regions, sceneId, storyPath, words } from '../../../../lib/locale';
-import { collection } from '../../../../lib/stories';
-import Icon from '../../../../components/Icon.astro';
-import IslandNav from '../../../../components/IslandNav.astro';
-import FloatingLights from '../../../../components/FloatingLights.astro';
-import GlowControl from '../../../../components/GlowControl.astro';
-import Frame from '../../../../layouts/Frame.astro';
+import { islandPath, regions } from '../../../../lib/locale';
 
 export function getStaticPaths() {
   return locales.flatMap((locale) => islands.flatMap((island) => categories.map((category) => ({ params: { locale, island, category } }))));
 }
 
 const { locale, island, category } = Astro.params as { locale: Locale; island: Island; category: Category };
-const t = words[locale];
-const region = regions[island].name;
-const categoryLabel = categoryName[locale][category];
-const entries = collection(island, category);
-const explore = locale === 'en' ? `Explore the ${category}` : `Tuklasin ang ${categoryLabel.toLocaleLowerCase('fil')}`;
+const target = islandPath(locale, island, category);
 ---
-<Frame {locale} title={`${region} • ${categoryLabel}`} overlay otherPath={islandPath(otherLocale(locale), island, category)}>
-  <section class:list={['region-hero', 'category-hero', island, category]} aria-labelledby="region-title" data-scroll-hero>
-    <img class="region-landscape" src={`/art/${island}.webp`} alt="" width="768" height="1024" fetchpriority="high" />
-    <IslandNav {locale} {island} {category} />
-    <div class="wrapper region-hero-copy">
-      <p class="region-name">{region}</p>
-      <h1 id="region-title" class="pixel-heading">{categoryHeading[locale][category]}</h1>
-      <a class="hero-scroll" href="#stories">{explore}<Icon name="arrow-down" size={20} /></a>
-    </div>
-  </section>
-  <section class:list={['story-trail', island, category]} id="stories" aria-label={`${region} · ${categoryLabel}`} data-glow-region={entries.length ? true : undefined}>
-    {entries.length > 0 && (
-      <div class="journey-waterfront" data-glow-view aria-hidden="true">
-        <picture data-night-art>
-          <source media="(max-width: 47rem)" srcset={`/art/journey-${island}-phone.webp`} />
-          <img src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
-        </picture>
-        <div class="day-landscape"></div>
-        <FloatingLights />
-      </div>
-    )}
-    {entries.length > 0 && <div class="journey-glow-control"><GlowControl {locale} /></div>}
-    <div class="wrapper trail-content">
-      {entries.length ? (
-        <ol class="scene-list" role="list">
-          {entries.map((entry) => {
-            const content = entry[locale];
-            const id = sceneId(entry.slug);
-            return (
-              <li class="story-scene" id={id} data-scene>
-                <div class="scene-art">
-                  <img src={`/media/stories/${entry.image}`} alt={content.alt} width="640" height="420" loading="lazy" decoding="async" />
-                </div>
-                <div class="scene-copy">
-                  <p class="scene-community">{content.community}</p>
-                  <h2 id={`${id}-title`}>{content.title}</h2>
-                  <p>{content.summary}</p>
-                  <a class="scene-link" href={storyPath(locale, entry.slug)} aria-labelledby={`${id}-read ${id}-title`}>
-                    <span id={`${id}-read`}>{t.read}</span><Icon name="arrow-right" size={20} />
-                  </a>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      ) : <p class="trail-empty">{t.nothing}</p>}
-    </div>
-  </section>
-</Frame>
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <title>{regions[island].name} | Kuwentong Pulo</title>
+    <script is:inline define:vars={{ target }}>location.replace(location.hash ? target.split('#')[0] + location.hash : target);</script>
+  </head>
+  <body>
+    <p><a href={target}>{regions[island].name}</a></p>
+  </body>
+</html>

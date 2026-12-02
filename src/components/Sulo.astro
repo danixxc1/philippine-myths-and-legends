@@ -1,0 +1,34 @@
+---
+// Sulo, the lantern mascot, hangs from the header and switches day and night.
+import type { Locale } from '../lib/catalog.mjs';
+
+interface Props { locale: Locale }
+const labels = Astro.props.locale === 'en'
+  ? { light: 'Blow out Sulo the lantern to bring the day', dark: 'Light Sulo the lantern to bring the night', hint: 'Tap me!' }
+  : { light: 'Patayin si Sulo para mag-umaga', dark: 'Sindihan si Sulo para gumabi', hint: 'Pindutin ako!' };
+---
+<button
+  type="button" class="sulo" data-sulo data-theme-toggle
+  data-light={labels.light} data-dark={labels.dark}
+  aria-label={labels.light} title={labels.light} hidden
+>
+  <span class="sulo-swing" data-sulo-swing>
+    <span class="sulo-cord" aria-hidden="true"></span>
+    <span class="sulo-halo" aria-hidden="true"></span>
+    <svg class="sulo-art" viewBox="15 9 34 47" aria-hidden="true" focusable="false">
+      <path class="sulo-cap" d="M27 13h10v4h5v8H22v-8h5zm-9 14h28v4H18zm2 20h24v5H20z" />
+      <path class="sulo-window" d="M28 19h8v7h-8z" />
+      <path class="sulo-glass" d="M21 31h22l-2 16H23z" />
+      <path class="sulo-core" d="M25 31h14l-1 14H26z" />
+      <g class="sulo-face" data-sulo-face>
+        <g class="sulo-eyes"><path d="M27 33h3v4h-3zm7 0h3v4h-3z" /></g>
+        <path class="sulo-sleepy" d="M26.5 35h4v1.2h-4zm7 0h4v1.2h-4z" />
+        <path class="sulo-mouth" d="M29 40h6v1.6h-6z" />
+        <path class="sulo-cheeks" d="M24 38h2.6v1.6H24zm13.4 0H40v1.6h-2.6z" />
+      </g>
+      <path class="sulo-flame" d="M32 21c1.6 1.4 2 2.6 1.4 4H30.6c-.6-1.4-.2-2.6 1.4-4z" />
+    </svg>
+    <span class="sulo-zzz" aria-hidden="true"><i>z</i><i>z</i></span>
+  </span>
+  <span class="sulo-hint" aria-hidden="true">{labels.hint}</span>
+</button>

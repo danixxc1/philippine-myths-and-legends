@@ -10,8 +10,20 @@ interface IslandOverview {
 }
 
 export const overviewWords = {
-  en: { discover: 'Get to know {island}', facts: 'Did you know?', folklore: 'From folklore', source: 'Source' },
-  fil: { discover: 'Kilalanin ang {island}', facts: 'Alam mo ba?', folklore: 'Mula sa mga kuwentong-bayan', source: 'Sanggunian' },
+  en: {
+    discover: 'Start the {island} journey', facts: 'Did you know?', folklore: 'From folklore', source: 'Source',
+    chapter: 'Chapter {n}', overview: 'Overview', trail: 'Journey trail',
+    end: 'You reached the end of the {island} trail!',
+    endText: 'Sulo has more stories waiting on the other islands. Where to next?',
+    travel: 'Travel to', backMap: 'Back to the map', storyCount: '{count} stories on this trail',
+  },
+  fil: {
+    discover: 'Simulan ang paglalakbay sa {island}', facts: 'Alam mo ba?', folklore: 'Mula sa mga kuwentong-bayan', source: 'Sanggunian',
+    chapter: 'Kabanata {n}', overview: 'Panimula', trail: 'Landas ng paglalakbay',
+    end: 'Narating mo ang dulo ng landas ng {island}!',
+    endText: 'May iba pang kuwentong naghihintay sa ibang mga pulo. Saan tayo susunod?',
+    travel: 'Maglakbay sa', backMap: 'Bumalik sa mapa', storyCount: '{count} kuwento sa landas na ito',
+  },
 } as const;
 
 const nationalMuseum = { en: 'National Museum of the Philippines', fil: 'Pambansang Museo ng Pilipinas' };

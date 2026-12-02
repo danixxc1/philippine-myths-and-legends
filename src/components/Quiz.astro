@@ -1,29 +1,72 @@
 ---
+// The story quiz, hosted by a character from the story. Questions appear one
+// at a time in a focused dialog with instant, friendly feedback.
 import type { Locale, Question } from '../lib/catalog.mjs';
+import type { StoryGuide } from '../lib/story-guides';
 import { words } from '../lib/locale';
-interface Props { questions: Question[]; locale: Locale }
-const { questions, locale } = Astro.props;
+import Icon from './Icon.astro';
+
+interface Props { questions: Question[]; locale: Locale; guide: StoryGuide; image: string }
+const { questions, locale, guide, image } = Astro.props;
 const t = words[locale];
+const portrait = guide.focus
+  ? { src: `/media/stories/${image}`, style: `--focus:${guide.focus};--zoom:${guide.zoom ?? 2.5}` }
+  : { src: '/art/favicon.svg', style: '--focus:50% 50%;--zoom:1', sulo: true };
 ---
-<section class="quiz-panel" aria-labelledby="quiz-title">
-  <h2 id="quiz-title">{t.quiz}</h2>
-  <form data-quiz data-score-template={t.score} data-correct={t.correct} data-incorrect={t.incorrect} data-incomplete={t.selectAnswers} hidden>
-    <p>{t.quizTip}</p>
-    {questions.map((item, index) => (
-      <fieldset data-answer={item.answer}>
-        <legend>{index + 1}. {item.question}</legend>
-        {item.choices.map((choice, number) => (
-          <label><input type="radio" name={`question-${index}`} value={number} /> <span>{choice}</span></label>
-        ))}
-        <p class="quiz-feedback" data-feedback data-explanation={item.explanation} hidden></p>
-      </fieldset>
-    ))}
-    <div class="quiz-actions">
-      <button type="submit" class="button button-dark">{t.check}</button>
-      <button class="button button-ghost" type="reset" data-reset hidden>{t.retry}</button>
-      <p data-quiz-score role="status"></p>
+<section class="quiz-panel" id="quiz" aria-labelledby="quiz-title" data-quiz-section>
+  <div class="quiz-invite">
+    <span class:list={['guide-portrait', { 'guide-sulo': portrait.sulo }]} style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="160" height="160" loading="lazy" /></span>
+    <div>
+      <h2 id="quiz-title">{t.quiz}</h2>
+      <p><strong>{guide.name[locale]}:</strong> “{guide.line[locale]}”</p>
+      <button type="button" class="button button-gold quiz-open" data-quiz-open hidden><Icon name="star" size={18} />{t.startQuiz}</button>
     </div>
-  </form>
+  </div>
+
+  <dialog class="quiz-dialog" data-quiz-dialog aria-labelledby="quiz-dialog-title">
+    <header class="quiz-dialog-head">
+      <span class:list={['guide-portrait', 'guide-portrait-small', { 'guide-sulo': portrait.sulo }]} style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="80" height="80" /></span>
+      <div>
+        <p class="quiz-host">{guide.name[locale]}</p>
+        <h2 id="quiz-dialog-title">{t.quiz}</h2>
+      </div>
+      <button type="button" class="quiz-close" data-quiz-close aria-label={t.closeQuiz} title={t.closeQuiz}><Icon name="close" size={20} /></button>
+    </header>
+    <ol class="quiz-dots" aria-hidden="true">{questions.map(() => <li></li>)}</ol>
+    <form data-quiz data-score-template={t.score} data-correct={t.correct} data-incorrect={t.incorrect} data-question-of={t.questionOf}>
+      {questions.map((item, index) => (
+        <fieldset data-answer={item.answer} data-step={index} hidden={index > 0}>
+          <p class="quiz-step" aria-hidden="true">{t.questionOf.replace('{n}', String(index + 1)).replace('{total}', String(questions.length))}</p>
+          <legend>{item.question}</legend>
+          <div class="quiz-choices">
+            {item.choices.map((choice, number) => (
+              <label class="quiz-choice">
+                <input type="radio" name={`question-${index}`} value={number} />
+                <span class="quiz-letter" aria-hidden="true">{'ABC'[number]}</span>
+                <span>{choice}</span>
+                <span class="quiz-mark" aria-hidden="true"></span>
+              </label>
+            ))}
+          </div>
+          <p class="quiz-feedback" data-feedback data-explanation={item.explanation} role="status" hidden></p>
+        </fieldset>
+      ))}
+      <div class="quiz-actions">
+        <button type="button" class="button button-gold" data-quiz-next hidden data-next={t.nextQuestion} data-finish={t.seeScore}>{t.nextQuestion}<Icon name="arrow-right" size={18} /></button>
+      </div>
+    </form>
+    <div class="quiz-result" data-quiz-result data-cheers={JSON.stringify(t.quizCheer)} hidden>
+      <div class="quiz-stars" data-quiz-stars aria-hidden="true">{questions.map(() => <span><Icon name="star" size={42} /></span>)}</div>
+      <p class="quiz-score" data-quiz-score role="status"></p>
+      <p class="quiz-cheer" data-quiz-cheer></p>
+      <div class="quiz-result-actions">
+        <button type="button" class="button button-gold" data-reset><Icon name="replay" size={18} />{t.retry}</button>
+        <button type="button" class="button button-ghost" data-quiz-close>{t.closeQuiz}</button>
+      </div>
+    </div>
+    <div class="quiz-confetti" data-quiz-confetti aria-hidden="true"></div>
+  </dialog>
+
   <noscript>
     <ol>{questions.map((item) => (
       <li>
@@ -34,3 +77,18 @@ const t = words[locale];
     ))}</ol>
   </noscript>
 </section>
+
+<aside class="quiz-guide" data-quiz-guide aria-label={guide.name[locale]} hidden>
+  <span class:list={['guide-portrait', { 'guide-sulo': portrait.sulo }]} style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="120" height="120" loading="lazy" /></span>
+  <div class="guide-bubble">
+    <p class="guide-name">{guide.name[locale]}</p>
+    <p>{guide.line[locale]}</p>
+    <div class="guide-actions">
+      <button type="button" class="button button-gold" data-quiz-start><Icon name="star" size={17} />{t.startQuiz}</button>
+      <button type="button" class="guide-later" data-quiz-later>{t.later}</button>
+    </div>
+  </div>
+</aside>
+<button type="button" class="guide-tab" data-guide-tab aria-label={t.reopenQuiz} title={t.reopenQuiz} hidden>
+  <span class:list={['guide-portrait', 'guide-portrait-small', { 'guide-sulo': portrait.sulo }]} style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="60" height="60" loading="lazy" /></span>
+</button>

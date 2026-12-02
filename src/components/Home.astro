@@ -1,14 +1,27 @@
 ---
 import type { Locale } from '../lib/catalog.mjs';
 import { mapPath, otherLocale, words } from '../lib/locale';
+import { aboutWords } from '../lib/about';
 import Frame from '../layouts/Frame.astro';
 import IslandMap from './IslandMap.astro';
 import FloatingLights from './FloatingLights.astro';
 import GlowControl from './GlowControl.astro';
+import Icon from './Icon.astro';
+import '../styles/home.css';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = words[locale];
+const about = aboutWords[locale];
+let letterIndex = 0;
+const titleLines = t.homeLines.map((line) => [...line].map((letter) => ({ letter, index: letterIndex++ })));
+const wave = (y: number, amp: number) => `M0 ${y}${Array.from({ length: 16 }, (_, i) => ` q 60 ${i % 2 ? amp : -amp} 120 0`).join('')}`;
+const stars = Array.from({ length: 46 }, (_, i) => ({
+  left: (i * 37.3) % 100,
+  top: (i * 23.7) % 72,
+  delay: -((i * 0.73) % 3.6),
+  size: i % 7 === 0 ? 3 : 2,
+}));
 ---
 <Frame {locale} overlay otherPath={mapPath(otherLocale(locale))}>
   <section class="home-hero" aria-labelledby="home-title" data-glow-region>
@@ -17,22 +30,63 @@ const t = words[locale];
       <img src="/art/lantern-coast.webp" width="1536" height="1024" alt="" fetchpriority="high" />
     </picture>
     <div class="home-landscape day-landscape" aria-hidden="true"></div>
+    <div class="home-waves" aria-hidden="true">
+      <svg viewBox="0 0 1920 120" preserveAspectRatio="none">
+        <path class="wave-row-1" d={wave(30, 6)} />
+        <path class="wave-row-2" d={wave(62, 5)} />
+        <path class="wave-row-3" d={wave(94, 7)} />
+      </svg>
+    </div>
     <div class="home-glow" aria-hidden="true"><div class="home-shimmer"></div></div>
     <FloatingLights />
     <div class="wrapper home-grid">
       <div class="home-copy">
-        <h1 id="home-title" class="pixel-heading" aria-label={t.site}>{t.homeLines.map((line) => <span>{line}</span>)}</h1>
-        <p>{t.mapHint}</p>
+        <h1 id="home-title" class="pixel-heading home-title" aria-label={t.site}>
+          {titleLines.map((line) => (
+            <span class="title-line" aria-hidden="true">{line.map(({ letter, index }) => (
+              <span class="title-letter" style={`--i:${index}`}>{letter === ' ' ? ' ' : letter}</span>
+            ))}</span>
+          ))}
+        </h1>
+        <p class="home-hint">{t.mapHint}<Icon name="arrow-right" size={20} /></p>
       </div>
       <IslandMap {locale} />
       <GlowControl {locale} />
     </div>
   </section>
-  <section id="about" class="wrapper about-section" aria-labelledby="about-title">
-    <h2 id="about-title">{t.about}</h2>
-    <div>
-      <p>{t.aboutIntro} {t.sourcesBlurb}</p>
-      <p class="credits-text">{t.aboutMascot} <a href="https://www.naturalearthdata.com/about/terms-of-use/">{t.generalMap}</a></p>
+  <section id="about" class="about-section" aria-labelledby="about-title">
+    <div class="about-sky" aria-hidden="true">
+      {stars.map((star) => <i style={`left:${star.left}%;top:${star.top}%;animation-delay:${star.delay}s;width:${star.size}px;height:${star.size}px`}></i>)}
+    </div>
+    <div class="wrapper about-inner">
+      <div class="about-sulo" data-reveal>
+        <img src="/art/favicon.svg" alt="" width="160" height="160" loading="lazy" />
+        <p class="about-bubble">{about.bubble}</p>
+      </div>
+      <div class="about-copy" data-reveal style="--n:1">
+        <p class="about-kicker">{t.about}</p>
+        <h2 id="about-title">{about.heading}</h2>
+        {about.intro.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <ol class="about-steps" role="list">
+        {about.steps.map((step, index) => (
+          <li data-reveal style={`--n:${index}`}>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="about-grownups" data-reveal>
+        <h3>{about.grownupsTitle}</h3>
+        <p>{about.grownups} {t.aboutMascot} <a href="https://www.naturalearthdata.com/about/terms-of-use/">{t.generalMap}</a></p>
+      </div>
+    </div>
+    <div class="about-sea" aria-hidden="true">
+      <svg viewBox="0 0 1920 90" preserveAspectRatio="none">
+        <path d={`${wave(26, 9)} V90 H0z`} />
+        <path d={`${wave(46, 8)} V90 H0z`} />
+        <path d={`${wave(66, 6)} V90 H0z`} />
+      </svg>
     </div>
   </section>
 </Frame>

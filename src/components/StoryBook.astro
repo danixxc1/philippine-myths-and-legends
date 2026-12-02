@@ -1,55 +1,94 @@
 ---
+// A 3D storybook with read-along narration. The server renders the full text
+// (so it reads fine without JavaScript); the browser then flows the words onto
+// book pages and lights up each word as the narrator says it.
 import type { Locale } from '../lib/catalog.mjs';
 import { words } from '../lib/locale';
 import Icon from './Icon.astro';
 
-interface Props { locale: Locale; body: string[] }
-const { locale, body } = Astro.props;
-const t = words[locale];
-const pageWordTarget = 130;
-const passages = body.flatMap((paragraph) => {
-  const fragments = paragraph.match(/\S+\s*/g) ?? [];
-  if (fragments.length <= pageWordTarget) return [paragraph];
-  return Array.from({ length: Math.ceil(fragments.length / pageWordTarget) }, (_, index) =>
-    fragments.slice(index * pageWordTarget, (index + 1) * pageWordTarget).join('').trim());
-});
-const paragraphWords = passages.map((passage) => passage.trim().split(/\s+/).length);
-let remainingWords = paragraphWords.reduce((total, count) => total + count, 0);
-const pageCount = Math.min(passages.length, Math.ceil(remainingWords / pageWordTarget));
-const pages: string[][] = [];
-let first = 0;
-for (let pagesLeft = pageCount; pagesLeft > 1; pagesLeft -= 1) {
-  const target = remainingWords / pagesLeft;
-  let end = first + 1;
-  let count = paragraphWords[first];
-  while (end < passages.length - pagesLeft + 1 && Math.abs(count + paragraphWords[end] - target) < Math.abs(count - target)) {
-    count += paragraphWords[end];
-    end += 1;
-  }
-  pages.push(passages.slice(first, end));
-  remainingWords -= count;
-  first = end;
+interface Props {
+  locale: Locale;
+  body: string[];
+  title: string;
+  community: string;
+  image: string;
+  alt: string;
+  audio: string;
+  timings: [number, number][];
 }
-pages.push(passages.slice(first));
-const pageStatus = (index: number) => t.pageCount.replace('{page}', String(index + 1)).replace('{total}', String(pages.length));
+const { locale, body, title, community, image, alt, audio, timings } = Astro.props;
+const t = words[locale];
+let index = 0;
+const paragraphs = body.map((paragraph) => paragraph.split(/\s+/).filter(Boolean).map((token) => ({ token, index: index++ })));
+const speeds = t.speeds.split('|');
 ---
-<section class="story-body" aria-labelledby="read-title" data-story-book>
-  <div class="story-divider" aria-hidden="true">
-    <img src="/art/favicon.svg" alt="" width="32" height="32" loading="lazy" decoding="async" />
+<section class="storybook" aria-labelledby="read-title" data-story-book>
+  <h2 id="read-title" class="storybook-title">{t.story}</h2>
+
+  <div class="read-along" data-read-along hidden>
+    <button type="button" class="read-play" data-narration-toggle data-play={t.play} data-pause={t.pause} aria-label={t.play} title={t.play}>
+      <span class="read-play-icon"><Icon name="play" size={22} /></span>
+      <span class="read-pause-icon"><Icon name="pause" size={22} /></span>
+    </button>
+    <div class="read-meta">
+      <p class="read-label"><Icon name="speaker" size={17} />{t.readAlong}</p>
+      <input type="range" class="read-progress" min="0" max="1000" value="0" step="1" aria-label={t.progress} data-narration-progress />
+    </div>
+    <button type="button" class="read-speed" data-narration-speed data-speeds={JSON.stringify(speeds)} aria-label={`${t.speed}: ${speeds[0]}`} title={t.speed}>
+      <Icon name="turtle" size={18} /><span data-speed-label>{speeds[0]}</span>
+    </button>
+    <label class="read-follow" title={t.follow}>
+      <input type="checkbox" data-narration-follow checked />
+      <span class="read-follow-track" aria-hidden="true"></span>
+      <span class="read-follow-text">{t.follow}</span>
+    </label>
   </div>
-  <h2 id="read-title">{t.story}</h2>
-  <div class="story-leaves" data-story-leaves>
-    {pages.map((paragraphs, index) => (
-      <div class:list={['story-leaf', { 'story-leaf-opening': index === 0 }]} data-story-leaf tabindex="-1">
-        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+  <p class="read-tip" data-read-tip hidden>{t.tapWord}</p>
+  <audio preload="metadata" data-narration src={`/media/stories/${audio}`} hidden>
+    <a href={`/media/stories/${audio}`}>{t.listen}</a>
+  </audio>
+  <p class="audio-error" data-audio-error role="status" hidden>{t.audioError}</p>
+  <script type="application/json" data-narration-timings set:html={JSON.stringify(timings)} />
+
+  <div class="book-stage" data-book-stage>
+    <div class="book" data-book role="region" aria-label={t.bookLabel} aria-roledescription="book">
+      <div class="book-cover-back" aria-hidden="true"></div>
+      <div class="book-edges" aria-hidden="true"></div>
+      <div class="book-spread" data-book-spread></div>
+      <div class="book-cover" data-book-cover aria-hidden="true">
+        <div class="book-cover-face">
+          <img src={`/media/stories/${image}`} alt="" width="640" height="420" loading="lazy" decoding="async" />
+          <strong>{title}</strong>
+          <span>Kuwentong Pulo</span>
+        </div>
+        <div class="book-cover-inside"></div>
       </div>
+    </div>
+    <template data-title-page>
+      <div class="book-title-page">
+        <img src={`/media/stories/${image}`} alt={alt} width="640" height="420" loading="lazy" decoding="async" />
+        <p class="book-once">{t.onceUpon} {community}</p>
+        <p class="book-heading">{title}</p>
+        <span class="book-flourish" aria-hidden="true"></span>
+      </div>
+    </template>
+    <template data-end-page>
+      <div class="book-end-page">
+        <p class="book-the-end">{t.theEnd}</p>
+        <img src="/art/favicon.svg" alt="" width="72" height="72" />
+      </div>
+    </template>
+  </div>
+
+  <div class="story-text" data-story-text>
+    {paragraphs.map((tokens) => (
+      <p>{tokens.map(({ token, index: i }) => <><span class="w" data-i={i}>{token}</span>{' '}</>)}</p>
     ))}
   </div>
-  {pages.length > 1 && (
-    <nav class="story-leaf-navigation" aria-label={t.bookPages} data-story-page-controls hidden>
-      <button type="button" data-story-page-previous disabled><Icon name="arrow-left" size={18} />{t.previousPage}</button>
-      <p data-story-page-status data-format={t.pageCount} role="status">{pageStatus(0)}</p>
-      <button type="button" data-story-page-next>{t.nextPage}<Icon name="arrow-right" size={18} /></button>
-    </nav>
-  )}
+
+  <nav class="book-nav" aria-label={t.bookPages} data-story-page-controls hidden>
+    <button type="button" data-story-page-previous aria-label={t.previousPage} disabled><Icon name="arrow-left" size={18} /><span>{t.previousPage}</span></button>
+    <p data-story-page-status data-format={t.pageCount} role="status"></p>
+    <button type="button" data-story-page-next aria-label={t.nextPage}><span>{t.nextPage}</span><Icon name="arrow-right" size={18} /></button>
+  </nav>
 </section>
