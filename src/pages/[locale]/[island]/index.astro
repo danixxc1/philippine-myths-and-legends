@@ -22,10 +22,11 @@ const folkloreStory = stories.find((entry) => entry.slug === overview.folklore.s
 ---
 <Frame {locale} title={region.name} overlay otherPath={islandPath(otherLocale(locale), island)}>
   <section class:list={['region-hero', 'overview-hero', island]} aria-labelledby="region-title">
-    <picture>
+    <picture data-night-art>
       <source media="(max-width: 48rem)" srcset={`/art/journey-${island}-phone.webp`} width="800" height="534" />
       <img class="region-landscape" src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" fetchpriority="high" />
     </picture>
+    <div class="region-landscape day-landscape" aria-hidden="true"></div>
     <IslandNav {locale} {island} />
     <div class="wrapper region-hero-copy overview-copy">
       <h1 id="region-title" class="pixel-heading">{region.name}</h1>

@@ -12,10 +12,11 @@ const t = words[locale];
 ---
 <Frame {locale} overlay otherPath={mapPath(otherLocale(locale))}>
   <section class="home-hero" aria-labelledby="home-title" data-glow-region>
-    <picture class="home-landscape">
+    <picture class="home-landscape" data-night-art>
       <source media="(max-width: 47rem)" srcset="/art/lantern-coast-phone.webp" />
       <img src="/art/lantern-coast.webp" width="1536" height="1024" alt="" fetchpriority="high" />
     </picture>
+    <div class="home-landscape day-landscape" aria-hidden="true"></div>
     <div class="home-glow" aria-hidden="true"><div class="home-shimmer"></div></div>
     <FloatingLights />
     <div class="wrapper home-grid">

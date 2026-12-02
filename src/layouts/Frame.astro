@@ -3,6 +3,7 @@ import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
 import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
 import '@fontsource/silkscreen/latin-400.css';
 import '../styles/site.css';
+import '../styles/theme.css';
 import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
@@ -12,14 +13,18 @@ import type { Locale } from '../lib/catalog.mjs';
 interface Props { locale: Locale; otherPath?: string; title?: string; overlay?: boolean }
 const { locale, otherPath, title, overlay = false } = Astro.props;
 const t = words[locale];
+const themeLabels = locale === 'en'
+  ? { light: 'Switch to light mode', dark: 'Switch to dark mode' }
+  : { light: 'Lumipat sa maliwanag na tema', dark: 'Lumipat sa madilim na tema' };
 ---
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={t.homeIntro} />
     <meta name="theme-color" content="#102b29" />
+    <script is:inline src="/theme.js"></script>
     <title>{title ? `${title} | Kuwentong Pulo` : `Kuwentong Pulo | ${t.site}`}</title>
     <link rel="icon" type="image/svg+xml" href="/art/favicon.svg" />
     {otherPath && <link rel="alternate" hreflang={otherLocale(locale)} href={otherPath} />}
@@ -48,10 +53,18 @@ const t = words[locale];
               <label><input type="checkbox" data-preference="motion" /> {t.motion}</label>
             </fieldset>
           </details>
-          <MusicPlayer {locale} />
+          <button
+            type="button" class="theme-toggle" data-theme-toggle
+            data-light={themeLabels.light} data-dark={themeLabels.dark}
+            aria-label={themeLabels.light} title={themeLabels.light} hidden
+          >
+            <span class="theme-sun"><Icon name="sun" size={20} /></span>
+            <span class="theme-moon"><Icon name="moon" size={20} /></span>
+          </button>
         </nav>
       </div>
     </header>
+    <MusicPlayer {locale} />
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer">
       <div class="wrapper footer-row">

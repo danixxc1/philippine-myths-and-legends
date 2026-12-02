@@ -33,10 +33,11 @@ const explore = locale === 'en' ? `Explore the ${category}` : `Tuklasin ang ${ca
   <section class:list={['story-trail', island, category]} id="stories" aria-label={`${region} · ${categoryLabel}`} data-glow-region={entries.length ? true : undefined}>
     {entries.length > 0 && (
       <div class="journey-waterfront" data-glow-view aria-hidden="true">
-        <picture>
+        <picture data-night-art>
           <source media="(max-width: 47rem)" srcset={`/art/journey-${island}-phone.webp`} />
           <img src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
         </picture>
+        <div class="day-landscape"></div>
         <FloatingLights />
       </div>
     )}

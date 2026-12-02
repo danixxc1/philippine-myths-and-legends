@@ -212,7 +212,7 @@ body { position: relative; }
 }
 .home-hero .glow-control {
   position: absolute;
-  inset-inline-end: max(1.5rem, calc((100% - 76rem) / 2));
+  inset-inline-start: max(1.5rem, calc((100% - 76rem) / 2));
   bottom: 1.15rem;
 }
 .glow-control > span { display: grid; }
