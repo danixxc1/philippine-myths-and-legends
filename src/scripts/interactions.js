@@ -5,6 +5,7 @@ const root = document.documentElement;
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const reduceMotion = () => motionPreference.matches || root.classList.contains('reading-motion');
 const preferences = new Map();
+const bookProgress = new Map();
 let theme = root.dataset.theme === 'light' ? 'light' : 'dark';
 let glowPaused = false;
 
@@ -26,8 +27,94 @@ function rememberPageState(key, value) {
   } catch { /* Controls still work if the browser limits history writes. */ }
 }
 
+function mountStoryBook(signal) {
+  const book = document.querySelector('[data-story-book]');
+  const controls = book?.querySelector('[data-story-page-controls]');
+  if (!controls) return;
+
+  const stack = book.querySelector('[data-story-leaves]');
+  const heading = book.querySelector('h2');
+  const leaves = Array.from(stack.querySelectorAll('[data-story-leaf]'));
+  const previous = controls.querySelector('[data-story-page-previous]');
+  const next = controls.querySelector('[data-story-page-next]');
+  const status = controls.querySelector('[data-story-page-status]');
+  const progressKey = `folklore-book:${location.pathname}`;
+  let saved = bookProgress.get(progressKey);
+  try {
+    const stored = sessionStorage.getItem(progressKey);
+    if (stored !== null) saved = Number(stored);
+  } catch { /* Keep the open tab's in-memory position. */ }
+  let index = Number.isInteger(saved) && saved > 0 && saved < leaves.length ? saved : 0;
+  let turnLayer;
+  let turnTimer;
+
+  const render = () => {
+    leaves.forEach((leaf, page) => { leaf.hidden = page !== index; });
+    previous.disabled = index === 0;
+    next.disabled = index === leaves.length - 1;
+    status.textContent = status.dataset.format.replace('{page}', String(index + 1)).replace('{total}', String(leaves.length));
+  };
+  const finishTurn = () => {
+    clearTimeout(turnTimer);
+    turnLayer?.remove();
+    turnLayer = undefined;
+    stack.style.removeProperty('min-block-size');
+  };
+  const copyLeaf = (leaf, face) => {
+    const copy = leaf.cloneNode(true);
+    copy.removeAttribute('data-story-leaf');
+    copy.removeAttribute('tabindex');
+    copy.hidden = false;
+    copy.classList.add('story-turn-face', face);
+    return copy;
+  };
+  const animateTurn = (oldLeaf, incomingLeaf, step, height) => {
+    const layer = document.createElement('div');
+    const sheet = document.createElement('div');
+    const reverseFace = document.createElement('div');
+    layer.className = 'story-turn-layer';
+    layer.dataset.turn = step > 0 ? 'forward' : 'backward';
+    layer.setAttribute('aria-hidden', 'true');
+    sheet.className = 'story-turn-sheet';
+    reverseFace.className = 'story-turn-back';
+    if (step < 0) layer.append(copyLeaf(oldLeaf, 'story-turn-underlay'));
+    sheet.append(copyLeaf(step > 0 ? oldLeaf : incomingLeaf, 'story-turn-front'), reverseFace);
+    layer.append(sheet);
+    stack.style.minBlockSize = `${Math.max(height, stack.getBoundingClientRect().height)}px`;
+    turnLayer = layer;
+    stack.append(layer);
+    const settle = (event) => {
+      if (event.animationName === 'story-leaf-turn' && turnLayer === layer) finishTurn();
+    };
+    sheet.addEventListener('animationend', settle);
+    sheet.addEventListener('animationcancel', settle);
+    turnTimer = setTimeout(finishTurn, 880);
+  };
+  const turn = (step) => {
+    const target = index + step;
+    if (target < 0 || target >= leaves.length) return;
+    finishTurn();
+    const oldLeaf = leaves[index];
+    const height = stack.getBoundingClientRect().height;
+    index = target;
+    render();
+    if (!reduceMotion()) animateTurn(oldLeaf, leaves[index], step, height);
+    bookProgress.set(progressKey, index);
+    try { sessionStorage.setItem(progressKey, String(index)); } catch { /* The in-memory position still works for this visit. */ }
+    leaves[index].focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+
+  previous.addEventListener('click', () => turn(-1));
+  next.addEventListener('click', () => turn(1));
+  signal.addEventListener('abort', finishTurn, { once: true });
+  render();
+  controls.hidden = false;
+}
+
 function mountPage(signal) {
   mountMusic(signal);
+  mountStoryBook(signal);
 
   const settings = document.querySelector('[data-reading-options]');
   const themeButton = document.querySelector('[data-theme-toggle]');
@@ -72,39 +159,44 @@ function mountPage(signal) {
 
   const motionControl = settings?.querySelector('[data-preference="motion"]');
 
-  const glowRegion = document.querySelector('[data-glow-region]');
-  let syncGlow;
-  if (glowRegion) {
-    const button = glowRegion.querySelector('[data-glow-control]');
-    const key = 'folklore-glow-paused';
-    let inView = !('IntersectionObserver' in window);
-    const restorePause = () => {
-      try { glowPaused = localStorage.getItem(key) === 'true'; } catch { /* Storage is optional. */ }
-    };
-
-    syncGlow = () => {
-      const reduced = reduceMotion();
-      const lightsOff = theme === 'light';
-      glowRegion.dataset.glow = lightsOff ? 'off'
+  const glowRegions = new Map(Array.from(document.querySelectorAll('[data-glow-region]'), (region) => [
+    region.querySelector('[data-glow-view]') ?? region,
+    { region, button: region.querySelector('[data-glow-control]'), inView: !('IntersectionObserver' in window) },
+  ]));
+  const syncGlow = () => {
+    const reduced = reduceMotion();
+    const lightsOff = theme === 'light';
+    for (const { region, button, inView } of glowRegions.values()) {
+      region.dataset.glow = lightsOff ? 'off'
         : (!reduced && !glowPaused && inView && !document.hidden ? 'playing' : 'paused');
-      if (!button) return;
+      if (!button) continue;
       button.hidden = reduced || lightsOff;
       const label = glowPaused ? button.dataset.resume : button.dataset.pause;
       button.setAttribute('aria-label', label);
       button.title = label;
       button.dataset.paused = String(glowPaused);
+    }
+  };
+  if (glowRegions.size) {
+    const key = 'folklore-glow-paused';
+    const restorePause = () => {
+      try { glowPaused = localStorage.getItem(key) === 'true'; } catch { /* Storage is optional. */ }
     };
-    button?.addEventListener('click', () => {
+
+    const toggleGlow = () => {
       glowPaused = !glowPaused;
       try { localStorage.setItem(key, String(glowPaused)); } catch { /* The control still works for this visit. */ }
       syncGlow();
-    });
+    };
+    for (const { button } of glowRegions.values()) button?.addEventListener('click', toggleGlow);
     if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(([entry]) => {
-        inView = entry.intersectionRatio >= .01;
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          glowRegions.get(entry.target).inView = entry.intersectionRatio >= .01;
+        }
         syncGlow();
       }, { threshold: .01 });
-      observer.observe(glowRegion.querySelector('[data-glow-view]') ?? glowRegion);
+      for (const target of glowRegions.keys()) observer.observe(target);
       signal.addEventListener('abort', () => observer.disconnect(), { once: true });
     }
     document.addEventListener('visibilitychange', syncGlow, { signal });
@@ -122,7 +214,7 @@ function mountPage(signal) {
     theme = theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('folklore-theme', theme); } catch { /* Theme still works for this visit. */ }
     applyTheme();
-    syncGlow?.();
+    syncGlow();
   });
 
   const map = document.querySelector('[data-map]');

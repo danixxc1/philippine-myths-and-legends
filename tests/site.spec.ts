@@ -8,6 +8,9 @@ const published = readdirSync(records).filter((file) => file.endsWith('.json')).
 ).filter((entry) => entry.published);
 const sample = published.find((entry) => entry.slug === 'mariang-makiling') ?? published[0];
 const storyPath = sample ? `/en/stories/${sample.slug}/` : '/en/stories/';
+const bookStoryPath = '/en/stories/sun-and-moon/';
+const bookOpening = /Long ago, the Sun and the Moon could speak/;
+const bookEnding = /those dark patches are the marks the sand left behind/;
 
 test('explores an island, changes category, and reads the story in Filipino', async ({ page, hasTouch }) => {
   await page.goto('/');
@@ -59,6 +62,63 @@ test('explores an island, changes category, and reads the story in Filipino', as
   await expect(page).toHaveURL(`/fil/stories/${legend.slug}/`);
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
   await expect(page.locator('.story-reader').getByRole('heading', { name: 'Ang kuwento', exact: true })).toBeVisible();
+});
+
+test('turns one story page at a time and stops at the book boundaries', async ({ page }) => {
+  await page.goto(bookStoryPath);
+  const book = page.locator('.story-body[data-story-book]');
+  const leaves = book.locator('[data-story-leaf]');
+  const status = book.locator('[data-story-page-status]');
+  const previous = book.getByRole('button', { name: 'Previous page', exact: true });
+  const next = book.getByRole('button', { name: 'Next page', exact: true });
+  const opening = leaves.getByText(bookOpening);
+  const ending = leaves.getByText(bookEnding);
+
+  await expect(book).toBeVisible();
+  const count = await leaves.count();
+  expect(count).toBeGreaterThan(1);
+  const pageStatus = (number: number) => new RegExp(`\\b${number}\\s+of\\s+${count}\\b`, 'i');
+  await expect(status).toHaveText(pageStatus(1));
+  await expect(previous).toBeDisabled();
+  await expect(opening).toBeVisible();
+  await expect(ending).toBeHidden();
+
+  await book.evaluate((element) => {
+    let turns = 0;
+    element.addEventListener('animationstart', (event) => {
+      if (event.animationName === 'story-leaf-turn') element.setAttribute('data-test-book-turns', String(++turns));
+    });
+  });
+  const turns = () => book.evaluate((element) => Number(element.getAttribute('data-test-book-turns')));
+  await next.click();
+  await expect(status).toHaveText(pageStatus(2));
+  await expect(book.locator('[data-story-leaf]:visible')).toHaveCount(1);
+  await expect(leaves.nth(1)).toBeVisible();
+  await expect(opening).toBeHidden();
+  await expect.poll(turns).toBeGreaterThan(0);
+
+  const afterNext = await turns();
+  await previous.click();
+  await expect(status).toHaveText(pageStatus(1));
+  await expect(opening).toBeVisible();
+  await expect(previous).toBeDisabled();
+  await expect.poll(turns).toBeGreaterThan(afterNext);
+
+  for (let number = 2; number <= count; number++) {
+    await next.click();
+    await expect(status).toHaveText(pageStatus(number));
+  }
+  await expect(ending).toBeVisible();
+  await expect(next).toBeDisabled();
+
+  await page.goto(storyPath);
+  await expect(status).toHaveText(/^Page 1 of /);
+  await page.goBack();
+  await expect(status).toHaveText(pageStatus(count));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await previous.click();
+  await expect(status).toHaveText(pageStatus(count - 1));
+  await expect(book.locator('.story-turn-layer')).toHaveCount(0);
 });
 
 test('grades story answers, then resets the quiz for another attempt', async ({ page }) => {
@@ -527,6 +587,70 @@ test('preserves light mode across pages, languages, and a reload', async ({ page
   await lightMode();
 });
 
+test('keeps full-screen story scenery and moving lights behind the quiz', async ({ page }) => {
+  test.skip(!sample, 'Requires one published story.');
+  await page.goto(storyPath);
+  const hero = page.locator('.story-hero[data-glow-region]');
+  const stage = page.locator('.story-reading-stage[data-glow-region]');
+  const scenery = stage.locator('.story-reading-scenery[data-glow-view]');
+  const quiz = stage.locator('#story-reader').getByRole('button', { name: 'Check answers', exact: true });
+  const theme = page.locator('[data-theme-toggle]');
+
+  await expect(stage).toBeVisible();
+  await quiz.scrollIntoViewIfNeeded();
+  await expect(quiz).toBeInViewport();
+  await expect(hero).not.toBeInViewport();
+  await expect(hero).toHaveAttribute('data-glow', 'paused');
+  await expect(stage).toHaveAttribute('data-glow', 'playing');
+  await expect(scenery.locator('.floating-lights i').first()).toHaveCSS('animation-play-state', 'running');
+  await expect(scenery).toHaveCSS('background-image', /\/art\/story-archive(?:-phone)?\.webp/);
+
+  const viewport = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    height: document.documentElement.clientHeight,
+  }));
+  await expect(scenery).toBeInViewport();
+  const bounds = (await scenery.boundingBox())!;
+  expect(Math.abs(bounds.y)).toBeLessThan(2);
+  expect(bounds.width).toBeGreaterThanOrEqual(viewport.width - 2);
+  expect(bounds.height).toBeGreaterThanOrEqual(viewport.height - 2);
+
+  await theme.click();
+  await quiz.scrollIntoViewIfNeeded();
+  await expect(scenery).toHaveCSS('background-image', /\/art\/story-archive-day(?:-phone)?\.webp/);
+  await expect(stage).toHaveAttribute('data-glow', 'off');
+  await expect(hero).toHaveAttribute('data-glow', 'off');
+  await expect(page.locator('.floating-lights:visible')).toHaveCount(0);
+});
+
+test('shares glow pause between the story hero and reader and respects reduced motion', async ({ page }) => {
+  test.skip(!sample, 'Requires one published story.');
+  await page.goto(storyPath);
+  const heroControl = page.locator('.story-hero [data-glow-control]');
+  const stage = page.locator('.story-reading-stage[data-glow-region]');
+  const readerControl = stage.locator('.audio-panel [data-glow-control]');
+
+  await expect(readerControl).toHaveAccessibleName('Pause glow animation');
+  await readerControl.click();
+  await expect(readerControl).toHaveAccessibleName('Resume glow animation');
+  await expect(heroControl).toHaveAccessibleName('Resume glow animation');
+  await expect(stage).toHaveAttribute('data-glow', 'paused');
+  await page.reload();
+  await expect(readerControl).toHaveAccessibleName('Resume glow animation');
+  await heroControl.click();
+  await expect(readerControl).toHaveAccessibleName('Pause glow animation');
+  await readerControl.scrollIntoViewIfNeeded();
+  await expect(stage).toHaveAttribute('data-glow', 'playing');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(stage).toHaveAttribute('data-glow', 'paused');
+  await expect(heroControl).toBeHidden();
+  await expect(readerControl).toBeHidden();
+  const mote = stage.locator('.story-reading-scenery .floating-lights i').first();
+  await expect.poll(() => mote.evaluate((element) => element.getAnimations().some((animation) =>
+    animation.playState === 'running'))).toBe(false);
+});
+
 test('keeps the landing glow visible and remembers a keyboard pause', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'Desktop keyboard and continuous animation timing.');
   await page.goto('/en/');
@@ -624,9 +748,14 @@ test.describe('without JavaScript', () => {
   });
 
   test('keeps the story, language switch, and quiz answers readable', async ({ page }) => {
-    test.skip(!sample, 'Requires one published story.');
-    await page.goto(storyPath);
-    await expect(page.getByRole('heading', { name: 'The story', exact: true })).toBeVisible();
+    await page.goto(bookStoryPath);
+    const book = page.locator('.story-body[data-story-book]');
+    const leafCount = await book.locator('[data-story-leaf]').count();
+    expect(leafCount).toBeGreaterThan(1);
+    await expect(book.locator('[data-story-leaf]:visible')).toHaveCount(leafCount);
+    await expect(book.getByRole('heading', { name: 'The story', exact: true })).toBeVisible();
+    await expect(book.getByText(bookOpening)).toBeVisible();
+    await expect(book.getByText(bookEnding)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Read this page in Filipino' })).toBeVisible();
     const answer = page.getByText('Show answer', { exact: true }).first();
     await expect(answer).toBeVisible();
