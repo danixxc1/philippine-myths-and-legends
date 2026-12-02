@@ -96,6 +96,9 @@ test('opens the storybook, turns pages, and stops at the covers', async ({ page 
   await expect(spread.getByText('The End', { exact: true })).toBeVisible();
   await expect(page.locator('[data-book-spread]')).not.toContainText('Long ago');
 
+  // Arrow keys turn pages while the book is on screen. Clicking may have
+  // scrolled it away on a small phone, so bring it back first.
+  await page.locator('[data-book]').scrollIntoViewIfNeeded();
   await page.keyboard.press('ArrowLeft');
   await expect(status).toHaveText(`Page ${total - 1} of ${total}`);
 });

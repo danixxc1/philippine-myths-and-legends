@@ -253,12 +253,17 @@ function mountBook(section, signal) {
     }
   }, { signal });
 
-  let bookInView = false;
-  const viewWatch = new IntersectionObserver((entries) => { bookInView = entries.some((entry) => entry.isIntersecting); }, { threshold: .35 });
-  viewWatch.observe(book);
-  signal.addEventListener('abort', () => viewWatch.disconnect());
+  // Arrow keys turn pages while the book fills a good part of the screen.
+  // Measured at the key press, so it is right even straight after a scroll.
+  const bookInView = () => {
+    const box = book.getBoundingClientRect();
+    const visible = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
+    return visible > 0 && (visible >= box.height * .35 || visible >= innerHeight * .4);
+  };
   addEventListener('keydown', (event) => {
-    if (!bookInView || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    // Keyboard users who just pressed a page button keep arrow control too.
+    if (!bookInView() && !section.contains(document.activeElement)) return;
     if (event.target.closest?.('input, textarea, select, dialog, [contenteditable]')) return;
     if (event.key === 'ArrowRight') { event.preventDefault(); next(); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); previous(); }
