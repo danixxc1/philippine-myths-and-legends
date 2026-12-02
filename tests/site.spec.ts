@@ -442,6 +442,14 @@ for (const { name, path } of pages) {
     });
     expect(overflow, 'Horizontal document overflow in pixels').toBeLessThanOrEqual(0);
 
+    // Sections fade in as they scroll into view. Show them all and let the
+    // fades finish, so contrast is measured on the settled colours.
+    await page.evaluate(async () => {
+      document.querySelectorAll('[data-reveal]').forEach((element) => element.classList.add('revealed'));
+      await new Promise(requestAnimationFrame);
+      await Promise.all(document.getAnimations().filter((animation) => animation instanceof CSSTransition).map((animation) => animation.finished.catch(() => {})));
+    });
+
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
       .analyze();

@@ -28,7 +28,7 @@ const labels = Astro.props.locale === 'en'
       </g>
       <path class="sulo-flame" d="M32 21c1.6 1.4 2 2.6 1.4 4H30.6c-.6-1.4-.2-2.6 1.4-4z" />
     </svg>
-    <span class="sulo-zzz" aria-hidden="true"><i>z</i><i>z</i></span>
+    <span class="sulo-zzz" aria-hidden="true"><i></i><i></i></span>
   </span>
-  <span class="sulo-hint" aria-hidden="true">{labels.hint}</span>
+  <span class="sulo-hint" aria-hidden="true" data-text={labels.hint}></span>
 </button>

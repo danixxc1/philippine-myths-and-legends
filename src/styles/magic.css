@@ -162,6 +162,9 @@ body:not(.overlay-layout) { padding-top: 4.65rem; }
   pointer-events: none;
 }
 .sulo-zzz i { position: absolute; font-style: normal; opacity: 0; }
+/* Decorative words come from CSS so the button's visible text matches its spoken name. */
+.sulo-zzz i::before { content: 'z'; }
+.sulo-hint::before { content: attr(data-text); }
 :root[data-theme='light'] .sulo-zzz i { animation: sulo-z 3.2s ease-in-out infinite; }
 :root[data-theme='light'] .sulo-zzz i:nth-child(2) { animation-delay: 1.6s; font-size: .9em; }
 :root[data-theme='dark'] .sulo-zzz { display: none; }

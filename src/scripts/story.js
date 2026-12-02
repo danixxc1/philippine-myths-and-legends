@@ -565,6 +565,11 @@ function mountGuide(quiz, book, signal) {
   const guide = document.querySelector('[data-quiz-guide]');
   const tab = document.querySelector('[data-guide-tab]');
   if (!guide || !quiz) return;
+  // The reading stage isolates its layers, which would trap the guide's
+  // z-index and let the footer paint over it on phones. Lift the guide and
+  // its tab just outside the stage so they stay on top, close in tab order.
+  const stage = guide.closest('.story-reading-stage');
+  if (stage) stage.after(...[guide, tab].filter(Boolean));
   let state = 'waiting'; // waiting -> open -> later
   let hideTimer;
 
