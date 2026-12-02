@@ -1,0 +1,55 @@
+---
+import type { Locale } from '../lib/catalog.mjs';
+import Icon from './Icon.astro';
+import '../styles/music.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const tracks = [
+  { src: '/media/music/lantern-light.mp3', en: 'Lantern Light', fil: 'Liwanag ng Parol' },
+  { src: '/media/music/river-of-stars.mp3', en: 'River of Stars', fil: 'Ilog ng mga Bituin' },
+  { src: '/media/music/forest-at-dawn.mp3', en: 'Forest at Dawn', fil: 'Gubat sa Bukang-liwayway' },
+].map((track) => ({ src: track.src, title: track[locale] }));
+
+const labels = locale === 'en' ? {
+  group: 'Background music',
+  play: 'Play background music',
+  pause: 'Pause background music',
+  previous: 'Previous track',
+  next: 'Next track',
+  waiting: 'Paused for narration',
+  error: 'Track unavailable',
+} : {
+  group: 'Musikang pansaliw',
+  play: 'Patugtugin ang musika',
+  pause: 'I-pause ang musika',
+  previous: 'Nakaraang tugtog',
+  next: 'Susunod na tugtog',
+  waiting: 'Naka-pause habang may pagsasalaysay',
+  error: 'Hindi mapatugtog',
+};
+---
+<details class="music-menu" data-music-menu hidden>
+  <summary aria-label={labels.group} title={labels.group}><Icon name="music" size={19} /></summary>
+  <div
+    class="music-player" role="group" aria-label={labels.group} data-music-player
+    data-tracks={JSON.stringify(tracks)} data-play={labels.play} data-pause={labels.pause}
+    data-waiting={labels.waiting} data-error={labels.error}
+  >
+    <button type="button" data-music-toggle aria-label={labels.play} title={labels.play}>
+      <span class="music-play-icon"><Icon name="play" size={19} /></span>
+      <span class="music-pause-icon"><Icon name="pause" size={19} /></span>
+    </button>
+    <span class="music-track">
+      <strong data-music-title aria-live="polite">{tracks[0].title}</strong>
+      <span data-music-status role="status"></span>
+    </span>
+    <button type="button" data-music-previous aria-label={labels.previous} title={labels.previous}>
+      <Icon name="previous-track" size={17} />
+    </button>
+    <button type="button" data-music-next aria-label={labels.next} title={labels.next}>
+      <Icon name="next-track" size={17} />
+    </button>
+  </div>
+</details>
+<audio data-background-music preload="none" hidden transition:persist="background-music"></audio>

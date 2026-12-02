@@ -3,7 +3,9 @@ import '@fontsource/atkinson-hyperlegible-next/latin-400.css';
 import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
 import '@fontsource/silkscreen/latin-400.css';
 import '../styles/site.css';
+import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
 import { mapPath, otherLocale, searchPath, words } from '../lib/locale';
 import type { Locale } from '../lib/catalog.mjs';
 
@@ -21,13 +23,16 @@ const t = words[locale];
     <title>{title ? `${title} | Kuwentong Pulo` : `Kuwentong Pulo | ${t.site}`}</title>
     <link rel="icon" type="image/svg+xml" href="/art/favicon.svg" />
     {otherPath && <link rel="alternate" hreflang={otherLocale(locale)} href={otherPath} />}
-    <script is:inline src="/interactions.js" defer></script>
+    <ClientRouter fallback="swap" />
+    <script>
+      import '../scripts/interactions.js';
+    </script>
   </head>
   <body class:list={{ 'overlay-layout': overlay }}>
     <a class="skip-link" href="#main">{t.skip}</a>
     <header class="site-header">
       <div class="wrapper header-row">
-        <a class="wordmark" href={mapPath(locale)}>
+        <a class="wordmark" href={mapPath(locale)} aria-label="Kuwentong Pulo">
           <img class="wordmark-icon" src="/art/favicon.svg" alt="" width="44" height="44" />
           <span>Kuwentong Pulo</span>
         </a>
@@ -43,6 +48,7 @@ const t = words[locale];
               <label><input type="checkbox" data-preference="motion" /> {t.motion}</label>
             </fieldset>
           </details>
+          <MusicPlayer {locale} />
         </nav>
       </div>
     </header>
