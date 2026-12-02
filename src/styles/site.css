@@ -266,11 +266,20 @@ body { position: relative; }
 .map-panel[data-highlight='luzon'] { --map-origin: 38% calc(var(--map-height) * .27); }
 .map-panel[data-highlight='visayas'] { --map-origin: 50% calc(var(--map-height) * .54); }
 .map-panel[data-highlight='mindanao'] { --map-origin: 65% calc(var(--map-height) * .73); }
-.map-leaving .map-plate { transform-origin: var(--map-origin); animation: map-dive .35s cubic-bezier(.55, .02, .53, .98) both; pointer-events: none; }
-@keyframes map-dive {
-  85% { opacity: .9; }
-  to { transform: scale(2.45); opacity: .08; }
+.coast-link:focus { outline: none; }
+.map-leaving .map-plate { pointer-events: none; }
+.map-leaving .island-map {
+  transform-box: border-box;
+  transform-origin: var(--map-origin);
+  animation: map-dive .36s cubic-bezier(.26, .65, .29, 1) both;
 }
+.map-leaving .map-links { opacity: 0; transition: opacity .12s ease-out; }
+@keyframes map-dive {
+  to { transform: scale(1.66); opacity: .72; }
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
 .map-preview {
   position: absolute;
   z-index: 2;

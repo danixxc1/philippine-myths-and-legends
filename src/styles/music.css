@@ -1,0 +1,71 @@
+.music-menu summary {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid #567266;
+  border-radius: .4rem;
+  background: #102b29b0;
+  cursor: pointer;
+  list-style: none;
+}
+.music-menu summary::-webkit-details-marker { display: none; }
+.music-menu summary:hover, .music-menu[open] summary { background: #28483d; }
+.music-menu[data-enabled='true'] summary { border-color: #ead399; color: #ffe0a3; }
+
+.music-player {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + .45rem);
+  inline-size: min(17.25rem, 100vw - 2rem);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  padding: .2rem;
+  border: 1px solid #7d9a84;
+  border-radius: 1rem;
+  background: #102b29;
+  color: #fff3d4;
+}
+
+.music-player button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: .65rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.music-player button:hover { background: #2e5145; }
+.music-player button:focus-visible { outline-color: #ffdc8d; }
+.music-player [data-music-toggle] {
+  background: #ead399;
+  color: #132f29;
+}
+.music-player [data-music-toggle]:hover { background: #f6e1ad; }
+.music-player [data-music-toggle] span { display: grid; }
+.music-menu:not([data-enabled='true']) .music-pause-icon,
+.music-menu[data-enabled='true'] .music-play-icon { display: none; }
+.music-track { min-inline-size: 0; padding-inline: .65rem .2rem; line-height: 1.2; }
+.music-track strong, .music-track [data-music-status] {
+  display: block;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.music-track strong { font-size: .82rem; }
+.music-track [data-music-status] { color: #b8d0c0; font-size: .72rem; }
+.music-track [data-music-status]:empty { display: none; }
+.reading-contrast :is(.music-player, .music-menu summary) { border-color: #fff3d4; background: #081711; }
+.reading-large .music-track strong { font-size: .95rem; }
+
+@media (max-width: 34rem) {
+  .header-row { width: calc(100% - 1.5rem); }
+}
+@media (max-width: 22rem) {
+  .header-row > .wordmark > span { display: none; }
+}

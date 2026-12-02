@@ -1,11 +1,13 @@
 ---
 import { categories, islands, locales } from '../../../lib/catalog.mjs';
 import type { Island, Locale } from '../../../lib/catalog.mjs';
-import { categoryIntro, categoryName, islandPath, otherLocale, regions, words } from '../../../lib/locale';
-import { collection } from '../../../lib/stories';
+import { categoryIntro, categoryName, islandPath, otherLocale, regions, storyPath, words } from '../../../lib/locale';
+import { islandOverviews, overviewWords } from '../../../lib/island-overviews';
+import { collection, stories } from '../../../lib/stories';
 import Icon from '../../../components/Icon.astro';
 import IslandNav from '../../../components/IslandNav.astro';
 import Frame from '../../../layouts/Frame.astro';
+import '../../../styles/illustrated-reading.css';
 
 export function getStaticPaths() {
   return locales.flatMap((locale) => islands.map((island) => ({ params: { locale, island } })));
@@ -14,15 +16,45 @@ export function getStaticPaths() {
 const { locale, island } = Astro.params as { locale: Locale; island: Island };
 const t = words[locale];
 const region = regions[island];
+const overview = islandOverviews[island];
+const labels = overviewWords[locale];
+const folkloreStory = stories.find((entry) => entry.slug === overview.folklore.slug && entry.island === island);
 ---
 <Frame {locale} title={region.name} overlay otherPath={islandPath(otherLocale(locale), island)}>
   <section class:list={['region-hero', 'overview-hero', island]} aria-labelledby="region-title">
-    <img class="region-landscape" src={`/art/${island}.webp`} alt="" width="768" height="1024" fetchpriority="high" />
+    <picture>
+      <source media="(max-width: 48rem)" srcset={`/art/journey-${island}-phone.webp`} width="800" height="534" />
+      <img class="region-landscape" src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" fetchpriority="high" />
+    </picture>
     <IslandNav {locale} {island} />
     <div class="wrapper region-hero-copy overview-copy">
       <h1 id="region-title" class="pixel-heading">{region.name}</h1>
-      <p>{region[locale]}</p>
-      <a class="hero-scroll" href="#collections">{t.collections}<Icon name="arrow-down" size={20} /></a>
+      <p>{overview.intro[locale]}</p>
+      <a class="hero-scroll" href="#island-intro">{labels.discover.replace('{island}', region.name)}<Icon name="arrow-down" size={20} /></a>
+    </div>
+  </section>
+  <section class:list={['island-intro', island]} id="island-intro" aria-labelledby="island-facts-title" data-island-intro>
+    <div class="wrapper island-intro-grid section-pad">
+      <img class="island-intro-art" src={`/art/${island}.webp`} alt="" width="720" height="724" loading="lazy" decoding="async" />
+      <div class="island-intro-copy">
+        <h2 id="island-facts-title">{labels.facts}</h2>
+        <ul class="island-facts" role="list">
+          {overview.facts.map(({ title, text, source }) => (
+            <li>
+              <h3>{title[locale]}</h3>
+              <p>{text[locale]}</p>
+              <p class="island-source">{labels.source} <a href={source.url}>{source.name[locale]}</a></p>
+            </li>
+          ))}
+        </ul>
+        {folkloreStory && (
+          <aside class="island-folklore" aria-labelledby="island-folklore-title">
+            <h3 id="island-folklore-title">{labels.folklore}</h3>
+            <p>{overview.folklore.text[locale]}</p>
+            <a href={storyPath(locale, folkloreStory.slug)}><Icon name="book" size={19} />{folkloreStory[locale].title}</a>
+          </aside>
+        )}
+      </div>
     </div>
   </section>
   <section class:list={['overview-collections', island]} id="collections" aria-labelledby="collections-title">

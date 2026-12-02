@@ -6,6 +6,7 @@ import { collection, stories } from '../../../lib/stories';
 import Frame from '../../../layouts/Frame.astro';
 import Icon from '../../../components/Icon.astro';
 import Quiz from '../../../components/Quiz.astro';
+import '../../../styles/illustrated-reading.css';
 
 export function getStaticPaths() {
   return locales.flatMap((locale) => stories.map((entry) => ({ params: { locale, slug: entry.slug }, props: { entry } })));
@@ -25,7 +26,7 @@ const previous = neighbors[position - 1];
 const next = neighbors[position + 1];
 ---
 <Frame {locale} title={content.title} otherPath={storyPath(otherLocale(locale), entry.slug)}>
-  <article>
+  <article class:list={['illustrated-story', entry.island]}>
     <header class="story-hero">
       <div class="wrapper story-head-grid">
         <div class="story-heading-copy">
@@ -34,10 +35,12 @@ const next = neighbors[position + 1];
           <p>{content.summary}</p>
           <span class="genre">{category} · {content.community}</span>
         </div>
-        <img src={`/media/stories/${entry.image}`} alt={content.alt} width="640" height="420" fetchpriority="high" />
+        <figure class="story-cover">
+          <img src={`/media/stories/${entry.image}`} alt={content.alt} width="1120" height="630" fetchpriority="high" />
+        </figure>
       </div>
     </header>
-    <div class="reader section-pad">
+    <div class="reader story-reader">
       <section class="audio-panel" aria-labelledby="listen-title">
         <div><Icon name="speaker" size={23} /><h2 id="listen-title">{t.listen}</h2></div>
         <audio controls preload="none" aria-label={t.listen} data-narration src={`/media/stories/${content.audio}`}>
@@ -47,6 +50,9 @@ const next = neighbors[position + 1];
         <p data-audio-error role="status" hidden>{t.audioError}</p>
       </section>
       <section class="story-body" aria-labelledby="read-title">
+        <div class="story-divider" aria-hidden="true">
+          <img src="/art/favicon.svg" alt="" width="32" height="32" loading="lazy" decoding="async" />
+        </div>
         <h2 id="read-title">{t.story}</h2>
         {content.body.map((paragraph) => <p>{paragraph}</p>)}
       </section>

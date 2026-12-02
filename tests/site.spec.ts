@@ -28,6 +28,7 @@ test('explores an island, changes category, and reads the story in Filipino', as
   }
   await expect(page).toHaveURL('/en/luzon/');
   await expect(page.getByRole('heading', { level: 1, name: 'Luzon' })).toBeVisible();
+  await expect(page.locator('[data-island-intro]')).toBeVisible();
   await page.locator('#collections').getByRole('link', { name: /^Myths / }).click();
   await expect(page).toHaveURL('/en/luzon/myths/');
   await expect(page.getByRole('heading', { level: 1, name: 'Mythology' })).toBeVisible();
@@ -57,7 +58,7 @@ test('explores an island, changes category, and reads the story in Filipino', as
   await page.getByRole('link', { name: 'Read this page in Filipino' }).click();
   await expect(page).toHaveURL(`/fil/stories/${legend.slug}/`);
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
-  await expect(page.getByRole('heading', { name: 'Ang kuwento', exact: true })).toBeVisible();
+  await expect(page.locator('.story-reader').getByRole('heading', { name: 'Ang kuwento', exact: true })).toBeVisible();
 });
 
 test('grades story answers, then resets the quiz for another attempt', async ({ page }) => {
@@ -79,6 +80,13 @@ test('grades story answers, then resets the quiz for another attempt', async ({ 
     await questions.nth(index).getByRole('radio').nth(choice).check();
   }
   await checkAnswers.click();
+  await expect(score).toHaveText('2 of 3 correct');
+
+  await page.getByRole('link', { name: 'Find a story', exact: true }).first().click();
+  await expect(page).toHaveURL('/en/stories/');
+  await page.goBack();
+  await expect(page).toHaveURL(storyPath);
+  await expect(quiz.locator('input[type="radio"]:checked')).toHaveCount(3);
   await expect(score).toHaveText('2 of 3 correct');
 
   await quiz.getByRole('button', { name: 'Try again' }).click();
@@ -110,7 +118,15 @@ test('filters stories by title and recovers from an empty search', async ({ page
   await expect(results).toHaveCount(filteredCount);
 
   await search.fill(sample.en.title);
-  await expect(results.locator(`a[href="${storyPath}"]`)).toBeVisible();
+  const result = results.locator(`a[href="${storyPath}"]`);
+  await expect(result).toBeVisible();
+  await result.click();
+  await expect(page).toHaveURL(storyPath);
+  await page.goBack();
+  await expect(page).toHaveURL('/en/stories/');
+  await expect(search).toHaveValue(sample.en.title);
+  await expect(island).toHaveValue(sample.island);
+  await expect(category).toHaveValue(sample.category);
   await expect(page.getByRole('status')).toHaveText('1 story');
   await page.getByRole('button', { name: 'Clear search text' }).click();
   await expect(search).toBeFocused();
@@ -169,13 +185,158 @@ test('persists reading choices and keeps the local narration playable', async ({
   await expect(page.locator('html')).toHaveClass(/reading-large/);
   await expect(page.locator('html')).toHaveClass(/reading-contrast/);
   await expect(page.locator('html')).toHaveClass(/reading-motion/);
-  const seconds = await page.locator('audio').evaluate((audio) => new Promise<number>((resolve, reject) => {
+  const seconds = await page.locator('audio[data-narration]').evaluate((audio: HTMLAudioElement) => new Promise<number>((resolve, reject) => {
     audio.addEventListener('loadedmetadata', () => resolve(audio.duration), { once: true });
     audio.addEventListener('error', () => reject(audio.error), { once: true });
     audio.preload = 'metadata';
     audio.load();
   }));
   expect(seconds).toBeGreaterThan(20);
+});
+
+test('hides the preview during desktop coastline navigation', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Direct desktop coastline navigation.');
+  await page.goto('/en/');
+  const coast = page.locator('svg a[data-map-link="luzon"] .coast-shape');
+  const point = await coast.evaluate((shape: SVGGeometryElement) => {
+    const point = new DOMPoint(224, 129).matrixTransform(shape.getScreenCTM()!);
+    return { x: point.x, y: point.y };
+  });
+  await page.mouse.move(point.x, point.y);
+  await expect(page.locator('[data-map-preview="luzon"]')).toBeVisible();
+
+  await page.locator('[data-map]').evaluate((map) => {
+    const previews = Array.from(map.querySelectorAll('[data-map-preview]'));
+    const recordPreview = () => {
+      if (!map.classList.contains('map-leaving')) return;
+      if (previews.some((preview) => preview.getClientRects().length > 0 &&
+        getComputedStyle(preview).visibility === 'visible')) {
+        sessionStorage.setItem('test-map-leaving-preview', 'visible');
+      } else if (!sessionStorage.getItem('test-map-leaving-preview')) {
+        sessionStorage.setItem('test-map-leaving-preview', 'hidden');
+      }
+    };
+    new MutationObserver(recordPreview).observe(map, { attributes: true, subtree: true });
+  });
+  await page.mouse.click(point.x, point.y);
+  await expect(page).toHaveURL('/en/luzon/');
+  expect(await page.evaluate(() => sessionStorage.getItem('test-map-leaving-preview'))).toBe('hidden');
+  await expect(page.getByRole('heading', { level: 1, name: 'Luzon' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Island navigation' }).getByRole('link', { name: 'Back to map' }).click();
+  await expect(page).toHaveURL('/en/');
+});
+
+test('opens the touch preview while the map landscape is still loading', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'Touch map behavior.');
+  let releaseImage!: () => void;
+  const imageReady = new Promise<void>((resolve) => { releaseImage = resolve; });
+  await page.route('**/art/lantern-coast-phone.webp', async (route) => {
+    await imageReady;
+    await route.continue();
+  });
+  try {
+    await page.goto('/en/', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('link', { name: 'Luzon', exact: true }).tap();
+    await expect(page.getByRole('link', { name: 'Explore Luzon', exact: true })).toBeVisible();
+    await expect(page).toHaveURL('/en/');
+  } finally {
+    releaseImage();
+  }
+});
+
+test('starts background music only on request and wraps through the tracks', async ({ page }) => {
+  await page.goto('/en/');
+  await page.locator('[data-music-menu] > summary').click();
+  const audio = page.locator('audio[data-background-music]');
+  const title = page.locator('[data-music-title]');
+  const play = page.getByRole('button', { name: 'Play background music', exact: true });
+  const pause = page.getByRole('button', { name: 'Pause background music', exact: true });
+  const previous = page.getByRole('button', { name: 'Previous track', exact: true });
+  const next = page.getByRole('button', { name: 'Next track', exact: true });
+
+  await expect(audio).toHaveJSProperty('paused', true);
+  await expect(title).toHaveText('Lantern Light');
+  await play.click();
+  await expect(pause).toBeVisible();
+  await expect.poll(() => audio.evaluate((element: HTMLAudioElement) => element.currentTime)).toBeGreaterThan(0);
+  const firstTrack = await audio.evaluate((element: HTMLAudioElement) => element.currentSrc);
+
+  await previous.click();
+  await expect(title).toHaveText('Forest at Dawn');
+  await expect(audio).not.toHaveJSProperty('currentSrc', firstTrack);
+  await next.click();
+  await expect(title).toHaveText('Lantern Light');
+  await expect(audio).toHaveJSProperty('currentSrc', firstTrack);
+  await next.click();
+  await expect(title).toHaveText('River of Stars');
+  await expect(audio).not.toHaveJSProperty('currentSrc', firstTrack);
+  await expect.poll(() => audio.evaluate((element: HTMLAudioElement) => element.duration)).toBeGreaterThan(1);
+  await audio.evaluate((element: HTMLAudioElement) => { element.currentTime = element.duration - 0.15; });
+  await expect(title).toHaveText('Forest at Dawn');
+  await pause.click();
+  await expect(play).toBeVisible();
+  await expect(audio).toHaveJSProperty('paused', true);
+});
+
+test('keeps the same background music playing through map navigation and a language change', async ({ page }) => {
+  await page.goto('/en/');
+  await page.locator('[data-music-menu] > summary').click();
+  const audio = page.locator('audio[data-background-music]');
+  await page.getByRole('button', { name: 'Play background music', exact: true }).click();
+  const player = await audio.elementHandle();
+  const time = () => audio.evaluate((element: HTMLAudioElement) => element.currentTime);
+  await expect.poll(time).toBeGreaterThan(0.15);
+  await audio.evaluate((element: HTMLAudioElement) => { element.currentTime = 10; });
+  await expect.poll(time).toBeGreaterThan(10);
+
+  const startingTime = await time();
+  const map = page.getByRole('navigation', { name: 'Island destinations' });
+  await map.getByRole('link', { name: 'Luzon', exact: true }).press('Enter');
+  await expect(page).toHaveURL('/en/luzon/');
+  expect(await audio.evaluate((element, initial) => element === initial, player)).toBe(true);
+  await expect.poll(time).toBeGreaterThan(startingTime);
+
+  const islandTime = await time();
+  await page.getByRole('navigation', { name: 'Island navigation' }).getByRole('link', { name: 'Back to map' }).click();
+  await expect(page).toHaveURL('/en/');
+  expect(await audio.evaluate((element, initial) => element === initial, player)).toBe(true);
+  await expect.poll(time).toBeGreaterThan(islandTime);
+
+  const mapTime = await time();
+  await page.getByRole('link', { name: 'Read this page in Filipino' }).click();
+  await expect(page).toHaveURL('/fil/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
+  expect(await audio.evaluate((element, initial) => element === initial, player)).toBe(true);
+  await expect.poll(time).toBeGreaterThan(mapTime);
+  await expect(audio).toHaveJSProperty('paused', false);
+  await page.locator('[data-music-menu] > summary').click();
+  await expect(page.getByRole('button', { name: 'I-pause ang musika', exact: true })).toBeVisible();
+  await expect(page.locator('[data-music-title]')).toHaveText('Liwanag ng Parol');
+
+  await page.goBack();
+  await expect(page).toHaveURL('/en/');
+  expect(await audio.evaluate((element, initial) => element === initial, player)).toBe(true);
+  await page.goForward();
+  await expect(page).toHaveURL('/fil/');
+  expect(await audio.evaluate((element, initial) => element === initial, player)).toBe(true);
+  await expect.poll(time).toBeGreaterThan(mapTime);
+});
+
+test('gives story narration priority over background music', async ({ page }) => {
+  test.skip(!sample, 'Requires one published story.');
+  await page.goto(storyPath);
+  await page.locator('[data-music-menu] > summary').click();
+  const music = page.locator('audio[data-background-music]');
+  const narration = page.locator('audio[data-narration]');
+  await page.getByRole('button', { name: 'Play background music', exact: true }).click();
+  await expect(music).toHaveJSProperty('paused', false);
+
+  await narration.evaluate((element: HTMLAudioElement) => element.play());
+  await expect(narration).toHaveJSProperty('paused', false);
+  await expect(music).toHaveJSProperty('paused', true);
+
+  await narration.evaluate((element: HTMLAudioElement) => element.pause());
+  await expect(music).toHaveJSProperty('paused', false);
 });
 
 test('keeps the map preview available to hover and keyboard, and dismisses it with Escape', async ({ page, hasTouch }) => {
