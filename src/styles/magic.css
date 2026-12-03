@@ -170,6 +170,30 @@ body:not(.overlay-layout) { padding-top: 4.65rem; }
 :root[data-theme='dark'] .sulo-zzz { display: none; }
 .sulo[data-shifting='lighting'] .sulo-art { animation: sulo-ignite .7s ease-out; }
 .sulo[data-shifting='dousing'] .sulo-art { animation: sulo-douse .6s ease-out; }
+.sulo[data-calling='shake'] .sulo-art { animation: sulo-shake .9s cubic-bezier(.36, .07, .19, .97); }
+/* A ring of light says "here!" both with and without motion. */
+.sulo-halo::after {
+  content: '';
+  position: absolute;
+  inset: 1.2rem;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.sulo[data-calling] .sulo-halo { opacity: 1; }
+.sulo[data-calling] .sulo-halo::after { opacity: 1; }
+.sulo[data-calling='shake'] .sulo-halo::after { animation: sulo-ring .9s ease-out 2; }
+@keyframes sulo-shake {
+  0%, 100% { transform: none; }
+  10%, 50% { transform: rotate(-14deg) scale(1.12); }
+  30%, 70% { transform: rotate(14deg) scale(1.12); }
+  85% { transform: rotate(-6deg) scale(1.05); }
+}
+@keyframes sulo-ring {
+  0% { transform: scale(.6); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
 .sulo-hint {
   position: absolute;
   top: calc(100% + .7rem);
@@ -383,5 +407,6 @@ html.theme-shift.to-light::view-transition-new(root) { animation: day-rise 1s cu
 }
 @media (prefers-reduced-motion: reduce) {
   .sulo-swing { transform: none !important; }
+  .sulo[data-calling] .sulo-art, .sulo[data-calling] .sulo-halo::after { animation: none !important; }
   .sky-veil, .mist { display: none; }
 }

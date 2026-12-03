@@ -66,7 +66,9 @@ const stars = Array.from({ length: 46 }, (_, i) => ({
     </div>
     <div class="wrapper about-inner">
       <div class="about-sulo" data-reveal>
-        <img src="/art/favicon.svg" alt="" width="160" height="160" loading="lazy" />
+        <button type="button" class="about-sulo-call" data-sulo-call aria-label={about.call} data-tip="">
+          <img src="/art/favicon.svg" alt="" width="160" height="160" loading="lazy" />
+        </button>
         <p class="about-bubble">{about.bubble}</p>
       </div>
       <div class="about-copy" data-reveal data-style="--n:1">
@@ -76,7 +78,7 @@ const stars = Array.from({ length: 46 }, (_, i) => ({
       </div>
       <ol class="about-steps" role="list">
         {about.steps.map((step, index) => (
-          <li data-reveal data-style={`--n:${index}`}>
+          <li data-reveal data-style={`--n:${index}`} data-step-sound={index}>
             <h3>{step.title}</h3>
             <p>{step.text}</p>
           </li>

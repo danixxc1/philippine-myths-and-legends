@@ -1,6 +1,6 @@
 # 004 · Design feedback, December 2026
 
-Status: E and A done (waiting for merge); B, C, D not started
+Status: E and A done (PR #11, merged); B done (PR #12, merged); C, D not started
 Approval: Owner, December 3, 2026: "start with the E + A". Footer: water. AI-made art is okay; the agent makes it, "but do not make it generic". The notes came from "PROMPT FOR IMPROVEMENTS.pdf".
 
 ## Goal
@@ -96,3 +96,12 @@ What caused the lag and what changed:
 Checks: `npm test` 4 of 4, `npm run check` 0 errors, `npm run release` built 54 pages, `npm run test:browser` **57 passed**, 1 skipped on purpose (the hover test needs a mouse). Three new browser tests: sticky header, hover-open options with tooltips, effects slash. Eye checks: desktop and 360 px phone, dark and light, larger text, high contrast, keyboard only. Reduced motion: 0 running animations on home and island pages.
 
 **NOT RUN:** a real screen reader, a real phone, Safari and Firefox.
+
+### B (December 4, 2026)
+
+- **Sulo (5):** the big Sulo in the About section is now a button ("Show me where Sulo is at the top" / "Ipakita kung nasaan si Sulo sa itaas"). It lifts and tilts on hover. Tapping it makes the header lantern swing, shake and show a gold ring, with two small bell notes. With reduced motion there is no shake or swing, only the still ring. The theme does not change.
+- **Card sounds (6):** each of the three About cards plays one soft plucked note on mouse hover (C, E, G, rising). Like all effects, it stays silent until the visitor has tapped or pressed a key, and when effects are off. No sound on touch, so scrolling on a phone stays quiet.
+
+Checks: `npm test` 4 of 4, `npm run check` 0 errors (1 old hint), `npm run release` 54 pages, `npm run test:browser` **59 passed**, 1 skipped on purpose. One new browser test: About Sulo shakes the header lantern, keeps the theme, and adds no running animations with reduced motion. Eye checks: desktop and 375 px phone.
+
+**NOT RUN:** hearing the sounds (the test browser has no speakers), a real screen reader, a real phone, Safari and Firefox.
