@@ -1,6 +1,6 @@
 # 004 · Design feedback, December 2026
 
-Status: E and A done (PR #11, waiting for merge); B done (waiting for merge); C, D not started
+Status: E and A done (PR #11, merged); B done (PR #12, merged); C, D not started
 Approval: Owner, December 3, 2026: "start with the E + A". Footer: water. AI-made art is okay; the agent makes it, "but do not make it generic". The notes came from "PROMPT FOR IMPROVEMENTS.pdf".
 
 ## Goal
