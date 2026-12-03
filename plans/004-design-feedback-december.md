@@ -1,6 +1,6 @@
 # 004 · Design feedback, December 2026
 
-Status: E and A done (PR #11, merged); B done (PR #12, merged); C done (PR #13, merged); D not started
+Status: E and A done (PR #11, merged); B done (PR #12, merged); C done (PR #13, merged); D done (waiting for merge)
 Approval: Owner, December 3, 2026: "start with the E + A". Footer: water. AI-made art is okay; the agent makes it, "but do not make it generic". The notes came from "PROMPT FOR IMPROVEMENTS.pdf".
 
 ## Goal
@@ -65,6 +65,7 @@ All of these need a reduced-motion version and must keep the CSP (no outside fil
 
 - Footer: water, so the page ends in the sea that leads to the next islands (item 14).
 - New art for item 11: the agent makes it. AI-made art is allowed, but it must not look generic.
+- Item 11 art, December 4, 2026: the agent has no picture-making tool, so the owner chose paper cut-outs drawn in code (SVG).
 
 ## Result
 
@@ -117,3 +118,15 @@ Checks: `npm test` 4 of 4, `npm run check` 0 errors (1 old hint), `npm run relea
 Checks: `npm test` 4 of 4, `npm run check` 0 errors (1 old hint), `npm run release` built the site, `npm run test:browser` **60 passed**, 1 skipped on purpose, 1 failed: the music test ("morphs the music button…") timed out waiting for the song to start. It passes 4 of 4 when run alone, and `main` fails it the same way (2 of 3) when several browsers run at once, so it is an old timing problem on a busy machine, not this change. One new browser test: the hero stage fills the picture, a gust comes within 6 seconds, and with reduced motion there are no gusts and no running animations. Eye checks: desktop 1440×900 and phone 375×812, day and night; island page at four scroll points; footer on home, stories and island pages.
 
 **NOT RUN:** hearing the wind sound, a real screen reader, a real phone, Safari and Firefox.
+
+### D (December 4, 2026)
+
+- **Pop-up land (11):** 12 paper cut-out scenes, 4 per island, drawn in code (`src/lib/land-scenes.ts`): Luzon has a bahay kubo with a carabao, Ifugao rice terraces, Mayon, and Maria Makiling under Mount Makiling; Visayas has stilt houses and a bangka, the Bakunawa swallowing the moon, Kanlaon with sugarcane, and Lake Danao; Mindanao has a Maranao torogan with a vinta on Lake Lanao, the Bukidnon flood, the Sarimanok, and Mount Apo with a Philippine eagle. One stands before the island facts, one under each chapter title, and one after the legends. Each has three layers with paper edges and shadows. As it scrolls into view it folds up from the page (`rotateX`), its layers slide past each other, and it folds down as it leaves. Day and night recolor them.
+- **One Sulo (12):** the second Sulo at the end is gone. The trail Sulo walks all the way down and stops on the beach.
+- **Map pull tab (13):** "Back to map" is now a paper tab on the left edge (bottom left on phones). It slides out on hover or focus. Clicking it turns a page with the island map picture over the screen, then opens the map.
+- **The sea (14):** the end of the trail is the sea, the same water as the footer, so the page flows into it. The other two islands float on it, drawn from the map's real outlines, with a ripple and a gentle bob.
+- Reduced motion: scenes stand up without folding, islands don't bob, the tab opens the map at once.
+
+Checks: `npm test` 4 of 4, `npm run check` 0 errors (1 old hint), `npm run release` built 54 pages, `npm run test:browser` **63 passed**, 1 skipped on purpose (the music test passed this time). One new browser test: a scene stands up when scrolled to, the sea has links to the other two islands and no second Sulo, the tab goes back to the map, and with reduced motion scenes don't fold and nothing animates. Eye checks: all 12 scenes at 1440×900 by night; Mayon by day; Maria Makiling and the sea at 375×812 in Filipino; the page flip.
+
+**NOT RUN:** a real screen reader, a real phone, Safari and Firefox.
