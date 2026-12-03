@@ -350,7 +350,6 @@ function mountReadAlong(section, book, signal) {
     section.dataset.playing = String(playing);
     const label = playing ? toggle.dataset.pause : toggle.dataset.play;
     toggle.setAttribute('aria-label', label);
-    toggle.title = label;
   };
 
   audio.addEventListener('play', () => {

@@ -1,9 +1,10 @@
 /* Island journey: one continuous scroll from overview to myths to legends,
    over a single scenery that drifts, deepens, and changes mood by chapter. */
 
+/* journey.js writes --p (scroll progress) and --trail only on the few
+   elements that use them, never on .journey, so a scroll frame restyles
+   those elements instead of the whole page. */
 .journey {
-  --p: 0;
-  --trail: 0;
   position: relative;
   isolation: isolate;
   clip-path: inset(0);
@@ -18,10 +19,13 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 45%;
-  transform: translateY(calc(var(--p) * -5%)) scale(calc(1.04 + var(--p) * .32));
+  transform: translateY(calc(var(--p, 0) * -5%)) scale(calc(1.04 + var(--p, 0) * .32));
   transform-origin: 50% 40%;
-  animation: landscape-arrive 1.2s cubic-bezier(.17, .67, .3, 1) both;
+  will-change: transform;
+  /* backwards, not both: a kept last frame would freeze the scroll drift. */
+  animation: journey-arrive 1.2s cubic-bezier(.17, .67, .3, 1) backwards;
 }
+@keyframes journey-arrive { from { transform: scale(1.12); } }
 .journey-tint, .journey-tint::before, .journey-tint::after { position: absolute; inset: 0; transition: opacity 1.4s ease; }
 .journey-tint {
   background:
@@ -39,8 +43,8 @@
 @keyframes twinkle { 50% { opacity: .15; transform: scale(.5); } }
 .journey-hills { position: absolute; left: -5%; width: 110%; bottom: 0; pointer-events: none; }
 .journey-hills path { fill: #04110f; }
-.journey-hills-far { height: 22vh; opacity: .55; transform: translateY(calc(12vh - var(--p) * 10vh)); }
-.journey-hills-near { height: 16vh; opacity: .85; transform: translateY(calc(16vh - var(--p) * 18vh)); }
+.journey-hills-far { height: 22vh; opacity: .55; transform: translateY(calc(12vh - var(--p, 0) * 10vh)); will-change: transform; }
+.journey-hills-near { height: 16vh; opacity: .85; transform: translateY(calc(16vh - var(--p, 0) * 18vh)); will-change: transform; }
 .journey[data-chapter='legends'] .journey-hills path { fill: #1a0f07; }
 .journey-scenery .floating-lights { z-index: 1; }
 
@@ -174,7 +178,7 @@
 .journey-path svg { width: 100%; height: 100%; overflow: visible; }
 .journey-path path { fill: none; stroke-linecap: round; }
 .trail-ghost { stroke: #ffe7a159; stroke-width: 3; stroke-dasharray: 2 12; }
-.trail-glow { stroke: #ffd375; stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--trail)); filter: drop-shadow(0 0 6px #ffd375aa); }
+.trail-glow { stroke: #ffd375; stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--trail, 0)); filter: drop-shadow(0 0 6px #ffd375aa); }
 .trail-sulo {
   position: absolute;
   left: 0;

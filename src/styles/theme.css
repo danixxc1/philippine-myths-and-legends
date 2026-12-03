@@ -98,7 +98,7 @@
 :root[data-theme='light'] .overview-copy p { text-shadow: none; }
 :root[data-theme='light'] .home-copy h1 > span:last-child { color: var(--theme-accent); }
 :root[data-theme='light'] :is(.home-copy p, .overview-copy p, .region-name) { color: var(--ink); }
-:root[data-theme='light'] .island-map { color: #284e3c; }
+:root[data-theme='light'] .map-art { color: #284e3c; }
 :root[data-theme='light'] .map-sea-label { fill: #214a3e; opacity: 1; }
 :root[data-theme='light'] .map-link {
   background: #fff5e3;

@@ -36,23 +36,23 @@ html.overlay-scroll::-webkit-scrollbar { display: none; }
 .overlay-scrollbar[data-dragging] .overlay-scrollbar-thumb { cursor: grabbing; }
 :root[data-theme='light'] .overlay-scrollbar-thumb { background: linear-gradient(180deg, #4f8a6b, #2c5e48); box-shadow: 0 0 .4rem #2c5e4855; }
 
-/* ---------- Floating header ---------- */
+/* ---------- Sticky header ---------- */
+/* Always on screen. Once scrolled it gets a near-solid backing instead of a
+   blur filter: a blur behind a header that never hides would have to be
+   redrawn on every scroll and animation frame. */
 .site-header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 25;
-  transition: transform .45s cubic-bezier(.2, .8, .2, 1), background-color .35s ease, box-shadow .35s ease, backdrop-filter .35s ease;
+  transition: background-color .3s ease, box-shadow .3s ease;
 }
 body:not(.overlay-layout) { padding-top: 4.65rem; }
 .site-header[data-scrolled='true'] {
-  background: #0c2522cc;
-  backdrop-filter: blur(12px) saturate(1.2);
-  box-shadow: 0 .4rem 1.4rem #04121033;
+  background: #0c2522f2;
+  box-shadow: 0 .4rem 1.4rem #04121040;
 }
-.overlay-layout .site-header[data-scrolled='true'] { background: #0c2522cc; }
-.site-header[data-hidden='true'] { transform: translateY(-105%); }
-.site-header:focus-within { transform: none; }
-:root[data-theme='light'] .site-header[data-scrolled='true'] { background: #f8f1e2d9; box-shadow: 0 .4rem 1.4rem #4a3d2222; }
+.overlay-layout .site-header[data-scrolled='true'] { background: #0c2522f2; }
+:root[data-theme='light'] .site-header[data-scrolled='true'] { background: #f8f1e2f5; box-shadow: 0 .4rem 1.4rem #4a3d2222; }
 
 .wordmark-icon { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), filter .35s ease; }
 .wordmark:hover .wordmark-icon { transform: rotate(-8deg) scale(1.08); filter: drop-shadow(0 0 .5rem #ffd375aa); }
@@ -67,9 +67,9 @@ body:not(.overlay-layout) { padding-top: 4.65rem; }
 .sulo {
   --swing: 0deg;
   position: relative;
-  inline-size: 3.5rem;
+  inline-size: 3rem;
   block-size: 2.75rem;
-  margin-inline-start: .15rem;
+  margin-inline-start: .35rem;
   padding: 0;
   border: 0;
   background: none;
@@ -79,22 +79,22 @@ body:not(.overlay-layout) { padding-top: 4.65rem; }
 }
 .sulo:focus-visible { outline: none; }
 .sulo:focus-visible .sulo-art { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: .4rem; }
+/* Sulo hangs from the top edge of the screen and stays inside the header bar. */
 .sulo-swing {
   position: absolute;
-  top: -.95rem;
+  top: calc((2.75rem - var(--header-bar, 4.65rem)) / 2);
   left: 0;
   right: 0;
-  height: 6.6rem;
+  height: var(--header-bar, 4.65rem);
   display: block;
   transform-origin: 50% 0;
-  transform: rotate(var(--swing));
 }
 .sulo-cord {
   position: absolute;
   top: 0;
   left: 50%;
   width: 2px;
-  height: 1.55rem;
+  height: .75rem;
   margin-left: -1px;
   background: linear-gradient(180deg, #4f3b22, #b08a52);
 }
@@ -111,11 +111,11 @@ body:not(.overlay-layout) { padding-top: 4.65rem; }
 }
 .sulo-art {
   position: absolute;
-  top: 1.65rem;
+  top: .9rem;
   left: 50%;
-  width: 3.3rem;
+  width: 2.55rem;
   height: auto;
-  margin-left: -1.65rem;
+  margin-left: -1.275rem;
   overflow: visible;
   transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), filter .5s ease;
 }
@@ -132,11 +132,11 @@ body:not(.overlay-layout) { padding-top: 4.65rem; }
 .sulo-flame { fill: #fff2b0; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transition: opacity .4s ease; }
 .sulo-halo {
   position: absolute;
-  top: 2.2rem;
+  top: 1.7rem;
   left: 50%;
-  width: 7rem;
-  height: 7rem;
-  margin: -1.6rem 0 0 -3.5rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: -1.2rem 0 0 -2.75rem;
   border-radius: 50%;
   background: radial-gradient(circle, #ffd987a6 0%, #ffb9502e 38%, transparent 68%);
   opacity: 0;
@@ -172,10 +172,10 @@ body:not(.overlay-layout) { padding-top: 4.65rem; }
 .sulo[data-shifting='dousing'] .sulo-art { animation: sulo-douse .6s ease-out; }
 .sulo-hint {
   position: absolute;
-  top: 3.4rem;
-  right: calc(100% + .1rem);
+  top: calc(100% + .7rem);
+  right: 0;
   padding: .25rem .55rem;
-  border-radius: .7rem .7rem .15rem .7rem;
+  border-radius: .7rem .15rem .7rem .7rem;
   background: var(--gold);
   color: #2a2414;
   font-size: .875rem;
@@ -281,11 +281,13 @@ html.theme-shift.to-light::view-transition-new(root) { animation: day-rise 1s cu
   width: 95vmax;
   height: 70vmax;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #e9f3ea 0%, #d3e4d8f2 35%, #c4d8cc9e 55%, transparent 72%);
-  filter: blur(18px);
+  /* Soft edges come from the gradient itself. A blur filter on six screen-sized
+     layers made the island zoom stutter, so there is none. */
+  background: radial-gradient(ellipse closest-side, #e9f3ea 0%, #d3e4d8f2 40%, #c4d8cca8 62%, #c4d8cc40 82%, transparent 100%);
   opacity: 0;
 }
-:root[data-theme='dark'] .mist i { background: radial-gradient(ellipse, #2e5650 0%, #234741f5 38%, #1a3a35a8 58%, transparent 72%); }
+.mist[data-state] i { will-change: transform, opacity; }
+:root[data-theme='dark'] .mist i { background: radial-gradient(ellipse closest-side, #2e5650 0%, #234741f5 42%, #1a3a35b0 64%, #1a3a3545 83%, transparent 100%); }
 .mist i:nth-child(1) { left: -55vmax; top: -30vmax; --from: -40vmax, -10vmax; }
 .mist i:nth-child(2) { right: -55vmax; top: -25vmax; --from: 40vmax, -10vmax; }
 .mist i:nth-child(3) { left: -50vmax; bottom: -35vmax; --from: -40vmax, 10vmax; }
@@ -373,7 +375,13 @@ html.theme-shift.to-light::view-transition-new(root) { animation: day-rise 1s cu
 .footer-fine { padding-block: 0 .9rem; color: #b9cdbd; font-size: .875rem; }
 :root[data-theme='light'] .footer-fine { color: var(--quiet); }
 
+/* Phones have a shorter header bar, so Sulo is a little smaller. */
+@media (max-width: 34rem) {
+  .site-header { --header-bar: 4.2rem; }
+  .sulo { inline-size: 2.75rem; margin-inline-start: .1rem; }
+  .sulo-art { top: .8rem; width: 2.3rem; margin-left: -1.15rem; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .sulo-swing { transform: none; }
+  .sulo-swing { transform: none !important; }
   .sky-veil, .mist { display: none; }
 }

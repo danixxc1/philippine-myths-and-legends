@@ -153,8 +153,23 @@
 .music-player [data-music-toggle] span { display: grid; }
 .music-menu:not([data-enabled='true']) .music-pause-icon,
 .music-menu[data-enabled='true'] .music-play-icon { display: none; }
-.music-sfx[aria-pressed='false'] { opacity: .5; }
-.music-sfx[aria-pressed='false'] svg { text-decoration: line-through; }
+.music-sfx { position: relative; }
+/* A slash across the sparkle shows that sound effects are off. */
+.music-sfx::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - .85rem);
+  top: calc(50% - 1.5px);
+  width: 1.7rem;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 0 0 1.5px var(--music-surface);
+  transform: rotate(-45deg) scaleX(0);
+  transition: transform .2s ease;
+}
+.music-sfx[aria-pressed='false'] { opacity: .72; }
+.music-sfx[aria-pressed='false']::after { transform: rotate(-45deg) scaleX(1); }
 .music-track { min-inline-size: 0; padding-inline: .45rem .1rem; line-height: 1.15; }
 .music-track strong, .music-track [data-music-status] {
   display: block;

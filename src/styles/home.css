@@ -10,14 +10,26 @@
   transition: transform .25s cubic-bezier(.3, 1.8, .5, 1), color .25s ease, text-shadow .25s ease;
 }
 .home-title .title-letter:hover { transform: translateY(-.18em) rotate(-6deg); color: var(--gold); text-shadow: 0 0 1.2rem #ffd375aa; }
-.home-title .title-line:last-child .title-letter { animation-name: letter-drop, gold-shimmer; animation-duration: .7s, 5s; animation-delay: calc(.25s + var(--i) * 45ms), calc(1.6s + var(--i) * 90ms); animation-iteration-count: 1, infinite; }
+.home-title .title-letter { position: relative; }
+/* The gold glint is a copy of the letter that fades in and out. Fading
+   (opacity) is cheap; animating text-shadow redrew the title every frame. */
+.home-title .title-line:last-child .title-letter::after {
+  content: attr(data-l);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  text-shadow: 0 0 1.1rem #fff0b8;
+  opacity: 0;
+  pointer-events: none;
+  animation: gold-shimmer 5s calc(1.6s + var(--i) * 90ms) infinite;
+}
 @keyframes letter-drop {
   from { opacity: 0; transform: translateY(-.7em) scale(.6); }
   to { opacity: 1; transform: none; }
 }
 @keyframes gold-shimmer {
-  0%, 80%, 100% { text-shadow: 0 3px 20px #071b17; }
-  88% { text-shadow: 0 0 1.1rem #fff0b8, 0 3px 20px #071b17; }
+  0%, 80%, 100% { opacity: 0; }
+  88% { opacity: 1; }
 }
 .home-copy p { animation: fade-up .8s ease 1.1s both; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(.6rem); } }
@@ -59,29 +71,34 @@
   perspective: 1400px;
 }
 .map-plate { position: relative; transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)); transition: transform .6s cubic-bezier(.2, .8, .2, 1); transform-style: preserve-3d; }
-.island-map { display: block; width: 100%; height: auto; overflow: visible; color: #a7c1a8; animation: map-rise 1s cubic-bezier(.2, .8, .2, 1) .15s both; }
+/* The map is stacked layers: sea rings, the islands, a compass and sparkles.
+   Only whole layers move (opacity and transform), so the browser never has to
+   redraw the islands while the sea breathes or the map zooms. */
+.map-art { position: relative; color: #a7c1a8; animation: map-rise 1s cubic-bezier(.2, .8, .2, 1) .15s both; }
 @keyframes map-rise { from { opacity: 0; transform: translateY(1.5rem) scale(.96); } }
-.sea-contours { pointer-events: none; stroke-linejoin: round; stroke-linecap: round; }
+.island-map { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+.map-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; pointer-events: none; stroke-linejoin: round; stroke-linecap: round; animation: tide 6s ease-in-out infinite; }
 .ring-0 { stroke: #24554d6b; }
-.ring-1 { stroke: #2c625875; }
-.ring-2 { stroke: #3472637a; }
-.ring-3 { stroke: #3d837284; }
-.contour-ring path { transition: stroke .4s ease, opacity .4s ease; animation: tide 6s ease-in-out infinite; }
-.ring-1 path { animation-delay: -1.5s; }
-.ring-2 path { animation-delay: -3s; }
-.ring-3 path { animation-delay: -4.5s; }
+.ring-1 { stroke: #2c625875; animation-delay: -1.5s; }
+.ring-2 { stroke: #3472637a; animation-delay: -3s; }
+.ring-3 { stroke: #3d837284; animation-delay: -4.5s; }
 @keyframes tide { 50% { opacity: .55; } }
+.map-ring path { transition: stroke .4s ease; }
 .map-panel[data-highlight='luzon'] .contour-luzon,
 .map-panel[data-highlight='visayas'] .contour-visayas,
-.map-panel[data-highlight='mindanao'] .contour-mindanao { stroke: #ffe7a14d; animation: ripple 1.6s ease-out infinite; }
-.map-panel[data-highlight] .ring-1 :is(.contour-luzon, .contour-visayas, .contour-mindanao) { animation-delay: -.4s; }
-.map-panel[data-highlight] .ring-2 :is(.contour-luzon, .contour-visayas, .contour-mindanao) { animation-delay: -.8s; }
-@keyframes ripple {
-  0% { opacity: .2; }
-  50% { opacity: 1; }
-  100% { opacity: .2; }
+.map-panel[data-highlight='mindanao'] .contour-mindanao { stroke: #ffe7a15e; }
+.map-sparkles { position: absolute; inset: 0; pointer-events: none; }
+.map-sparkles i {
+  position: absolute;
+  width: 2.1%;
+  aspect-ratio: 1;
+  margin: -1.05% 0 0 -1.05%;
+  background: #fff6cf;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: sparkle 5.2s ease-in-out infinite;
+  animation-delay: var(--d);
 }
-.sea-sparkles path { fill: #fff6cf; opacity: 0; transform-box: fill-box; transform-origin: center; animation: sparkle 5.2s ease-in-out infinite; animation-delay: var(--d); }
 @keyframes sparkle {
   0%, 70%, 100% { opacity: 0; transform: scale(.4); }
   80% { opacity: .9; transform: scale(1.2) rotate(45deg); }
@@ -91,6 +108,7 @@
 .coast-shape { stroke: #162f27; stroke-width: .85px; stroke-linejoin: round; }
 .coast-relief { pointer-events: none; }
 .coast-link { cursor: pointer; }
+.coast-hit { fill: none; stroke: none; stroke-width: 26px; stroke-linejoin: round; pointer-events: all; }
 .coast-link:focus { outline: none; }
 .map-panel[data-highlight='luzon'] .coast-link.luzon :is(.coast-shape, .coast-relief),
 .map-panel[data-highlight='visayas'] .coast-link.visayas :is(.coast-shape, .coast-relief),
@@ -106,7 +124,7 @@
 .map-panel[data-highlight='luzon'] .coast-link.luzon .coast-shape,
 .map-panel[data-highlight='visayas'] .coast-link.visayas .coast-shape,
 .map-panel[data-highlight='mindanao'] .coast-link.mindanao .coast-shape { opacity: 1; }
-.map-leaders, .map-compass, .map-sea-label { pointer-events: none; }
+.map-leaders, .map-sea-label { pointer-events: none; }
 .map-leaders path { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke .3s ease; }
 .map-leaders circle { transform-box: fill-box; transform-origin: center; transition: transform .3s ease, fill .3s ease; fill: none; }
 .map-panel[data-highlight='luzon'] .leader-luzon,
@@ -119,11 +137,10 @@
 .map-panel[data-highlight='visayas'] .leader-visayas circle,
 .map-panel[data-highlight='mindanao'] .leader-mindanao circle { transform: scale(1.6); fill: currentColor; }
 @keyframes leader-draw { from { stroke-dashoffset: 1; } }
-.map-sea-label { fill: #b5d2bd; opacity: .8; font-size: 8px; letter-spacing: .23em; text-transform: uppercase; animation: sea-label 7s ease-in-out infinite; }
-@keyframes sea-label { 50% { opacity: .45; } }
-.map-compass { animation: compass-sway 9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.map-sea-label { fill: #b5d2bd; opacity: .7; font-size: 8px; letter-spacing: .23em; text-transform: uppercase; }
+.map-compass { position: absolute; left: 80.24%; top: 7.5%; width: 9.52%; height: auto; overflow: visible; pointer-events: none; transform-origin: 50% 64%; animation: compass-sway 9s ease-in-out infinite; }
 .map-compass text { font-family: var(--pixel); font-size: 8px; }
-@keyframes compass-sway { 50% { rotate: 8deg; } }
+@keyframes compass-sway { 50% { transform: rotate(8deg); } }
 
 .map-link {
   position: absolute;
@@ -215,25 +232,30 @@
 .map-explore svg { transition: transform .25s ease; }
 .map-explore:hover svg { transform: translateX(4px); }
 
-/* Leaving for an island: the others sink away and the map dives in. */
-.map-leaving .map-plate { pointer-events: none; transform: none; }
-.map-leaving .island-map {
-  transform-box: border-box;
-  transform-origin: var(--map-origin);
-  animation: map-dive 1.1s cubic-bezier(.6, 0, .3, 1) forwards;
-}
+/* Leaving for an island: the others dim and the map dives in.
+   Only the whole map layer scales (no blur filter, every inner animation
+   paused), so the graphics card can zoom it smoothly without redrawing. */
+.map-leaving .map-plate { pointer-events: none; transform: none; transition: none; }
+/* will-change keeps each layer drawn once at normal size; the zoom then just
+   stretches those pictures instead of redrawing them 3.4 times bigger. */
+.map-art, .map-art > * { will-change: transform; }
+.map-leaving .map-art { transform-origin: var(--map-origin); animation: map-dive 1.1s cubic-bezier(.6, 0, .3, 1) forwards; }
+.map-leaving .map-art * { animation-play-state: paused !important; }
+/* The sea rings have very detailed outlines; zooming them stalled every
+   frame, so they fade out as the dive starts. */
+.map-leaving .map-ring { opacity: 0; animation: none; transition: opacity .15s ease-out; }
 .map-leaving .map-links { opacity: 0; transition: opacity .2s ease-out; }
-.map-leaving .coast-link .coast-shape { opacity: .25; transition: opacity .3s ease; }
+.map-leaving .coast-link .coast-shape { opacity: .25; transition: opacity .2s ease; }
 .map-leaving[data-highlight='luzon'] .coast-link.luzon .coast-shape,
 .map-leaving[data-highlight='visayas'] .coast-link.visayas .coast-shape,
-.map-leaving[data-highlight='mindanao'] .coast-link.mindanao .coast-shape { opacity: 1; filter: drop-shadow(0 0 12px #ffe7a1) brightness(1.15); }
+.map-leaving[data-highlight='mindanao'] .coast-link.mindanao .coast-shape { opacity: 1; }
 .map-panel[data-highlight='luzon'] { --map-origin: 46% 30%; }
 .map-panel[data-highlight='visayas'] { --map-origin: 66% 60%; }
 .map-panel[data-highlight='mindanao'] { --map-origin: 63% 80%; }
 @keyframes map-dive {
   0% { transform: none; }
   30% { transform: scale(1.15); }
-  100% { transform: scale(3.4); filter: blur(2px); opacity: .8; }
+  100% { transform: scale(3.4); opacity: .8; }
 }
 ::view-transition-group(root),
 ::view-transition-old(root),
@@ -260,9 +282,9 @@
 @keyframes twinkle { 50% { opacity: .2; transform: scale(.6); } }
 .about-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 5.5rem; z-index: -1; pointer-events: none; overflow: hidden; }
 .about-sea svg { position: absolute; bottom: 0; width: 200%; height: 100%; }
-.about-sea path:nth-child(1) { fill: #1a4a4f; animation: sea-drift 18s linear infinite; }
-.about-sea path:nth-child(2) { fill: #15403f; animation: sea-drift 12s linear infinite reverse; }
-.about-sea path:nth-child(3) { fill: #102f2c; animation: sea-drift 9s linear infinite; }
+.about-sea svg:nth-child(1) { fill: #1a4a4f; animation: sea-drift 18s linear infinite; }
+.about-sea svg:nth-child(2) { fill: #15403f; animation: sea-drift 12s linear infinite reverse; }
+.about-sea svg:nth-child(3) { fill: #102f2c; animation: sea-drift 9s linear infinite; }
 :root[data-theme='light'] .about-section { color: var(--ink); background: linear-gradient(180deg, #dff0f2 0%, #f4ead2 70%, #f7efdb 100%); }
 :root[data-theme='light'] .about-sky i { display: none; }
 :root[data-theme='light'] .about-sky::before, :root[data-theme='light'] .about-sky::after {
@@ -278,9 +300,9 @@
 :root[data-theme='light'] .about-sky::before { top: 12%; left: -20rem; }
 :root[data-theme='light'] .about-sky::after { top: 34%; left: -20rem; animation-delay: -30s; transform: scale(.7); }
 @keyframes cloud-drift { to { translate: calc(100vw + 30rem) 0; } }
-:root[data-theme='light'] .about-sea path:nth-child(1) { fill: #9fd2cf; }
-:root[data-theme='light'] .about-sea path:nth-child(2) { fill: #7fc0bd; }
-:root[data-theme='light'] .about-sea path:nth-child(3) { fill: #e9dcbc; }
+:root[data-theme='light'] .about-sea svg:nth-child(1) { fill: #9fd2cf; }
+:root[data-theme='light'] .about-sea svg:nth-child(2) { fill: #7fc0bd; }
+:root[data-theme='light'] .about-sea svg:nth-child(3) { fill: #e9dcbc; }
 
 .about-inner { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
 .about-sulo { position: relative; display: grid; justify-items: center; }
@@ -367,7 +389,7 @@
   .map-link svg { width: .85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-title .title-letter, .island-map, .map-link, .home-copy p { animation: none; }
+  .home-title .title-letter, .map-art, .map-link, .home-copy p { animation: none; }
   .map-plate { transform: none; }
 }
 :root.reading-motion .map-plate { transform: none; }

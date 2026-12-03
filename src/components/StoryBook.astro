@@ -26,7 +26,7 @@ const speeds = t.speeds.split('|');
   <h2 id="read-title" class="storybook-title">{t.story}</h2>
 
   <div class="read-along" data-read-along hidden>
-    <button type="button" class="read-play" data-narration-toggle data-play={t.play} data-pause={t.pause} aria-label={t.play} title={t.play}>
+    <button type="button" class="read-play" data-narration-toggle data-play={t.play} data-pause={t.pause} aria-label={t.play} data-tip="">
       <span class="read-play-icon"><Icon name="play" size={22} /></span>
       <span class="read-pause-icon"><Icon name="pause" size={22} /></span>
     </button>
@@ -34,10 +34,10 @@ const speeds = t.speeds.split('|');
       <p class="read-label"><Icon name="speaker" size={17} />{t.readAlong}</p>
       <input type="range" class="read-progress" min="0" max="1000" value="0" step="1" aria-label={t.progress} data-narration-progress />
     </div>
-    <button type="button" class="read-speed" data-narration-speed data-speeds={JSON.stringify(speeds)} aria-label={`${t.speed}: ${speeds[0]}`} title={t.speed}>
+    <button type="button" class="read-speed" data-narration-speed data-speeds={JSON.stringify(speeds)} aria-label={`${t.speed}: ${speeds[0]}`} data-tip="">
       <Icon name="turtle" size={18} /><span data-speed-label>{speeds[0]}</span>
     </button>
-    <label class="read-follow" title={t.follow}>
+    <label class="read-follow">
       <input type="checkbox" data-narration-follow checked />
       <span class="read-follow-track" aria-hidden="true"></span>
       <span class="read-follow-text">{t.follow}</span>

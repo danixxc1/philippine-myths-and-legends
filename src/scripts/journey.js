@@ -2,6 +2,7 @@
 // Sulo walking down the path, the chapter mood, and the side navigation.
 import { navigate } from 'astro:transitions/client';
 import { sfx } from './sound.js';
+import { warmPage, warmTrip } from './warm.js';
 
 const root = document.documentElement;
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,17 +49,48 @@ export function mountJourney(signal) {
     pathLength = trail.getTotalLength();
   };
 
+  // Elements that follow scroll progress. Writing --p on each of them (not on
+  // .journey) keeps every scroll frame from restyling the whole page.
+  const drifters = Array.from(journey.querySelectorAll('.journey-backdrop img, .journey-backdrop .day-landscape, .journey-hills'));
+  const trailTarget = trail;
+  const last = { p: '', trail: '', stop: '', sulo: '' };
+  const sceneState = new Map();
+
   const update = () => {
     frame = 0;
+    // 1. Read every size first. Reading after a write forces the browser to
+    //    lay the page out again in the middle of the frame.
     const viewport = root.clientHeight;
     const box = journey.getBoundingClientRect();
     const progress = clamp(-box.top / Math.max(1, box.height - viewport));
-    journey.style.setProperty('--p', progress.toFixed(4));
-
-    // Which chapter fills the middle of the screen?
     let current = 'overview';
     for (const [name, element] of sections) {
       if (element.getBoundingClientRect().top < viewport * .55) current = name;
+    }
+    let reach;
+    if (path && trail) {
+      const rect = path.getBoundingClientRect();
+      reach = clamp((viewport * .6 - rect.top) / Math.max(1, rect.height));
+    }
+    const still = reduceMotion();
+    const sceneValues = [];
+    if (!still) {
+      for (const scene of scenes) {
+        const rect = scene.getBoundingClientRect();
+        if (rect.top > viewport || rect.bottom < 0) continue;
+        sceneValues.push([
+          scene,
+          clamp((viewport * .94 - rect.top) / (viewport * .43)).toFixed(3),
+          clamp((viewport * .49 - rect.bottom) / (viewport * .38)).toFixed(3),
+        ]);
+      }
+    }
+
+    // 2. Then write, and only what changed.
+    const p = still ? '0' : progress.toFixed(4);
+    if (p !== last.p) {
+      last.p = p;
+      for (const element of drifters) element.style.setProperty('--p', p);
     }
     if (current !== chapter) {
       chapter = current;
@@ -66,33 +98,31 @@ export function mountJourney(signal) {
       if (current !== 'overview') sfx.chime();
     }
     const navStop = current === 'end' ? 'legends' : current;
-    for (const [name, link] of stops) {
-      if (name === navStop) link.setAttribute('aria-current', 'step');
-      else link.removeAttribute('aria-current');
-    }
-
-    // The trail lights up to a point just below the middle of the screen.
-    if (path && trail) {
-      const rect = path.getBoundingClientRect();
-      const reach = clamp((viewport * .6 - rect.top) / Math.max(1, rect.height));
-      journey.style.setProperty('--trail', reach.toFixed(4));
-      if (sulo && pathLength) {
-        const point = trail.getPointAtLength(reach * pathLength);
-        const ahead = trail.getPointAtLength(Math.min(pathLength, reach * pathLength + 4));
-        const angle = Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180 / Math.PI - 90;
-        sulo.style.setProperty('--sulo-x', `${point.x}px`);
-        sulo.style.setProperty('--sulo-y', `${point.y}px`);
-        sulo.style.setProperty('--sulo-r', `${Math.max(-25, Math.min(25, angle))}deg`);
+    if (navStop !== last.stop) {
+      last.stop = navStop;
+      for (const [name, link] of stops) {
+        if (name === navStop) link.setAttribute('aria-current', 'step');
+        else link.removeAttribute('aria-current');
       }
     }
-
-    if (reduceMotion()) return;
+    if (reach !== undefined) {
+      const value = reach.toFixed(4);
+      if (value !== last.trail) {
+        last.trail = value;
+        trailTarget.style.setProperty('--trail', value);
+        if (sulo && pathLength) {
+          const point = trail.getPointAtLength(reach * pathLength);
+          const ahead = trail.getPointAtLength(Math.min(pathLength, reach * pathLength + 4));
+          const angle = Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180 / Math.PI - 90;
+          sulo.style.transform = `translate(${point.x}px, ${point.y}px) rotate(${Math.max(-25, Math.min(25, angle))}deg)`;
+        }
+      }
+    }
     // Story scenes glide in from their bank of the river and drift away after.
-    for (const scene of scenes) {
-      const rect = scene.getBoundingClientRect();
-      if (rect.top > viewport || rect.bottom < 0) continue;
-      const arrival = clamp((viewport * .94 - rect.top) / (viewport * .43));
-      const departure = clamp((viewport * .49 - rect.bottom) / (viewport * .38));
+    for (const [scene, arrival, departure] of sceneValues) {
+      const key = `${arrival}|${departure}`;
+      if (sceneState.get(scene) === key) continue;
+      sceneState.set(scene, key);
       scene.style.setProperty('--scene-arrival', arrival);
       scene.style.setProperty('--scene-departure', departure);
     }
@@ -101,7 +131,7 @@ export function mountJourney(signal) {
 
   measurePath();
   if (path) {
-    const observer = new ResizeObserver(() => { measurePath(); schedule(); });
+    const observer = new ResizeObserver(() => { measurePath(); last.trail = ''; schedule(); });
     observer.observe(path);
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   }
@@ -113,12 +143,15 @@ export function mountJourney(signal) {
 
   // Traveling to another island closes the mist first.
   for (const link of journey.querySelectorAll('[data-travel]')) {
+    link.addEventListener('pointerenter', () => warmPage(link.href), { signal });
+    link.addEventListener('focus', () => warmPage(link.href), { signal });
     link.addEventListener('click', (event) => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       sfx.islandEnter(link.dataset.travel);
       const mist = document.querySelector('[data-mist]');
       if (reduceMotion() || !mist) return;
       event.preventDefault();
+      warmTrip(link.href);
       mist.dataset.state = 'closing';
       setTimeout(() => {
         mist.dataset.state = 'closed';

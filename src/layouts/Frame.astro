@@ -37,20 +37,27 @@ const brand = 'Kuwentong Pulo';
     <a class="skip-link" href="#main">{t.skip}</a>
     <header class="site-header" data-site-header>
       <div class="wrapper header-row">
-        <a class="wordmark" href={mapPath(locale)} aria-label={brand}>
+        <a class="wordmark" href={mapPath(locale)} aria-label={brand} data-tip={t.homeTip}>
           <img class="wordmark-icon" src="/art/favicon.svg" alt="" width="44" height="44" />
           <span class="wordmark-text" aria-hidden="true">{[...brand].map((letter, index) => <span data-style={`--i:${index}`}>{letter === ' ' ? ' ' : letter}</span>)}</span>
         </a>
         <nav class="utility" aria-label={locale === 'en' ? 'Website tools' : 'Mga gamit sa website'}>
-          <a class="utility-search" href={searchPath(locale)} aria-label={t.search}><Icon name="search" size={19} /><span>{t.search}</span></a>
-          {otherPath && <a class="language-link" href={otherPath} hreflang={otherLocale(locale)} aria-label={t.languageLabel}><span lang={otherLocale(locale)}>{t.language}</span></a>}
+          <a class="utility-search" href={searchPath(locale)} aria-label={t.search} data-tip=""><Icon name="search" size={19} /><span>{t.search}</span></a>
+          {otherPath && <a class="language-link" href={otherPath} hreflang={otherLocale(locale)} aria-label={t.languageLabel} data-tip={t.languageLabel}><span lang={otherLocale(locale)}>{t.language}</span></a>}
           <details class="reader-controls" data-reading-options hidden>
-            <summary aria-label={t.reading}><span aria-hidden="true">Aa</span></summary>
+            <summary aria-label={t.reading} data-tip={t.readingTip}><span aria-hidden="true">Aa</span><span class="reading-dot" aria-hidden="true"></span></summary>
             <fieldset>
               <legend>{t.reading}</legend>
-              <label><input type="checkbox" data-preference="large" /> {t.larger}</label>
-              <label><input type="checkbox" data-preference="contrast" /> {t.contrast}</label>
-              <label><input type="checkbox" data-preference="motion" /> {t.motion}</label>
+              {([
+                ['large', t.larger, t.largerHint],
+                ['contrast', t.contrast, t.contrastHint],
+                ['motion', t.motion, t.motionHint],
+              ] as const).map(([name, label, hint]) => (
+                <div class="reading-option">
+                  <label><input type="checkbox" role="switch" data-preference={name} aria-describedby={`reading-hint-${name}`} /><span>{label}</span></label>
+                  <small id={`reading-hint-${name}`}>{hint}</small>
+                </div>
+              ))}
             </fieldset>
           </details>
           <Sulo {locale} />
@@ -59,7 +66,7 @@ const brand = 'Kuwentong Pulo';
     </header>
     <MusicPlayer {locale} />
     <main id="main" tabindex="-1"><slot /></main>
-    <footer class="site-footer">
+    <footer class="site-footer" data-pause-offscreen>
       <svg class="footer-waves" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path class="wave wave-back" d="M0 30q90-24 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
         <path class="wave wave-front" d="M0 36q90-20 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />

@@ -494,3 +494,53 @@ test('sends no inline style attributes that the CSP would block', async ({ page,
   const letter = page.locator('.title-letter').nth(2);
   expect(await letter.evaluate((element: HTMLElement) => element.style.getPropertyValue('--i'))).toBe('2');
 });
+
+test('keeps the header on screen while scrolling down', async ({ page }) => {
+  await quiet(page);
+  await page.goto('/en/luzon/');
+  await page.mouse.wheel(0, 1600);
+  await page.waitForTimeout(400);
+  const header = page.locator('[data-site-header]');
+  await expect(header).toHaveAttribute('data-scrolled', 'true');
+  const box = (await header.boundingBox())!;
+  expect(box.y).toBe(0);
+  await expect(page.getByRole('link', { name: 'Find a story' }).first()).toBeInViewport();
+});
+
+test('opens reading options on hover and explains icons with tooltips', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Hover needs a mouse.');
+  await quiet(page);
+  await page.goto('/en/');
+  const options = page.locator('[data-reading-options]');
+  await page.locator('.reader-controls summary').hover();
+  await expect(options).toHaveAttribute('open', '');
+  await expect(page.getByRole('switch', { name: 'Larger text' })).toHaveAccessibleDescription('Bigger words, buttons and spacing');
+  await page.mouse.move(200, 600);
+  await expect(options).not.toHaveAttribute('open', '', { timeout: 2000 });
+
+  // Keyboard focus shows the tooltip; Escape hides it without moving focus.
+  const language = page.getByRole('link', { name: 'Read this page in Filipino' });
+  await language.focus();
+  await page.keyboard.press('Shift');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toHaveText('Read this page in Filipino');
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+  await expect(language).toBeFocused();
+});
+
+test('draws a slash on the sound effects button when effects are off', async ({ page, hasTouch }) => {
+  await quiet(page);
+  await page.goto('/en/stories/');
+  const button = page.locator('[data-sound-toggle]');
+  const slashWidth = () => button.evaluate((element) => Number(getComputedStyle(element, '::after').transform.match(/matrix\(([^,]+)/)?.[1] ?? 0));
+  await openMusic(page, hasTouch);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(slashWidth).toBeGreaterThan(.5);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(slashWidth).toBeLessThan(.01);
+});

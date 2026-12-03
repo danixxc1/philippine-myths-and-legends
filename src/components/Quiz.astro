@@ -30,7 +30,7 @@ const portrait = guide.focus
         <p class="quiz-host">{guide.name[locale]}</p>
         <h2 id="quiz-dialog-title">{t.quiz}</h2>
       </div>
-      <button type="button" class="quiz-close" data-quiz-close aria-label={t.closeQuiz} title={t.closeQuiz}><Icon name="close" size={20} /></button>
+      <button type="button" class="quiz-close" data-quiz-close aria-label={t.closeQuiz} data-tip=""><Icon name="close" size={20} /></button>
     </header>
     <ol class="quiz-dots" aria-hidden="true">{questions.map(() => <li></li>)}</ol>
     <form data-quiz data-score-template={t.score} data-correct={t.correct} data-incorrect={t.incorrect} data-question-of={t.questionOf}>
@@ -89,6 +89,6 @@ const portrait = guide.focus
     </div>
   </div>
 </aside>
-<button type="button" class="guide-tab" data-guide-tab aria-label={t.reopenQuiz} title={t.reopenQuiz} hidden>
+<button type="button" class="guide-tab" data-guide-tab aria-label={t.reopenQuiz} data-tip="" hidden>
   <span class:list={['guide-portrait', 'guide-portrait-small', { 'guide-sulo': portrait.sulo }]} data-style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="60" height="60" loading="lazy" /></span>
 </button>

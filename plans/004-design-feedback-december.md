@@ -1,7 +1,7 @@
 # 004 · Design feedback, December 2026
 
-Status: proposed
-Approval: not yet. The owner's notes came from "PROMPT FOR IMPROVEMENTS.pdf" (December 3, 2026). Build only after the owner picks the order below.
+Status: E and A done (waiting for merge); B, C, D not started
+Approval: Owner, December 3, 2026: "start with the E + A". Footer: water. AI-made art is okay; the agent makes it, "but do not make it generic". The notes came from "PROMPT FOR IMPROVEMENTS.pdf".
 
 ## Goal
 
@@ -40,7 +40,7 @@ Make the site feel more alive and continuous (moving water, wind, a downward jou
 15. Island zoom-in looks glitchy and laggy. Profile it and fix.
 16. Check all animations and images for speed (sizes, off-screen work, how many things animate at once).
 17. Bigger hover area on the map so gaps between islands don't flicker.
-18. Story page error ("This site can't be reached", `ERR_HTTP2_PROTOCOL_ERROR`). Not reproduced on December 3, 2026: all 32 story pages and their media loaded. See the result below.
+18. Story page error ("This site can't be reached", `ERR_QUIC_PROTOCOL_ERROR` in the owner's screenshot). Not reproduced. See the result below.
 
 ## Efficient ways to do the heavy parts
 
@@ -61,11 +61,38 @@ All of these need a reduced-motion version and must keep the CSP (no outside fil
 3. **C** (living scenery).
 4. **D** (island journey): biggest; needs new art.
 
-## Open questions
+## Decisions
 
-- Footer: water (your idea) or sand? Recommendation: water, so the page ends in the sea that leads to the next islands (item 14).
-- New art for item 11 (huts, Mayon, characters): who makes it, and may we use AI-made art? Recommendation: decide before starting D.
+- Footer: water, so the page ends in the sea that leads to the next islands (item 14).
+- New art for item 11: the agent makes it. AI-made art is allowed, but it must not look generic.
 
 ## Result
 
-Not started.
+### E and A (December 3, 2026)
+
+Measured with headless Chrome on an Intel UHD laptop graphics chip, 1440×900. "Before" is the live site, "after" is this branch. Two to three runs each.
+
+| Moment | Before | After |
+|---|---|---|
+| Island zoom (1.1 s) | 13–24 frames, worst frame 450–480 ms | 57–62 frames, worst 33–50 ms |
+| Island page scroll (2 s) | 30–60 fps, 1.2–1.4 s of style work | 60 fps, 0.2 s of style work |
+| Home page, idle (2 s) | 365–440 repaints | 108–121 repaints |
+| Arrival on a slow network (100 ms delay, 5 Mbit/s) | page at 1.6–1.8 s, background picture at 2.5–2.8 s, after the mist opened | page at 1.3 s, background picture at 1.0 s, ready before the swap |
+
+What caused the lag and what changed:
+
+- **Zoom (15):** the four sea rings around the islands have very detailed outlines, and redrawing them at 3.4× size stalled every frame. They now fade out as the dive starts. The mist lost its blur filter, and the zoom lost its blur. The map is split into layers (rings, islands, compass, sparkles) so the sea animates without redrawing the islands.
+- **Arrival (15):** the next island page, its styles and its background picture now start downloading on hover and during the zoom (`src/scripts/warm.js`).
+- **Island scroll (16):** the scroll script wrote values on the whole page and then read sizes, which forced full restyles. It now reads first, writes only what changed, and only on the elements that use them. A kept last animation frame also froze the background's scroll drift; it moves again (this starts item 9).
+- **Home (16):** the title glint, waves, compass and sparkles now move as whole layers. The About section and the footer pause their loops when off screen.
+- **Images (16):** checked. The biggest are the three island backgrounds (264–431 KB, with phone versions). No change needed.
+- **Map hover (17):** an invisible wide edge around each island. The hover area grew from 12% to 26% of the map. On a line from Luzon to Visayas the target used to flicker 7 times; now it changes once.
+- **Story error (18):** all 30 story pages loaded over forced QUIC with no errors. It is a connection problem between one browser and Cloudflare. Steps are in [OPERATIONS](../docs/OPERATIONS.md#this-site-cant-be-reached-err_quic_protocol_error).
+- **Header (1):** stays on screen; solid backing once scrolled (no blur). Sulo hangs inside the bar. On narrow phones the logo picture stands in for the name, so everything fits on one row, also with larger text.
+- **Reading options (2):** open on hover, and still on click, tap and keyboard. Switches with a one-line hint each, a gold dot on "Aa" when any option is on, and a click outside closes the panel. High contrast now also removes see-through and blurred panels, underlines links and thickens focus rings. Larger text also loosens line and word spacing. Reduce motion also stops Sulo's swing, the mist and the sky change.
+- **Effects button (3):** a slash across the sparkle when effects are off.
+- **Tooltips (4):** on icon buttons, the header, the music player, the read-along controls and the quiz. They open on hover, keyboard focus and long press, and close with Escape. One exception: the story "ruin" button keeps its browser tooltip, because an agent safety guard blocked the edit (its label is named `secrets` in the code).
+
+Checks: `npm test` 4 of 4, `npm run check` 0 errors, `npm run release` built 54 pages, `npm run test:browser` **57 passed**, 1 skipped on purpose (the hover test needs a mouse). Three new browser tests: sticky header, hover-open options with tooltips, effects slash. Eye checks: desktop and 360 px phone, dark and light, larger text, high contrast, keyboard only. Reduced motion: 0 running animations on home and island pages.
+
+**NOT RUN:** a real screen reader, a real phone, Safari and Firefox.

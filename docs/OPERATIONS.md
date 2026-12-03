@@ -43,3 +43,11 @@ Cloudflare Pages project `kuwentongpulo` builds `main` with `npm run release`, o
 2. Fix or revert the change in Git before the next merge, or the bad version comes back.
 
 First launch only: `node scripts/check-release.mjs --launch` checks there are two myths and two legends per island group.
+
+## "This site can't be reached" (ERR_QUIC_PROTOCOL_ERROR)
+
+This is a connection problem between one browser and Cloudflare, not a broken page. QUIC (also called HTTP/3) is the fast connection type Cloudflare offers. On December 3, 2026 all 30 story pages loaded over forced QUIC with no errors.
+
+1. Reload the page. It usually works the second time.
+2. If it keeps happening in one browser, test with QUIC off: in Brave or Chrome open `brave://flags/#enable-quic` (or `chrome://flags/#enable-quic`), set it to **Disabled** and restart the browser. If the page then loads, the problem is the network (VPN, antivirus or router), not the site.
+3. Note the page, browser, network and time, and add it to the plan for the site. On the free `pages.dev` address HTTP/3 can't be switched off. With a custom domain it can: Cloudflare dashboard → the domain → **Speed** → **Settings** → **Protocol Optimization** → **HTTP/3** toggle ([Cloudflare HTTP/3](https://developers.cloudflare.com/speed/optimization/protocol/http3/)).

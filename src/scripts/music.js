@@ -36,7 +36,6 @@ function renderMusic() {
   menu.dataset.enabled = String(enabled);
   menu.dataset.playing = String(playing);
   button.setAttribute('aria-label', label);
-  button.title = label;
   const trackTitle = tracks[index].title;
   if (title.textContent !== trackTitle) title.textContent = trackTitle;
   title.title = trackTitle;
