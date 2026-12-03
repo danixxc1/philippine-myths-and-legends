@@ -193,6 +193,20 @@ export const sfx = {
     tone(311, .25, { type: 'triangle', gain: .07 });
     tone(262, .35, { type: 'triangle', gain: .07, when: .14 });
   },
+  // Sulo calling "I'm here!": two bright little bells, high then higher.
+  hereIAm() {
+    if (!ready()) return;
+    gong(1047, 0, .07);
+    gong(1319, .13, .07);
+    noise(.25, { type: 'highpass', frequency: 5000, gain: .025, when: .05 });
+  },
+  // A soft wooden pluck for each About card, one note per card, rising.
+  card(index = 0) {
+    if (!ready()) return;
+    const note = [523, 659, 784][index] ?? 523;
+    tone(note, .35, { type: 'triangle', gain: .035, attack: .015 });
+    tone(note * 2, .18, { gain: .012, attack: .01 });
+  },
   whoosh() { if (ready()) noise(.9, { frequency: 250, to: 3000, q: .6, gain: .14, attack: .35, release: .9 }); },
 };
 

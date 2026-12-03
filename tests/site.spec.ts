@@ -544,3 +544,23 @@ test('draws a slash on the sound effects button when effects are off', async ({ 
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(slashWidth).toBeLessThan(.01);
 });
+
+test('the About Sulo makes the header lantern call out, and keeps still with reduced motion', async ({ page }) => {
+  await quiet(page);
+  await page.goto('/en/');
+  const lantern = page.locator('.site-header [data-sulo]');
+  const call = page.getByRole('button', { name: 'Show me where Sulo is at the top' });
+  const theme = await page.locator('html').getAttribute('data-theme');
+  await call.scrollIntoViewIfNeeded();
+  await call.click();
+  await expect(lantern).toHaveAttribute('data-calling', 'shake');
+  await expect(lantern).not.toHaveAttribute('data-calling', /./, { timeout: 3000 });
+  // The theme does not change: this is only a "here I am".
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme!);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await call.click();
+  await expect(lantern).toHaveAttribute('data-calling', 'still');
+  const running = await lantern.evaluate((element) => element.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+  expect(running).toBe(0);
+});

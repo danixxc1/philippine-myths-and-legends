@@ -2,6 +2,7 @@ import type { Locale } from './catalog.mjs';
 
 interface AboutWords {
   bubble: string;
+  call: string;
   heading: string;
   intro: string[];
   steps: { title: string; text: string }[];
@@ -12,6 +13,7 @@ interface AboutWords {
 export const aboutWords: Record<Locale, AboutWords> = {
   en: {
     bubble: 'Psst! Tap me at the top of the page to turn night into day.',
+    call: 'Show me where Sulo is at the top',
     heading: 'Hello, traveler! I’m Sulo.',
     intro: [
       'I’m the little lantern who keeps watch over these stories. Long before books and screens, families sat together by lamplight and told tales about how the world began, why the Moon has spots, and how mountains and lakes got their names.',
@@ -27,6 +29,7 @@ export const aboutWords: Record<Locale, AboutWords> = {
   },
   fil: {
     bubble: 'Psst! Pindutin mo ako sa itaas ng pahina para maging araw ang gabi.',
+    call: 'Ipakita kung nasaan si Sulo sa itaas',
     heading: 'Kumusta, manlalakbay! Ako si Sulo.',
     intro: [
       'Ako ang munting parol na nagbabantay sa mga kuwentong ito. Noong wala pang mga libro at screen, nagtitipon ang mga pamilya sa liwanag ng lampara at nagkukuwentuhan kung paano nagsimula ang mundo, bakit may batik ang Buwan, at paano nagkapangalan ang mga bundok at lawa.',

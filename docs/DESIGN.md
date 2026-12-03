@@ -25,7 +25,7 @@ Every change must pass these. Browser tests check many of them with axe (an auto
 - **Screen readers:** every button has a name that matches its visible label. Pictures have alt text in both languages.
 - **Contrast:** text meets WCAG AA (the standard accessibility checklist), 4.5:1 for normal text. High-contrast mode goes further.
 - **Reduced motion:** when the device or the site setting asks for it, nothing slides, zooms or swings. Art and links stay in place.
-- **Sound:** nothing loud or sudden. Music starts off and plays only after the visitor presses play. Music and effects can always be turned off.
+- **Sound:** nothing loud or sudden. Music starts off and plays only after the visitor presses play. Music and effects can always be turned off. Hover sounds (map islands, the About cards) play only after the visitor has tapped or pressed a key, and only with a mouse.
 - **Text size:** at least 14 px for labels, 16 px for anything to read.
 - **Phones:** tap targets at least 44 px. Nothing covers buttons (the footer and music dock must leave room).
 - **Reading:** short lines, generous spacing, a clear font. Never put a story paragraph in the pixel font.
@@ -49,7 +49,7 @@ Every change must pass these. Browser tests check many of them with axe (an auto
 
 Ideas that worked well here and are worth reusing:
 
-- **One guide character** (Sulo) ties the header, the path, the quiz and the day/night switch together.
+- **One guide character** (Sulo) ties the header, the path, the quiz and the day/night switch together. Tapping the big Sulo in the About section makes the header Sulo shake and ring ("I'm here!"); with reduced motion it only shows the ring.
 - **Scroll as a journey:** the island page is one continuous path instead of separate pages.
 - **Read-along:** word timings next to the MP3 make narration teach reading, not just play audio.
 - **One question at a time** with instant feedback keeps quizzes friendly for young kids.

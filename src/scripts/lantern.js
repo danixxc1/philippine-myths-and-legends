@@ -141,11 +141,21 @@ export function mountLantern(signal) {
     button.classList.add('sulo-met');
   }, { signal });
 
+  // The big Sulo in the About section calls the header Sulo: "I'm here!"
+  let shakeTimer = 0;
+  addEventListener('folklore:sulo-call', () => {
+    sfx.hereIAm();
+    nudge(Math.random() > .5 ? 4 : -4);
+    button.dataset.calling = reduceMotion() ? 'still' : 'shake';
+    clearTimeout(shakeTimer);
+    shakeTimer = setTimeout(() => delete button.dataset.calling, 1400);
+  }, { signal });
+
   // First-time visitors get a small "Tap me!" hint.
   let met = false;
   try { met = localStorage.getItem('folklore-sulo-met') === 'true'; } catch { /* Optional. */ }
   button.classList.toggle('sulo-met', met);
   if (!met) setTimeout(() => nudge(2.5), 1400);
 
-  signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
+  signal.addEventListener('abort', () => { cancelAnimationFrame(frame); clearTimeout(shakeTimer); }, { once: true });
 }

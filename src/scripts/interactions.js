@@ -302,11 +302,24 @@ function mountMap(signal) {
   signal.addEventListener('abort', () => { cancelDive?.(); cancelAnimationFrame(tiltFrame); }, { once: true });
 }
 
+// Home About section: the big Sulo points to the header Sulo, and the three
+// step cards play a soft note on mouse hover (only once sound is unlocked).
+function mountAbout(signal) {
+  const call = document.querySelector('[data-sulo-call]');
+  call?.addEventListener('click', () => dispatchEvent(new CustomEvent('folklore:sulo-call')), { signal });
+  for (const card of document.querySelectorAll('[data-step-sound]')) {
+    card.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') sfx.card(Number(card.dataset.stepSound));
+    }, { signal });
+  }
+}
+
 function mountPage(signal) {
   mountScrollbar();
   mountHeader(signal);
   mountMusic(signal);
   mountLantern(signal);
+  mountAbout(signal);
   mountStory(signal);
   mountJourney(signal);
   mountOffscreenPause(signal);
