@@ -39,6 +39,7 @@ const trailStops = [
         <div class="day-landscape"></div>
         <div class="journey-tint"></div>
         <div class="journey-stars">{Array.from({ length: 28 }, (_, i) => <i data-style={`left:${(i * 41.7) % 100}%;top:${(i * 17.3) % 55}%;animation-delay:${-((i * .61) % 4)}s`}></i>)}</div>
+        <div class="journey-drift" data-drift></div>
         <svg class="journey-hills journey-hills-far" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 220V130C120 90 200 70 300 100S480 40 600 70 800 120 900 80 1100 30 1220 80 1380 110 1440 90V220z" /></svg>
         <svg class="journey-hills journey-hills-near" viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200V110q90-60 200-20t220 10 260-50 240 40 260-30 260 30v110z" /></svg>
         <FloatingLights />

@@ -115,28 +115,29 @@ input[type='checkbox'], input[type='radio'] { accent-color: #195d47; }
 [data-offscreen='true'], [data-offscreen='true'] *, [data-offscreen='true'] *::before, [data-offscreen='true'] *::after { animation-play-state: paused !important; }
 body { position: relative; }
 .site-footer {
+  --sea-top: #0f3036;
   position: relative;
   isolation: isolate;
   color: var(--white);
-  border-top: 1px solid #9b916466;
-  background: radial-gradient(ellipse at 7% 0%, #303e2e 0%, #173831 30%, #102b29 69%, #0e2523 100%);
+  background: linear-gradient(180deg, var(--sea-top) 0%, #0b2730 45%, #061a22 100%);
 }
 .site-footer::before, .site-footer::after { content: ''; position: absolute; pointer-events: none; z-index: -1; }
 .site-footer::before {
   inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 5%, #ffd375c9 19%, #a9c1a543 57%, transparent 92%);
+  height: 2.5rem;
+  background: linear-gradient(180deg, #d8fff014, transparent);
 }
+/* Soft rings of light on the sea floor (caustics). */
 .site-footer::after {
   inset: 0;
-  background: repeating-radial-gradient(ellipse at 100% 180%, transparent 0 1.1rem, #8fcfb21f 1.14rem 1.2rem);
+  background: repeating-radial-gradient(ellipse at 100% 180%, transparent 0 1.1rem, #8fdcd01a 1.14rem 1.2rem);
   mask-image: linear-gradient(90deg, transparent 44%, black);
 }
 .footer-row { padding-block: clamp(1.6rem, 3vw, 2.2rem) .6rem; flex-wrap: wrap; }
 .footer-brand .wordmark-icon { width: 3.25rem; height: 3.25rem; }
 .footer-brand-text { display: grid; gap: .3rem; }
 .footer-brand-text strong { font-size: clamp(1.12rem, 1.9vw, 1.45rem); }
-.footer-brand-text span { color: #cfdfd1; font-size: .89rem; font-weight: 400; }
+.footer-brand-text span { color: #cfe5df; font-size: .89rem; font-weight: 400; }
 .footer-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(.75rem, 2.5vw, 2rem); }
 .footer-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .95rem; font-weight: 700; text-decoration: none; }
 .footer-nav a:hover, .footer-nav a:focus-visible { color: var(--gold); text-decoration: underline; }

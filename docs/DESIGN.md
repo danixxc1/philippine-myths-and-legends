@@ -14,8 +14,9 @@ A warm, hand-made storybook at night by the sea: pixel-art titles, painted scene
 | Fonts | Atkinson Hyperlegible Next (reading), Silkscreen (pixel titles) | Pixel font for short titles only, never for paragraphs. |
 | Island colors | `--luzon`, `--visayas`, `--mindanao` | Same color for an island everywhere. |
 | Components | `src/components/` (Sulo, IslandMap, StoryBook, Quiz, MusicPlayer…) | Fix a look in the component, not per page. |
-| Motion and sound | `src/scripts/` (`interactions.js`, `journey.js`, `lantern.js`, `sound.js`) | See motion rules below. |
+| Motion and sound | `src/scripts/` (`interactions.js`, `journey.js`, `lantern.js`, `scenery.js`, `sound.js`) | See motion rules below. |
 | Scenery | `public/art/` (`.webp`, with phone versions) | Keep files small; give phones their own crop. |
+| Swaying parts of the home picture | `public/art/scenery/` (lantern and palm leaves, cut out of `lantern-coast*.webp`) | The home pictures have these parts painted out. If you replace a home picture, cut its parts again and update their places in `home.css`, or the lantern goes missing. |
 
 ## Accessibility rules
 
@@ -38,6 +39,7 @@ Every change must pass these. Browser tests check many of them with axe (an auto
 - Scroll effects: read all sizes first, then write. Set scroll values (`--p`) only on the elements that use them, never on a big parent.
 - Stop or pause animations that are off screen. Add `data-pause-offscreen` to a section and its loops rest while it is out of view.
 - Every animation has a reduced-motion version.
+- **Living scenery:** pieces placed on a painted picture go in a "stage" that copies the picture's crop (`.hero-stage` in `home.css`), so they stay on the right rock at every screen size. The home sea has foam that runs up the sand and around the rocks; a gust moves the lantern and palm leaves every 9 to 18 seconds with a soft wind sound. The island page background slides up as you scroll, with mist drifting past. The footer is the sea: a wavy surface, light rays, bubbles and sea grass. With reduced motion all of this stands still and the foam is hidden.
 
 ## Header, reading options and tooltips
 

@@ -59,6 +59,98 @@
 :root[data-theme='light'] .home-waves { opacity: .5; }
 :root[data-theme='light'] .home-waves path { stroke: #ffffff; }
 
+/* ---------- Living scenery: foam on the rocks, wind in the leaves ---------- */
+/* Each stage copies the picture's cover crop (object-fit: cover), so a spot
+   placed in picture percentages lands on the painted rock at every size. */
+.home-scenery { position: absolute; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; container-type: size; }
+.hero-stage {
+  --ratio: 1.5;
+  --ax: .5;
+  --ay: .65;
+  --w: max(100cqw, 100cqh * var(--ratio));
+  position: absolute;
+  width: var(--w);
+  height: calc(var(--w) / var(--ratio));
+  left: calc((100cqw - var(--w)) * var(--ax));
+  top: calc((100cqh - var(--w) / var(--ratio)) * var(--ay));
+}
+.stage-tall { --ratio: .6737; display: none; }
+.hero-stage > * { position: absolute; }
+[data-day-art] { display: none; }
+:root[data-theme='light'] [data-day-art] { display: block; }
+
+/* Swaying parts. The wrapper breathes gently; the picture inside takes the gusts. */
+.sway img { display: block; width: 100%; height: auto; image-rendering: pixelated; transform-origin: inherit; }
+.sway-night-lantern { left: 5.859%; top: 50.391%; width: 10.938%; transform-origin: 51.19% -7.104%; }
+.sway-day-lantern { left: 6.185%; top: 51.074%; width: 10.286%; transform-origin: 51.266% -11.696%; }
+.sway-night-fronds { left: 10.742%; top: 0; width: 25.521%; transform-origin: 34.439% -15.209%; }
+.sway-day-fronds { left: 10.807%; top: 0; width: 25.456%; transform-origin: 34.271% -15.209%; }
+.sway-night-tall-lantern { left: 3.75%; top: 50.316%; width: 24.375%; transform-origin: 50.641% -7.101%; }
+.sway-night-tall-fronds { left: 11.094%; top: 0; width: 58.594%; transform-origin: 42.4% -15.936%; }
+.sway-lantern { animation: lantern-breathe 5.5s ease-in-out infinite; }
+.sway-fronds { animation: frond-breathe 7s ease-in-out infinite; }
+@keyframes lantern-breathe { 0%, 100% { transform: rotate(-.8deg); } 50% { transform: rotate(.8deg); } }
+@keyframes frond-breathe { 0%, 100% { transform: rotate(-.4deg); } 50% { transform: rotate(.5deg); } }
+/* A gust: the wind pushes, then the lantern and leaves settle back. */
+[data-gust] .sway-lantern img { animation: lantern-gust 3.4s cubic-bezier(.3, 0, .4, 1); }
+[data-gust] .sway-fronds img { animation: frond-gust 3s cubic-bezier(.3, 0, .4, 1); }
+[data-gust='2'] .sway-lantern img { animation-name: lantern-gust-strong; }
+@keyframes lantern-gust { 0%, 100% { transform: none; } 22% { transform: rotate(3.5deg); } 45% { transform: rotate(-2.4deg); } 65% { transform: rotate(1.3deg); } 82% { transform: rotate(-.5deg); } }
+@keyframes lantern-gust-strong { 0%, 100% { transform: none; } 20% { transform: rotate(5.5deg); } 42% { transform: rotate(-3.8deg); } 62% { transform: rotate(2.2deg); } 80% { transform: rotate(-.9deg); } }
+@keyframes frond-gust { 0%, 100% { transform: none; } 25% { transform: rotate(1.8deg) skewX(-1deg); } 50% { transform: rotate(-.9deg); } 75% { transform: rotate(.5deg); } }
+
+/* Foam: waves run up the sand and around the rocks, then slide back. */
+.foam { --foam: #e4fff3; opacity: 0; }
+.foam svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.foam path { fill: none; stroke: var(--foam); stroke-width: 3.6; stroke-linecap: square; stroke-dasharray: 10 4 16 5 7 4; shape-rendering: crispEdges; }
+:root[data-theme='light'] .foam { --foam: #ffffff; }
+.stage-wide .foam-beach { left: 14.974%; top: 67.383%; width: 13.021%; height: 3.516%; }
+.stage-wide .foam-cove { left: 26.367%; top: 57.422%; width: 6.51%; height: 1.562%; }
+.stage-wide .foam-islet { left: 27.018%; top: 67.188%; width: 10.091%; height: 1.758%; }
+.stage-wide .foam-islet-spray { left: 35.938%; top: 65.234%; width: 3.906%; height: 2.93%; }
+.stage-wide .foam-swell-1 { left: 19.531%; top: 72.461%; width: 18.229%; height: 4.297%; }
+.stage-wide .foam-swell-2 { left: 30.599%; top: 78.125%; width: 27.995%; height: 4.883%; }
+.stage-wide .foam-rock { left: 40.885%; top: 83.789%; width: 13.477%; height: 5.273%; }
+.stage-wide .foam-rock-spray { left: 48.828%; top: 82.617%; width: 3.255%; height: 2.93%; }
+.stage-tall .foam-beach { left: 23.438%; top: 66.526%; width: 27.344%; height: 3.789%; }
+.stage-tall .foam-islet { left: 50.781%; top: 66.947%; width: 20.312%; height: 1.684%; }
+.stage-tall .foam-islet-spray { left: 70.312%; top: 64.737%; width: 7.812%; height: 3.368%; }
+.stage-tall .foam-swell-1 { left: 34.375%; top: 72.632%; width: 21.875%; height: 2.737%; }
+.stage-tall .foam-swell-2 { left: 59.375%; top: 78.105%; width: 37.5%; height: 3.789%; }
+.stage-tall .foam-rock { left: 85.156%; top: 83.684%; width: 14.844%; height: 4.737%; }
+.foam-wash { animation: foam-wash 7s ease-in-out infinite; }
+.foam-ring { transform-origin: 50% 30%; animation: foam-ring 6s ease-out infinite; }
+.foam-spray { transform-origin: 50% 100%; animation: foam-spray 6s ease-out infinite; }
+.foam-spray path { stroke-dasharray: none; stroke-width: 3; }
+.foam-wash path { stroke-dasharray: 18 4 6 3 10 6; }
+.foam-crest path { stroke-width: 2.8; stroke-dasharray: 14 6 4 8 22 5 6 10; }
+.foam-crest { animation: foam-crest 9s linear infinite; }
+.foam-cove { animation-delay: -2.5s; }
+.foam-rock, .foam-rock-spray { animation-delay: -3s; }
+.foam-swell-2 { animation-delay: -4.5s; }
+@keyframes foam-wash {
+  0% { opacity: 0; transform: translate(5%, 40%) scaleX(.88); }
+  40% { opacity: 1; transform: none; }
+  55% { opacity: .8; transform: translate(-1%, -8%) scaleX(1.03); }
+  100% { opacity: 0; transform: translate(6%, 45%) scaleX(.9); }
+}
+@keyframes foam-ring {
+  0%, 100% { opacity: 0; transform: scale(.88, .7); }
+  30% { opacity: 1; transform: none; }
+  60% { opacity: .5; transform: scale(1.05, 1.15); }
+}
+@keyframes foam-spray {
+  0%, 26%, 100% { opacity: 0; transform: scaleY(.2); }
+  34% { opacity: 1; transform: none; }
+  55% { opacity: 0; transform: translateY(-15%) scaleY(1.3); }
+}
+@keyframes foam-crest {
+  0% { opacity: 0; transform: translate(8%, 50%); }
+  30% { opacity: .85; }
+  70% { opacity: .6; }
+  100% { opacity: 0; transform: translate(-6%, -45%); }
+}
+
 /* ---------- Island map ---------- */
 .map-panel {
   --map-height: calc(100cqw * 8 / 7);
@@ -284,7 +376,7 @@
 .about-sea svg { position: absolute; bottom: 0; width: 200%; height: 100%; }
 .about-sea svg:nth-child(1) { fill: #1a4a4f; animation: sea-drift 18s linear infinite; }
 .about-sea svg:nth-child(2) { fill: #15403f; animation: sea-drift 12s linear infinite reverse; }
-.about-sea svg:nth-child(3) { fill: #102f2c; animation: sea-drift 9s linear infinite; }
+.about-sea svg:nth-child(3) { fill: #0f3036; animation: sea-drift 9s linear infinite; }
 :root[data-theme='light'] .about-section { color: var(--ink); background: linear-gradient(180deg, #dff0f2 0%, #f4ead2 70%, #f7efdb 100%); }
 :root[data-theme='light'] .about-sky i { display: none; }
 :root[data-theme='light'] .about-sky::before, :root[data-theme='light'] .about-sky::after {
@@ -302,7 +394,7 @@
 @keyframes cloud-drift { to { translate: calc(100vw + 30rem) 0; } }
 :root[data-theme='light'] .about-sea svg:nth-child(1) { fill: #9fd2cf; }
 :root[data-theme='light'] .about-sea svg:nth-child(2) { fill: #7fc0bd; }
-:root[data-theme='light'] .about-sea svg:nth-child(3) { fill: #e9dcbc; }
+:root[data-theme='light'] .about-sea svg:nth-child(3) { fill: #2c7880; }
 
 .about-inner { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
 .about-sulo { position: relative; display: grid; justify-items: center; }
@@ -385,6 +477,10 @@
 }
 @media (max-width: 47rem) {
   .home-waves { width: 100%; top: 52%; }
+  /* Phones use a tall night picture; the day picture stays wide but is cropped further left. */
+  .stage-wide { --ax: .38; --ay: .62; }
+  :root:not([data-theme='light']) .stage-wide { display: none; }
+  .stage-tall { display: block; }
   .home-title .title-line { display: inline; white-space: normal; }
   .map-panel { width: min(100%, 29rem, max(18rem, 65svh)); text-align: start; }
   .map-link { padding-inline: .5rem; }
