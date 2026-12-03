@@ -102,6 +102,6 @@ Checks: `npm test` 4 of 4, `npm run check` 0 errors, `npm run release` built 54 
 - **Sulo (5):** the big Sulo in the About section is now a button ("Show me where Sulo is at the top" / "Ipakita kung nasaan si Sulo sa itaas"). It lifts and tilts on hover. Tapping it makes the header lantern swing, shake and show a gold ring, with two small bell notes. With reduced motion there is no shake or swing, only the still ring. The theme does not change.
 - **Card sounds (6):** each of the three About cards plays one soft plucked note on mouse hover (C, E, G, rising). Like all effects, it stays silent until the visitor has tapped or pressed a key, and when effects are off. No sound on touch, so scrolling on a phone stays quiet.
 
-Checks: `npm test` 4 of 4, `npm run check` 0 errors (1 old hint), `npm run release` 54 pages, `npm run test:browser` see the PR. One new browser test: About Sulo shakes the header lantern, keeps the theme, and adds no running animations with reduced motion. Eye checks: desktop and 375 px phone.
+Checks: `npm test` 4 of 4, `npm run check` 0 errors (1 old hint), `npm run release` 54 pages, `npm run test:browser` **59 passed**, 1 skipped on purpose. One new browser test: About Sulo shakes the header lantern, keeps the theme, and adds no running animations with reduced motion. Eye checks: desktop and 375 px phone.
 
 **NOT RUN:** hearing the sounds (the test browser has no speakers), a real screen reader, a real phone, Safari and Firefox.
