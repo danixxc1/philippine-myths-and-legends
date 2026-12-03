@@ -17,6 +17,8 @@ The site collects nothing about visitors: no accounts, forms, cookies for tracki
 
 Adding an outside file (a font, script, image or audio host) means changing the CSP. That needs a plan.
 
+The CSP blocks `style="…"` in the HTML. For a per-element value (a delay, a position), write `data-style="--i:3"` instead; `src/scripts/interactions.js` applies it.
+
 ## Secrets
 
 The site has none. If one is ever needed, it goes in Cloudflare settings, never in the repo. `.gitignore` keeps `.env*` files and `secrets/` out of Git; `.env.example` (names only, no values) may be committed. Agents never read, print or edit `.env` files or `secrets/`.

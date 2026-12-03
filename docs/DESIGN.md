@@ -25,7 +25,8 @@ Every change must pass these. Browser tests check many of them with axe (an auto
 - **Screen readers:** every button has a name that matches its visible label. Pictures have alt text in both languages.
 - **Contrast:** text meets WCAG AA (the standard accessibility checklist), 4.5:1 for normal text. High-contrast mode goes further.
 - **Reduced motion:** when the device or the site setting asks for it, nothing slides, zooms or swings. Art and links stay in place.
-- **Sound:** nothing loud or sudden. Music and effects can always be turned off.
+- **Sound:** nothing loud or sudden. Music starts off and plays only after the visitor presses play. Music and effects can always be turned off.
+- **Text size:** at least 14 px for labels, 16 px for anything to read.
 - **Phones:** tap targets at least 44 px. Nothing covers buttons (the footer and music dock must leave room).
 - **Reading:** short lines, generous spacing, a clear font. Never put a story paragraph in the pixel font.
 
