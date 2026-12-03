@@ -42,7 +42,7 @@ const labels = locale === 'en' ? {
 };
 ---
 <div class="music-menu" data-music-menu data-state="closed" hidden>
-  <button type="button" class="music-pill" data-music-pill aria-expanded="false" aria-controls="music-panel" aria-label={labels.open} title={labels.group}>
+  <button type="button" class="music-pill" data-music-pill aria-expanded="false" aria-controls="music-panel" aria-label={labels.open} data-tip="">
     <span class="music-pill-icon"><Icon name="music" size={19} /></span>
     <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <span class="music-pill-label">{labels.short}</span>
@@ -52,7 +52,7 @@ const labels = locale === 'en' ? {
     data-tracks={JSON.stringify(tracks)} data-play={labels.play} data-pause={labels.pause}
     data-waiting={labels.waiting} data-error={labels.error} data-now-playing={labels.nowPlaying} data-tap-to-start={labels.tapToStart} data-off-hint={labels.offHint}
   >
-    <button type="button" data-music-toggle aria-label={labels.play} title={labels.play}>
+    <button type="button" data-music-toggle aria-label={labels.play} data-tip="">
       <span class="music-play-icon"><Icon name="play" size={19} /></span>
       <span class="music-pause-icon"><Icon name="pause" size={19} /></span>
     </button>
@@ -60,13 +60,13 @@ const labels = locale === 'en' ? {
       <strong data-music-title aria-live="polite">{tracks[0].title}</strong>
       <span data-music-status role="status"></span>
     </span>
-    <button type="button" data-music-previous aria-label={labels.previous} title={labels.previous}>
+    <button type="button" data-music-previous aria-label={labels.previous} data-tip="">
       <Icon name="previous-track" size={17} />
     </button>
-    <button type="button" data-music-next aria-label={labels.next} title={labels.next}>
+    <button type="button" data-music-next aria-label={labels.next} data-tip="">
       <Icon name="next-track" size={17} />
     </button>
-    <button type="button" class="music-sfx" data-sound-toggle aria-pressed="true" aria-label={labels.sounds} title={labels.sounds}>
+    <button type="button" class="music-sfx" data-sound-toggle aria-pressed="true" aria-label={labels.sounds} data-tip="">
       <Icon name="sparkle" size={18} />
     </button>
   </div>

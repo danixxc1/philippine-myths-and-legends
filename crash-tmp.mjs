@@ -1,0 +1,17 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ channel: 'chrome', args: process.argv[3] === 'gpu' ? ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] : [] });
+const p = await b.newPage({ viewport: { width: 800, height: 608 } });
+p.on('crash', () => console.log('CRASH'));
+p.on('pageerror', (e) => console.log('pageerror', e.message));
+p.on('console', (m) => m.type() === 'error' && console.log('console', m.text()));
+await p.goto(process.argv[2] + '/en/', { waitUntil: 'networkidle' });
+await p.mouse.move(711, 21); await p.waitForTimeout(800);
+await p.getByRole('switch', { name: 'Larger text' }).click();
+await p.waitForTimeout(1500);
+console.log('after large:', await p.evaluate(() => document.documentElement.className));
+await p.getByRole('switch', { name: 'High contrast' }).click();
+await p.getByRole('switch', { name: 'Reduce motion' }).click();
+await p.waitForTimeout(1000);
+console.log('after all:', await p.evaluate(() => document.documentElement.className));
+await p.screenshot({ path: process.argv[4] });
+await b.close();

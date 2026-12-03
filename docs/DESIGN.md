@@ -33,8 +33,17 @@ Every change must pass these. Browser tests check many of them with axe (an auto
 ## Motion rules
 
 - Animate only `transform` and `opacity`. They are cheap for the browser.
-- Stop or pause animations that are off screen.
+- Animate whole layers, not parts inside a drawing. A moving part inside an SVG makes the browser redraw the whole drawing every frame. Give it its own `<svg>` or HTML element (see the island map in `IslandMap.astro`).
+- No `filter: blur()` or `backdrop-filter` on things that move, zoom or sit on top of moving scenery.
+- Scroll effects: read all sizes first, then write. Set scroll values (`--p`) only on the elements that use them, never on a big parent.
+- Stop or pause animations that are off screen. Add `data-pause-offscreen` to a section and its loops rest while it is out of view.
 - Every animation has a reduced-motion version.
+
+## Header, reading options and tooltips
+
+- The header stays on screen (no hiding on scroll). Sulo hangs inside the header bar.
+- Reading options open on hover, click, tap or keyboard. Each switch has a one-line hint. A gold dot on "Aa" means an option is on.
+- Tooltips: add `data-tip="text"` for an explanation, or an empty `data-tip` to show the `aria-label` on icon-only buttons. They open on hover, keyboard focus and long press, and close with Escape (`src/scripts/tooltips.js`). Don't use `title`: it would show a second tooltip.
 
 ## Lessons from this project
 

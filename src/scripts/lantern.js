@@ -30,7 +30,6 @@ function syncButton() {
   if (!button) return;
   const label = theme === 'light' ? button.dataset.dark : button.dataset.light;
   button.setAttribute('aria-label', label);
-  button.title = label;
   button.setAttribute('aria-pressed', String(theme === 'dark'));
 }
 
@@ -93,12 +92,12 @@ export function mountLantern(signal) {
     velocity += -angle * .045;
     velocity *= .94;
     angle += velocity;
-    swing.style.setProperty('--swing', `${angle.toFixed(2)}deg`);
+    swing.style.transform = `rotate(${angle.toFixed(2)}deg)`;
     if (Math.abs(angle) > .05 || Math.abs(velocity) > .05) frame = requestAnimationFrame(step);
     else {
       angle = 0;
       velocity = 0;
-      swing.style.setProperty('--swing', '0deg');
+      swing.style.transform = '';
       frame = 0;
     }
   };
@@ -148,7 +147,5 @@ export function mountLantern(signal) {
   button.classList.toggle('sulo-met', met);
   if (!met) setTimeout(() => nudge(2.5), 1400);
 
-  // The header can slide back in; give Sulo a little swing when it does.
-  addEventListener('folklore:header-shown', () => nudge(2), { signal });
   signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
 }

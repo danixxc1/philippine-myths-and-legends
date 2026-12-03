@@ -5,6 +5,8 @@ import { mountScrollbar } from './scrollbar.js';
 import { mountStory } from './story.js';
 import { mountJourney } from './journey.js';
 import { sfx } from './sound.js';
+import './tooltips.js';
+import { warmPage, warmTrip } from './warm.js';
 
 const root = document.documentElement;
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,28 +32,72 @@ function rememberPageState(key, value) {
   } catch { /* Controls still work if the browser limits history writes. */ }
 }
 
-// The header floats over the page, steps aside while reading down, and
-// slides back as soon as the visitor scrolls up.
+// The header stays at the top of the screen. Once the page scrolls it gets a
+// solid backing so the tools stay easy to read over the scenery.
 function mountHeader(signal) {
   const header = document.querySelector('[data-site-header]');
   if (!header) return;
-  let lastY = scrollY;
   let frame = 0;
+  let scrolled;
   const update = () => {
     frame = 0;
-    const y = scrollY;
-    header.dataset.scrolled = String(y > 24);
-    const menuOpen = header.querySelector('details[open]');
-    if (y > lastY + 6 && y > 180 && !menuOpen) header.dataset.hidden = 'true';
-    else if (y < lastY - 6 || y <= 180) {
-      if (header.dataset.hidden === 'true') dispatchEvent(new Event('folklore:header-shown'));
-      header.dataset.hidden = 'false';
-    }
-    lastY = y;
+    const next = scrollY > 24;
+    if (next !== scrolled) header.dataset.scrolled = String(scrolled = next);
   };
   addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true, signal });
   signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
   update();
+}
+
+// Reading options open when the mouse rests on "Aa", and still open with a
+// click, tap, Enter or Space. A click while hover-opened keeps it open.
+function mountReadingOptions(settings, signal) {
+  const summary = settings.querySelector('summary');
+  const hoverable = matchMedia('(hover: hover) and (pointer: fine)');
+  let openedByHover = false;
+  let closeTimer;
+  const close = () => {
+    settings.open = false;
+    openedByHover = false;
+  };
+  settings.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse' || !hoverable.matches) return;
+    clearTimeout(closeTimer);
+    if (!settings.open) {
+      settings.open = true;
+      openedByHover = true;
+    }
+  }, { signal });
+  settings.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse' || !openedByHover) return;
+    closeTimer = setTimeout(() => {
+      if (openedByHover && !settings.contains(document.activeElement)) close();
+    }, 350);
+  }, { signal });
+  summary.addEventListener('click', (event) => {
+    if (!openedByHover) return;
+    event.preventDefault();
+    openedByHover = false;
+  }, { signal });
+  settings.addEventListener('focusout', (event) => {
+    if (openedByHover && !settings.contains(event.relatedTarget)) close();
+  }, { signal });
+  document.addEventListener('pointerdown', (event) => {
+    if (settings.open && !settings.contains(event.target)) close();
+  }, { signal });
+  signal.addEventListener('abort', () => clearTimeout(closeTimer), { once: true });
+}
+
+// Sections marked data-pause-offscreen stop their looping decorations while
+// they are out of view, so hidden stars and waves cost nothing.
+function mountOffscreenPause(signal) {
+  const sections = document.querySelectorAll('[data-pause-offscreen]');
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) target.dataset.offscreen = String(!isIntersecting);
+  }, { rootMargin: '120px 0px' });
+  sections.forEach((section) => observer.observe(section));
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
 }
 
 // Mist closes in when leaving the map and parts on the island page.
@@ -85,7 +131,6 @@ function mountMap(signal) {
   }));
   map.dataset.ready = 'true';
 
-  const artwork = map.querySelector('.island-map');
   const mist = document.querySelector('[data-mist]');
   let active;
   let leaving = false;
@@ -107,6 +152,7 @@ function mountMap(signal) {
       const { link, panel } = destinations.get(active);
       link.setAttribute('aria-expanded', 'true');
       panel.dataset.open = 'true';
+      warmPage(link.getAttribute('href'));
       panel.inert = false;
       map.dataset.highlight = active;
       const now = performance.now();
@@ -137,6 +183,7 @@ function mountMap(signal) {
     sfx.islandEnter(island);
     if (reduceMotion()) return;
     event.preventDefault();
+    warmTrip(link.getAttribute('href'));
 
     show();
     map.dataset.highlight = island;
@@ -253,7 +300,6 @@ function mountMap(signal) {
     }
   }, { signal });
   signal.addEventListener('abort', () => { cancelDive?.(); cancelAnimationFrame(tiltFrame); }, { once: true });
-  void artwork;
 }
 
 function mountPage(signal) {
@@ -263,6 +309,7 @@ function mountPage(signal) {
   mountLantern(signal);
   mountStory(signal);
   mountJourney(signal);
+  mountOffscreenPause(signal);
   revealArrival();
 
   const settings = document.querySelector('[data-reading-options]');
@@ -286,6 +333,7 @@ function mountPage(signal) {
       });
     }
     settings.hidden = false;
+    mountReadingOptions(settings, signal);
     settings.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && settings.open) {
         settings.open = false;
@@ -310,7 +358,6 @@ function mountPage(signal) {
       button.hidden = reduced || lightsOff;
       const label = glowPaused ? button.dataset.resume : button.dataset.pause;
       button.setAttribute('aria-label', label);
-      button.title = label;
       button.dataset.paused = String(glowPaused);
     }
   };

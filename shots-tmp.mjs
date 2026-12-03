@@ -1,0 +1,48 @@
+import { chromium } from 'playwright';
+const out = process.argv[3];
+const b = await chromium.launch({ channel: 'chrome' });
+// Phone
+const phone = await b.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+let p = await phone.newPage();
+await p.goto(process.argv[2] + '/en/', { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
+await p.screenshot({ path: `${out}/phone-home.png`, clip: { x: 0, y: 0, width: 360, height: 200 } });
+await p.locator('.reader-controls summary').tap(); await p.waitForTimeout(400);
+await p.screenshot({ path: `${out}/phone-options.png`, clip: { x: 0, y: 0, width: 360, height: 420 } });
+await p.getByRole('switch', { name: 'Larger text' }).tap(); await p.waitForTimeout(300);
+await p.locator('body').tap({ position: { x: 100, y: 600 } }); await p.waitForTimeout(300);
+await p.screenshot({ path: `${out}/phone-large.png`, clip: { x: 0, y: 0, width: 360, height: 260 } });
+console.log('phone overflow:', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'options open after outside tap:', await p.evaluate(() => document.querySelector('.reader-controls').open));
+// Long press tooltip on the search icon
+await p.getByRole('switch', { name: 'Larger text' }).isVisible();
+await p.evaluate(() => { localStorage.removeItem('folklore-large'); }); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+const box = await p.locator('.utility-search').boundingBox();
+const cdp = await phone.newCDPSession(p);
+const tp = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [tp] });
+await p.waitForTimeout(700);
+await p.screenshot({ path: `${out}/phone-longpress.png`, clip: { x: 0, y: 0, width: 360, height: 160 } });
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+await p.waitForTimeout(400);
+console.log('url after long-press release:', p.url());
+// Desktop light theme, scrolled, music sfx off, tooltip on Sulo by keyboard
+const desk = await b.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' });
+p = await desk.newPage();
+await p.addInitScript(() => { try { localStorage.setItem('folklore-music', 'off'); sessionStorage.setItem('folklore-music-intro', '1'); } catch {} });
+await p.goto(process.argv[2] + '/en/', { waitUntil: 'networkidle' });
+await p.evaluate(() => { localStorage.setItem('folklore-theme', 'light'); localStorage.setItem('folklore-sulo-met', 'true'); });
+await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+await p.mouse.wheel(0, 900); await p.waitForTimeout(800);
+await p.screenshot({ path: `${out}/desk-light-scrolled.png`, clip: { x: 0, y: 0, width: 1280, height: 140 } });
+await p.locator('[data-music-pill]').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
+await p.locator('[data-sound-toggle]').dispatchEvent('click'); await p.waitForTimeout(400);
+const mbox = await p.locator('[data-music-player]').boundingBox();
+await p.screenshot({ path: `${out}/desk-sfx-off.png`, clip: { x: mbox.x - 10, y: mbox.y - 60, width: mbox.width + 20, height: mbox.height + 70 } });
+console.log('sfx pressed:', await p.locator('[data-sound-toggle]').getAttribute('aria-pressed'));
+await p.keyboard.press('Escape');
+await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
+await p.locator('.language-link').focus(); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(300);
+await p.screenshot({ path: `${out}/desk-focus-tip.png`, clip: { x: 760, y: 0, width: 520, height: 140 } });
+console.log('describedby:', await p.locator('.language-link').getAttribute('aria-describedby'), '| tip text:', await p.locator('#site-tip').textContent());
+await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+console.log('tip hidden after Escape:', await p.locator('#site-tip').isHidden());
+await b.close();
