@@ -311,10 +311,13 @@ test('persists reading choices and re-flows the book for larger text', async ({ 
 
 test('shows first-time visitors where the music controls live', async ({ page }) => {
   await page.goto('/en/');
-  await expect(page.locator('[data-music-status]')).toHaveText('Tap anywhere to start');
-  await page.keyboard.press('Shift'); // Any first key press or tap lets the music start.
+  // Music starts off: nothing plays until the visitor presses play.
   const menu = page.locator('[data-music-menu]');
   await expect(menu).toHaveAttribute('data-state', 'intro');
+  await expect(page.locator('[data-music-status]')).toHaveText('Music is off. Press play to listen.');
+  await expect(page.locator('audio[data-background-music]')).toHaveJSProperty('paused', true);
+  await page.keyboard.press('Shift');
+  await expect(page.locator('audio[data-background-music]')).toHaveJSProperty('paused', true);
   await expect(page.locator('[data-music-player]')).toBeInViewport();
   await expect(menu).toHaveAttribute('data-state', 'closed', { timeout: 7000 });
 });
@@ -460,3 +463,34 @@ for (const { name, path } of pages) {
     expect(failures).toEqual([]);
   });
 }
+
+test('shows the hidden ruin when a keyboard user tabs onto it', async ({ page }) => {
+  test.skip(!sample, 'Requires one published story.');
+  await quiet(page);
+  await page.goto(storyPath);
+  const ruin = page.locator('[data-ruin]');
+  await expect(ruin).not.toHaveAttribute('data-visible', 'true');
+  await ruin.focus();
+  await page.keyboard.press('Shift'); // Makes the browser treat focus as keyboard focus.
+  await expect(ruin).toHaveCSS('opacity', '1');
+});
+
+test('keeps the narration slider big enough for small fingers', async ({ page }) => {
+  test.skip(!sample, 'Requires one published story.');
+  await quiet(page);
+  await page.goto(storyPath);
+  const box = (await page.locator('[data-narration-progress]').boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(44);
+});
+
+test('sends no inline style attributes that the CSP would block', async ({ page, request }) => {
+  for (const path of ['/en/', '/fil/', '/en/luzon/', storyPath]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).not.toMatch(/<[^>]+\sstyle=/);
+  }
+  await quiet(page);
+  await page.goto('/en/');
+  await expect(page.locator('[data-style]')).toHaveCount(0);
+  const letter = page.locator('.title-letter').nth(2);
+  expect(await letter.evaluate((element: HTMLElement) => element.style.getPropertyValue('--i'))).toBe('2');
+});

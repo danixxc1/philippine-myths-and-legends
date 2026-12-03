@@ -39,7 +39,7 @@ const brand = 'Kuwentong Pulo';
       <div class="wrapper header-row">
         <a class="wordmark" href={mapPath(locale)} aria-label={brand}>
           <img class="wordmark-icon" src="/art/favicon.svg" alt="" width="44" height="44" />
-          <span class="wordmark-text" aria-hidden="true">{[...brand].map((letter, index) => <span style={`--i:${index}`}>{letter === ' ' ? ' ' : letter}</span>)}</span>
+          <span class="wordmark-text" aria-hidden="true">{[...brand].map((letter, index) => <span data-style={`--i:${index}`}>{letter === ' ' ? ' ' : letter}</span>)}</span>
         </a>
         <nav class="utility" aria-label={locale === 'en' ? 'Website tools' : 'Mga gamit sa website'}>
           <a class="utility-search" href={searchPath(locale)} aria-label={t.search}><Icon name="search" size={19} /><span>{t.search}</span></a>

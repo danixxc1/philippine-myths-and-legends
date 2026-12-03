@@ -1,6 +1,7 @@
 // Background music dock. The small "Music" pill morphs into the full player
-// on hover, focus, or tap. Music starts on its own unless the visitor turned it
-// off before; browsers that block sound wait for the first tap or key press.
+// on hover, focus, or tap. Music starts off, so it never talks over a screen
+// reader or startles a sound-sensitive child. It plays only after the visitor
+// presses play, and that choice is remembered.
 import { setAmbientDuck, setSoundEnabled, soundEnabled } from './sound.js';
 
 const preferenceKey = 'folklore-music';
@@ -19,7 +20,7 @@ let introShown = false;
 let fadeFrame = 0;
 
 function readPreference() {
-  try { return localStorage.getItem(preferenceKey) !== 'off'; } catch { return true; }
+  try { return localStorage.getItem(preferenceKey) === 'on'; } catch { return false; }
 }
 function savePreference() {
   try { localStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); } catch { /* Preference lasts for this visit. */ }
@@ -43,7 +44,7 @@ function renderMusic() {
   if (failed) message = panel.dataset.error;
   else if (enabled && narration) message = panel.dataset.waiting;
   else if (enabled && blocked) message = panel.dataset.tapToStart;
-  else if (menu.dataset.state === 'intro') message = panel.dataset.nowPlaying;
+  else if (menu.dataset.state === 'intro') message = enabled ? panel.dataset.nowPlaying : panel.dataset.offHint;
   if (status.textContent !== message) status.textContent = message;
   const sfxButton = panel.querySelector('[data-sound-toggle]');
   sfxButton?.setAttribute('aria-pressed', String(soundEnabled()));
@@ -216,4 +217,6 @@ export function mountMusic(signal) {
   menu.hidden = false;
   if (firstMount || (enabled && audio.paused)) updatePlayback();
   else renderMusic();
+  // With music off, still show first-time visitors where the play button is.
+  if (firstMount && !enabled) showIntro();
 }

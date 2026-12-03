@@ -178,7 +178,7 @@ body:not(.overlay-layout) { padding-top: 4.65rem; }
   border-radius: .7rem .7rem .15rem .7rem;
   background: var(--gold);
   color: #2a2414;
-  font-size: .78rem;
+  font-size: .875rem;
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 .3rem .8rem #0000003a;
@@ -370,7 +370,7 @@ html.theme-shift.to-light::view-transition-new(root) { animation: day-rise 1s cu
 .footer-nav a:hover::after, .footer-nav a:focus-visible::after { transform: scaleX(1); }
 .footer-nav a svg { transition: transform .3s cubic-bezier(.3, 1.7, .5, 1); }
 .footer-nav a:hover svg { transform: translateY(-2px) rotate(-10deg); }
-.footer-fine { padding-block: 0 .9rem; color: #b9cdbd; font-size: .82rem; }
+.footer-fine { padding-block: 0 .9rem; color: #b9cdbd; font-size: .875rem; }
 :root[data-theme='light'] .footer-fine { color: var(--quiet); }
 
 @media (prefers-reduced-motion: reduce) {

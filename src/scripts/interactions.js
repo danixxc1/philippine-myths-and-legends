@@ -425,12 +425,26 @@ function mountPage(signal) {
   }
 }
 
+// The CSP (style-src 'self') blocks style="…" attributes, so per-element
+// values such as star positions and letter delays ride in data-style and are
+// set here through the CSSOM, which the CSP allows.
+function applyDataStyles() {
+  for (const element of document.querySelectorAll('[data-style]')) {
+    for (const rule of element.dataset.style.split(';')) {
+      const split = rule.indexOf(':');
+      if (split > 0) element.style.setProperty(rule.slice(0, split).trim(), rule.slice(split + 1).trim());
+    }
+    element.removeAttribute('data-style');
+  }
+}
+
 let page;
 let mountedBody;
 function mountCurrentPage() {
   if (mountedBody === document.body) return;
   page?.abort();
   mountedBody = document.body;
+  applyDataStyles();
   page = new AbortController();
   restoreReadingPreferences();
   mountPage(page.signal);

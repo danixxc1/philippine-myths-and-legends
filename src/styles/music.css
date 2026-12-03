@@ -1,5 +1,5 @@
 :root {
-  --music-dock-height: max(50px, 2.95rem);
+  --music-dock-height: max(52px, 3.25rem);
   --music-dock-bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
   --music-dock-right: calc(.75rem + env(safe-area-inset-right, 0px));
   --music-clearance: calc(var(--music-dock-height) + var(--music-dock-bottom) + .5rem);
@@ -55,6 +55,9 @@
 }
 .music-menu:not([data-state='closed']) {
   inline-size: var(--music-open-width);
+  /* Grow taller when a status line wraps (larger text, longer Filipino). */
+  block-size: auto;
+  min-block-size: var(--music-dock-height);
   border-radius: 1.05rem;
   box-shadow: 0 .6rem 1.8rem #071a1866;
 }
@@ -120,6 +123,8 @@
   transition: opacity .22s ease, transform .45s cubic-bezier(.2, .9, .25, 1);
 }
 .music-menu:not([data-state='closed']) .music-player {
+  position: relative;
+  min-block-size: var(--music-dock-height);
   opacity: 1;
   transform: none;
   pointer-events: auto;
@@ -129,8 +134,8 @@
 .music-player button {
   display: grid;
   place-items: center;
-  inline-size: max(40px, 2.4rem);
-  block-size: max(40px, 2.4rem);
+  inline-size: max(44px, 2.75rem); /* 44 px: big enough for small fingers */
+  block-size: max(44px, 2.75rem);
   padding: 0;
   border: 0;
   border-radius: .7rem;
@@ -158,7 +163,9 @@
   text-overflow: ellipsis;
 }
 .music-track strong { font-size: .92rem; }
-.music-track [data-music-status] { margin-block-start: .12rem; color: var(--music-secondary); font-size: .76rem; }
+/* The status line may wrap, so "Now playing" is never cut off with larger text. */
+.music-track [data-music-status] { overflow: visible; white-space: normal; text-overflow: clip; }
+.music-track [data-music-status] { margin-block-start: .12rem; color: var(--music-secondary); font-size: .875rem; }
 .music-track [data-music-status]:empty { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 # 003 · Accessibility check
 
-Status: checked; fixes proposed
-Approval: Owner, December 3, 2026: "start the accessibility check." Fixes need a separate yes.
+Status: items 1 to 7 and 9 fixed; item 8 checked
+Approval: Owner, December 3, 2026: "start the accessibility check." Fixes approved the same day: "add all accessibility item fixes."
 
 ## Goal
 
@@ -40,6 +40,23 @@ Find what stops kids, families and teachers from using the site: WCAG 2.2 AA (th
 - Reduced motion (device or site setting) and the no-JavaScript story and quiz are tested in CI.
 - Read-along highlighting, a slower speed, and one quiz question at a time help with dyslexia and attention.
 - Atkinson Hyperlegible, a font made for low vision, is used for reading text; the pixel font is used only for short titles.
+
+## What was fixed (December 3, 2026)
+
+| # | Fix |
+|---|---|
+| 1 | Music starts off. First-time visitors see the player for a few seconds with "Music is off. Press play to listen." (Filipino too). Pressing play is remembered. |
+| 2 | The ruin shows itself as soon as it gets keyboard focus. |
+| 3 | No more `style="…"` in the HTML. Values ride in `data-style` and `interactions.js` sets them with JavaScript, which the CSP allows. No CSP errors in the console. |
+| 4 | The narration slider is 44 px tall with a 24 px thumb. |
+| 5 | All text sizes under 14 px raised to 14 px (`.875rem`). The map's SVG labels are drawings and were left alone. |
+| 6 | Music buttons are 44 × 44 px. Footer links were already 44 px tall. |
+| 7 | The music status line wraps, and the open player grows to fit it. |
+| 8 | Sulo already has a gold focus ring on its picture. The reading-option boxes now get a gold ring too. |
+| 9 | Reading-option boxes are 22 px and gold. Fancier switches stay in plan 004. |
+| Extra | The Filipino home title ran off the side on phones. It now wraps between words. |
+
+New browser tests cover items 1 to 4. **52 of 52** pass.
 
 ## Suggested order
 

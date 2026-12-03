@@ -15,7 +15,7 @@ const portrait = guide.focus
 ---
 <section class="quiz-panel" id="quiz" aria-labelledby="quiz-title" data-quiz-section>
   <div class="quiz-invite">
-    <span class:list={['guide-portrait', { 'guide-sulo': portrait.sulo }]} style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="160" height="160" loading="lazy" /></span>
+    <span class:list={['guide-portrait', { 'guide-sulo': portrait.sulo }]} data-style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="160" height="160" loading="lazy" /></span>
     <div>
       <h2 id="quiz-title">{t.quiz}</h2>
       <p><strong>{guide.name[locale]}:</strong> “{guide.line[locale]}”</p>
@@ -25,7 +25,7 @@ const portrait = guide.focus
 
   <dialog class="quiz-dialog" data-quiz-dialog aria-labelledby="quiz-dialog-title">
     <header class="quiz-dialog-head">
-      <span class:list={['guide-portrait', 'guide-portrait-small', { 'guide-sulo': portrait.sulo }]} style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="80" height="80" /></span>
+      <span class:list={['guide-portrait', 'guide-portrait-small', { 'guide-sulo': portrait.sulo }]} data-style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="80" height="80" /></span>
       <div>
         <p class="quiz-host">{guide.name[locale]}</p>
         <h2 id="quiz-dialog-title">{t.quiz}</h2>
@@ -79,7 +79,7 @@ const portrait = guide.focus
 </section>
 
 <aside class="quiz-guide" data-quiz-guide aria-label={guide.name[locale]} hidden>
-  <span class:list={['guide-portrait', { 'guide-sulo': portrait.sulo }]} style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="120" height="120" loading="lazy" /></span>
+  <span class:list={['guide-portrait', { 'guide-sulo': portrait.sulo }]} data-style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="120" height="120" loading="lazy" /></span>
   <div class="guide-bubble">
     <p class="guide-name">{guide.name[locale]}</p>
     <p>{guide.line[locale]}</p>
@@ -90,5 +90,5 @@ const portrait = guide.focus
   </div>
 </aside>
 <button type="button" class="guide-tab" data-guide-tab aria-label={t.reopenQuiz} title={t.reopenQuiz} hidden>
-  <span class:list={['guide-portrait', 'guide-portrait-small', { 'guide-sulo': portrait.sulo }]} style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="60" height="60" loading="lazy" /></span>
+  <span class:list={['guide-portrait', 'guide-portrait-small', { 'guide-sulo': portrait.sulo }]} data-style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="60" height="60" loading="lazy" /></span>
 </button>

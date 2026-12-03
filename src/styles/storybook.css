@@ -62,11 +62,11 @@
 .read-meta { min-width: 0; display: grid; gap: .35rem; }
 .read-label { display: flex; align-items: center; gap: .45rem; font-size: .95rem; font-weight: 700; }
 .read-label svg { flex: 0 0 auto; }
-.read-progress { width: 100%; height: 1.4rem; margin: 0; background: none; accent-color: var(--gold); cursor: pointer; appearance: none; }
-.read-progress::-webkit-slider-runnable-track { height: .4rem; border-radius: 1rem; background: linear-gradient(90deg, var(--gold) var(--fill, 0%), #ffffff2e var(--fill, 0%)); }
-.read-progress::-moz-range-track { height: .4rem; border-radius: 1rem; background: linear-gradient(90deg, var(--gold) var(--fill, 0%), #ffffff2e var(--fill, 0%)); }
-.read-progress::-webkit-slider-thumb { appearance: none; width: 1rem; height: 1rem; margin-top: -.3rem; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 0 3px var(--gold); }
-.read-progress::-moz-range-thumb { width: 1rem; height: 1rem; border: 0; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 0 3px var(--gold); }
+.read-progress { width: 100%; height: 2.75rem; /* 44 px tap area for small fingers */ margin: 0; background: none; accent-color: var(--gold); cursor: pointer; appearance: none; }
+.read-progress::-webkit-slider-runnable-track { height: .5rem; border-radius: 1rem; background: linear-gradient(90deg, var(--gold) var(--fill, 0%), #ffffff2e var(--fill, 0%)); }
+.read-progress::-moz-range-track { height: .5rem; border-radius: 1rem; background: linear-gradient(90deg, var(--gold) var(--fill, 0%), #ffffff2e var(--fill, 0%)); }
+.read-progress::-webkit-slider-thumb { appearance: none; width: 1.5rem; height: 1.5rem; margin-top: -.5rem; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 0 3px var(--gold); }
+.read-progress::-moz-range-thumb { width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 0 3px var(--gold); }
 :root[data-theme='light'] .read-progress::-webkit-slider-runnable-track { background: linear-gradient(90deg, #c98a2e var(--fill, 0%), #00000018 var(--fill, 0%)); }
 :root[data-theme='light'] .read-progress::-moz-range-track { background: linear-gradient(90deg, #c98a2e var(--fill, 0%), #00000018 var(--fill, 0%)); }
 .read-speed {
@@ -84,7 +84,7 @@
   opacity: .9;
 }
 .read-speed:hover { background: #ffffff14; }
-.read-follow { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; font-size: .85rem; cursor: pointer; }
+.read-follow { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; font-size: .875rem; cursor: pointer; }
 .read-follow input { position: absolute; opacity: 0; pointer-events: none; }
 .read-follow-track { position: relative; width: 2.4rem; height: 1.35rem; border-radius: 1rem; background: #ffffff33; transition: background-color .2s ease; }
 .read-follow-track::after { content: ''; position: absolute; top: .15rem; left: .15rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: #fff; transition: transform .2s ease; }
@@ -169,7 +169,7 @@
   color: #7a3f17;
   font: 700 3.4em/.82 Georgia, 'Times New Roman', serif;
 }
-.page-number { position: absolute; bottom: 1rem; left: 0; right: 0; text-align: center; font-size: .85rem; color: #8b7350; font-family: var(--pixel); }
+.page-number { position: absolute; bottom: 1rem; left: 0; right: 0; text-align: center; font-size: .875rem; color: #8b7350; font-family: var(--pixel); }
 .page-blank { background: linear-gradient(180deg, #f6ecd2, #efe0bb); }
 .book-title-page { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .9rem; text-align: center; }
 .book-title-page img { width: 100%; max-height: 52%; flex: 0 1 auto; object-fit: cover; border-radius: .3rem; border: 6px solid #fff8e6; box-shadow: 0 .6rem 1.2rem #3a2a1440; transform: rotate(-1.5deg); }
@@ -242,7 +242,7 @@
 }
 .book-cover-face img { width: 80%; border-radius: 50%; aspect-ratio: 1; object-fit: cover; border: 4px solid #c9a96a; box-shadow: 0 0 1.4rem #ffd37555; }
 .book-cover-face strong { font-family: Georgia, serif; font-size: clamp(1.5rem, 3.4cqw, 2.3rem); line-height: 1.1; text-shadow: 0 2px 0 #0e1f18; }
-.book-cover-face span { font-family: var(--pixel); font-size: .8rem; letter-spacing: .08em; opacity: .8; }
+.book-cover-face span { font-family: var(--pixel); font-size: .875rem; letter-spacing: .08em; opacity: .8; }
 .book-cover-inside { transform: rotateY(180deg); border-radius: .7rem 0 0 .7rem; background: linear-gradient(90deg, #e9dcb9, #f6ecd2); }
 .book[data-state='closed'] .book-spread { visibility: hidden; }
 .book[data-state='closed'] .book-cover-back { left: calc(50% - .1rem); }
@@ -375,7 +375,7 @@
 .quiz-dots li[data-state='incorrect'] { background: #c0563a; }
 .quiz-dialog fieldset { margin: 0; padding: 0; border: 0; min-width: 0; animation: step-in .45s cubic-bezier(.2, 1, .3, 1); }
 @keyframes step-in { from { opacity: 0; transform: translateX(1.5rem); } }
-.quiz-step { color: #8b6a3c; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.quiz-step { color: #8b6a3c; font-size: .875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .quiz-dialog legend { padding: 0; margin: .3rem 0 1rem; font-size: clamp(1.2rem, 2.6vw, 1.45rem); font-weight: 700; line-height: 1.3; float: left; width: 100%; }
 .quiz-choices { clear: both; display: grid; gap: .6rem; }
 .quiz-choice {
@@ -450,7 +450,8 @@ fieldset[data-done] .quiz-choice:hover { transform: none; box-shadow: none; }
   pointer-events: none;
   transition: opacity .5s ease, transform .5s cubic-bezier(.3, 1.4, .5, 1);
 }
-.ruin[data-visible='true'] { opacity: 1; transform: none; pointer-events: auto; }
+/* A keyboard user who tabs onto the ruin always sees it, even before it rises. */
+.ruin[data-visible='true'], .ruin:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
 .ruin-art { width: 4.6rem; height: auto; overflow: visible; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), filter .4s ease; }
 .ruin-ground { fill: #2e4d34; }
 .ruin-stone { fill: #7d8a80; }
@@ -477,7 +478,7 @@ fieldset[data-done] .quiz-choice:hover { transform: none; box-shadow: none; }
   border-radius: 1rem;
   background: #0b2522e6;
   border: 1px solid #8ff0d066;
-  font-size: .85rem;
+  font-size: .875rem;
   font-weight: 700;
   white-space: nowrap;
   opacity: 0;

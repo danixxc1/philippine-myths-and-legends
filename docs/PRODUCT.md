@@ -22,7 +22,7 @@ It started as a school project (IPT2). The [original concept](https://docs.googl
 | **Story page** | A 3D book you turn with buttons, taps, arrow keys or swipes. Narration lights up each word as it's read (read-along). Tap a word to play from there. A slower speed is available. A hidden ruin holds the source note. |
 | **Quiz** | A character from the story asks three questions, one at a time, gives feedback right away, and ends with stars. |
 | **Search** | Find a story by name from the header. |
-| **Music** | Background music starts when the browser allows it, otherwise on the first tap or key press. |
+| **Music** | Background music starts off. It plays only after the visitor presses play, and the site remembers that choice. |
 | **Reading options** | Larger text, high contrast and reduced motion. See [DESIGN](DESIGN.md#accessibility-rules). |
 
 ## The stories
