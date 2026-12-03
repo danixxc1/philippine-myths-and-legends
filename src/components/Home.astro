@@ -21,6 +21,42 @@ const titleLines = t.homeLines.map((line) => line.split(' ').map((word) => {
   return letters;
 }));
 const wave = (y: number, amp: number) => `M0 ${y}${Array.from({ length: 16 }, (_, i) => ` q 60 ${i % 2 ? amp : -amp} 120 0`).join('')}`;
+// Living scenery on the hero picture. Each stage has the picture's own shape
+// and crop, so foam and swaying parts sit exactly on the painted rocks.
+// Foam paths are drawn in each spot's own box, in picture pixels.
+const foam = {
+  wide: [
+    ['wash', 'beach', 200, 36, 'M8 30Q80 26 120 18T194 6'],
+    ['wash', 'cove', 100, 16, 'M4 12Q50 7 96 4'],
+    ['ring', 'islet', 155, 18, 'M4 8Q40 15 80 12T151 7M20 15Q70 18 130 14'],
+    ['spray', 'islet-spray', 60, 30, 'M8 27h1M14 19h1M19 25h1M24 13h1M29 21h1M34 7h1M39 18h1M44 11h1M50 23h1M55 16h1'],
+    ['crest', 'swell-1', 280, 44, 'M4 8Q40 4 80 12T160 22T276 38'],
+    ['crest', 'swell-2', 430, 50, 'M4 6Q60 2 120 12T240 24T426 44'],
+    ['ring', 'rock', 207, 54, 'M4 44Q24 36 48 36T96 34M126 32Q150 30 172 36T203 46'],
+    ['spray', 'rock-spray', 50, 30, 'M6 27h1M11 18h1M16 24h1M21 10h1M26 19h1M31 5h1M36 15h1M41 22h1M46 12h1'],
+  ],
+  tall: [
+    ['wash', 'beach', 175, 36, 'M8 30Q70 26 110 18T170 6'],
+    ['ring', 'islet', 130, 16, 'M4 7Q40 13 70 11T126 6'],
+    ['spray', 'islet-spray', 50, 32, 'M6 27h1M11 18h1M16 24h1M21 10h1M26 19h1M31 5h1M36 15h1M41 22h1M46 12h1'],
+    ['crest', 'swell-1', 140, 26, 'M4 5Q30 2 60 9T136 22'],
+    ['crest', 'swell-2', 240, 36, 'M4 6Q50 2 100 12T236 30'],
+    ['ring', 'rock', 95, 45, 'M4 38Q20 30 40 30T92 36'],
+  ],
+} as const;
+const sways = {
+  wide: [
+    ['night-lantern', 168, 183, 'night'],
+    ['day-lantern', 158, 171, 'day'],
+    ['night-fronds', 392, 263, 'night'],
+    ['day-fronds', 391, 263, 'day'],
+  ],
+  tall: [
+    ['night-tall-lantern', 156, 169, 'night'],
+    ['night-tall-fronds', 375, 251, 'night'],
+  ],
+} as const;
+const stages = (['wide', 'tall'] as const).map((name) => ({ name, foam: foam[name], sways: sways[name] }));
 const stars = Array.from({ length: 46 }, (_, i) => ({
   left: (i * 37.3) % 100,
   top: (i * 23.7) % 72,
@@ -29,12 +65,29 @@ const stars = Array.from({ length: 46 }, (_, i) => ({
 }));
 ---
 <Frame {locale} overlay otherPath={mapPath(otherLocale(locale))}>
-  <section class="home-hero" aria-labelledby="home-title" data-glow-region>
+  <section class="home-hero" aria-labelledby="home-title" data-glow-region data-pause-offscreen data-hero>
     <picture class="home-landscape" data-night-art>
       <source media="(max-width: 47rem)" srcset="/art/lantern-coast-phone.webp" />
       <img src="/art/lantern-coast.webp" width="1536" height="1024" alt="" fetchpriority="high" />
     </picture>
     <div class="home-landscape day-landscape" aria-hidden="true"></div>
+    {/* The lantern and palm leaves are cut out of the picture so the wind can move them. */}
+    <div class="home-scenery" aria-hidden="true">
+      {stages.map((stage) => (
+        <div class:list={['hero-stage', `stage-${stage.name}`]} data-night-art={stage.name === 'tall' ? '' : undefined}>
+          {stage.foam.map(([kind, name, width, height, d]) => (
+            <div class:list={['foam', `foam-${kind}`, `foam-${name}`]}>
+              <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" focusable="false"><path {d} /></svg>
+            </div>
+          ))}
+          {stage.sways.map(([name, width, height, time]) => (
+            <div class:list={['sway', `sway-${name}`, name.endsWith('lantern') ? 'sway-lantern' : 'sway-fronds']} data-night-art={time === 'night' ? '' : undefined} data-day-art={time === 'day' ? '' : undefined}>
+              <img src={`/art/scenery/${name}.webp`} {width} {height} alt="" decoding="async" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
     <div class="home-waves" aria-hidden="true">
       {/* One drawing per row, so each row slides as a whole layer. */}
       <svg class="wave-row-1" viewBox="0 0 1920 120" preserveAspectRatio="none"><path d={wave(30, 6)} /></svg>

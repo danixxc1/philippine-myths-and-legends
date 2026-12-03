@@ -4,6 +4,7 @@ import { mountLantern } from './lantern.js';
 import { mountScrollbar } from './scrollbar.js';
 import { mountStory } from './story.js';
 import { mountJourney } from './journey.js';
+import { mountScenery } from './scenery.js';
 import { sfx } from './sound.js';
 import './tooltips.js';
 import { warmPage, warmTrip } from './warm.js';
@@ -322,6 +323,7 @@ function mountPage(signal) {
   mountAbout(signal);
   mountStory(signal);
   mountJourney(signal);
+  mountScenery(signal);
   mountOffscreenPause(signal);
   revealArrival();
 

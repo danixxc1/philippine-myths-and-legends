@@ -1,6 +1,6 @@
 # 004 · Design feedback, December 2026
 
-Status: E and A done (PR #11, merged); B done (PR #12, merged); C, D not started
+Status: E and A done (PR #11, merged); B done (PR #12, merged); C done (PR #13, merged); D not started
 Approval: Owner, December 3, 2026: "start with the E + A". Footer: water. AI-made art is okay; the agent makes it, "but do not make it generic". The notes came from "PROMPT FOR IMPROVEMENTS.pdf".
 
 ## Goal
@@ -105,3 +105,15 @@ Checks: `npm test` 4 of 4, `npm run check` 0 errors, `npm run release` built 54 
 Checks: `npm test` 4 of 4, `npm run check` 0 errors (1 old hint), `npm run release` 54 pages, `npm run test:browser` **59 passed**, 1 skipped on purpose. One new browser test: About Sulo shakes the header lantern, keeps the theme, and adds no running animations with reduced motion. Eye checks: desktop and 375 px phone.
 
 **NOT RUN:** hearing the sounds (the test browser has no speakers), a real screen reader, a real phone, Safari and Firefox.
+
+### C (December 4, 2026)
+
+- **Waves (7):** pixel foam runs up the beach, rings the two painted rocks with a splash, and two wave crests roll in toward the shore, then pull back. Each spot is a small layer that moves with `transform` and `opacity` only. A "stage" copies the picture's crop, so the foam sits on the painted rocks at every size (checked to the pixel at 1440×900 by night and at 375×812 by day and night).
+- **Wind (8):** the lantern and the palm leaves are cut out of the home pictures (`public/art/scenery/`, 6 files, 8–21 KB each) and painted out of the base pictures, so a swaying part never shows a copy of itself. They breathe gently all the time; every 9 to 18 seconds a gust swings them and plays a soft wind sound (`src/scripts/scenery.js`, `sfx.wind`). Gusts rest when the hero is off screen or the tab is hidden. The cutting was done once with a Python script (not in the repo): a hand-drawn outline per part, then a color rule (not green for the lantern, not sky for the leaves), then the hole filled from its surroundings.
+- **Island background (9):** the picture is now taller than the screen and slides up about 40% of a screen height over the whole trail (it used to move 5%). Soft mist drifts past at a third of the scroll speed (`.journey-drift`, moved by `journey.js`).
+- **Footer (10):** the sand and green footer is now the sea in both themes: the wave surface rises above it, with light rays, bubbles and sea grass. The About section's last wave has the same color, so the home page flows into it. By day the water is a deeper teal so white text keeps a 5:1 contrast.
+
+
+Checks: `npm test` 4 of 4, `npm run check` 0 errors (1 old hint), `npm run release` built the site, `npm run test:browser` **60 passed**, 1 skipped on purpose, 1 failed: the music test ("morphs the music button…") timed out waiting for the song to start. It passes 4 of 4 when run alone, and `main` fails it the same way (2 of 3) when several browsers run at once, so it is an old timing problem on a busy machine, not this change. One new browser test: the hero stage fills the picture, a gust comes within 6 seconds, and with reduced motion there are no gusts and no running animations. Eye checks: desktop 1440×900 and phone 375×812, day and night; island page at four scroll points; footer on home, stories and island pages.
+
+**NOT RUN:** hearing the wind sound, a real screen reader, a real phone, Safari and Firefox.

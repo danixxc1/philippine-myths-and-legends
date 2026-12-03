@@ -174,14 +174,13 @@
 }
 :root[data-theme='light'] .search-filters select { color: var(--ink); background: #fff9eb; border-color: var(--theme-line); }
 :root[data-theme='light'] .search-field:focus-within { outline-color: var(--theme-action); }
+/* By day the sea is lighter, but still deep enough for white text (5:1 or more). */
 :root[data-theme='light'] .site-footer {
-  color: var(--theme-heading);
-  background: #ece7d3;
-  border-color: #afa58d;
+  --sea-top: #2c7880;
+  background: linear-gradient(180deg, var(--sea-top) 0%, #1f626b 50%, #164c55 100%);
 }
-:root[data-theme='light'] .site-footer::before { display: none; }
-:root[data-theme='light'] .footer-brand-text span { color: var(--quiet); }
-:root[data-theme='light'] .footer-nav a:hover { color: var(--theme-action); }
+:root[data-theme='light'] .sea-grass path { stroke: #0f4a4c; }
+:root[data-theme='light'] .site-footer :focus-visible { outline-color: #ffe7a1; }
 
 :root[data-theme='light'].reading-contrast :is(.home-hero, .region-hero, .catalog-hero)::before { background: #fffef7ef; }
 :root[data-theme='light'].reading-contrast .story-trail { --bank-dark: #fffef7f7; }

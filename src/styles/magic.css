@@ -337,46 +337,67 @@ html.theme-shift.to-light::view-transition-new(root) { animation: day-rise 1s cu
   to { opacity: 0; transform: translate(var(--from)) scale(1.15); }
 }
 
-/* ---------- Living footer ---------- */
-.site-footer { overflow: hidden; }
+/* ---------- Living footer: the page ends in the sea ---------- */
+/* The water's surface rises just above the footer; below it, light rays sway,
+   bubbles drift up and sea grass waves. Only transform and opacity move. */
+.site-footer { overflow: clip visible; }
 .footer-waves {
   position: absolute;
-  top: -1px;
+  bottom: calc(100% - 1px);
   left: 0;
   width: 200%;
   height: 1.6rem;
-  transform: scaleY(-1);
   pointer-events: none;
 }
 .footer-waves .wave { animation: wave-drift 14s linear infinite; }
-.footer-waves .wave-back { fill: #ffd37514; animation-duration: 22s; animation-direction: reverse; }
-.footer-waves .wave-front { fill: #8fcfb21a; }
+.footer-waves .wave-back { fill: var(--sea-top); opacity: .55; animation-duration: 22s; animation-direction: reverse; }
+.footer-waves .wave-front { fill: var(--sea-top); }
 @keyframes wave-drift { to { transform: translateX(-360px); } }
-.footer-fireflies { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
-.footer-fireflies i {
+.footer-sea { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.footer-sea .ray {
   position: absolute;
-  width: .3rem;
-  height: .3rem;
+  top: -10%;
+  width: 7rem;
+  height: 130%;
+  background: linear-gradient(180deg, #d8fff044, transparent 85%);
+  transform: skewX(-18deg);
+  transform-origin: top;
+  opacity: .5;
+  animation: sea-ray 9s ease-in-out infinite;
+}
+.footer-sea .ray:nth-child(1) { left: 14%; }
+.footer-sea .ray:nth-child(2) { left: 46%; width: 4.5rem; animation-delay: -3s; }
+.footer-sea .ray:nth-child(3) { left: 74%; width: 9rem; animation-delay: -6s; }
+@keyframes sea-ray { 50% { opacity: .15; transform: skewX(-12deg); } }
+.footer-sea .bubble {
+  position: absolute;
+  bottom: -.6rem;
+  width: .45rem;
+  height: .45rem;
+  border: 1.5px solid #d8fff0aa;
   border-radius: 50%;
-  background: #ffe39b;
-  box-shadow: 0 0 .6rem .15rem #ffd06a88;
-  opacity: 0;
-  animation: firefly 9s ease-in-out infinite;
+  opacity: .4;
+  animation: bubble-rise 8s ease-in infinite;
 }
-.footer-fireflies i:nth-child(1) { left: 12%; top: 60%; }
-.footer-fireflies i:nth-child(2) { left: 34%; top: 30%; animation-delay: -3s; }
-.footer-fireflies i:nth-child(3) { left: 55%; top: 70%; animation-delay: -6s; }
-.footer-fireflies i:nth-child(4) { left: 72%; top: 40%; animation-delay: -1.5s; }
-.footer-fireflies i:nth-child(5) { left: 88%; top: 65%; animation-delay: -4.5s; }
-@keyframes firefly {
-  0%, 100% { opacity: 0; transform: translate(0, 0); }
-  30% { opacity: .9; }
-  50% { transform: translate(1.2rem, -1rem); }
-  70% { opacity: .6; }
+.footer-sea .bubble:nth-of-type(4) { left: 9%; }
+.footer-sea .bubble:nth-of-type(5) { left: 23%; width: .3rem; height: .3rem; animation-delay: -2.5s; }
+.footer-sea .bubble:nth-of-type(6) { left: 38%; animation-delay: -5s; animation-duration: 10s; }
+.footer-sea .bubble:nth-of-type(7) { left: 57%; width: .3rem; height: .3rem; animation-delay: -1s; }
+.footer-sea .bubble:nth-of-type(8) { left: 69%; animation-delay: -6.5s; animation-duration: 9s; }
+.footer-sea .bubble:nth-of-type(9) { left: 83%; width: .55rem; height: .55rem; animation-delay: -3.5s; }
+.footer-sea .bubble:nth-of-type(10) { left: 94%; width: .3rem; height: .3rem; animation-delay: -7s; }
+@keyframes bubble-rise {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: .7; }
+  50% { transform: translate(.5rem, -5rem); }
+  85% { opacity: .5; }
+  100% { opacity: 0; transform: translate(-.3rem, -10rem); }
 }
-:root[data-theme='light'] .footer-fireflies { display: none; }
-:root[data-theme='light'] .footer-waves .wave-back { fill: #9c7a3f1a; }
-:root[data-theme='light'] .footer-waves .wave-front { fill: #3f7a5f1a; }
+.sea-grass { position: absolute; bottom: 0; width: clamp(4.5rem, 9vw, 7.5rem); height: auto; overflow: visible; transform-origin: bottom; animation: sea-grass 6s ease-in-out infinite; }
+.sea-grass path { fill: none; stroke: #06352f; stroke-width: 5; stroke-linecap: round; }
+.sea-grass-left { left: .5rem; }
+.sea-grass-right { right: .5rem; animation-delay: -3s; }
+@keyframes sea-grass { 50% { transform: skewX(5deg); } }
 .footer-brand .wordmark-icon { animation: footer-bob 4s ease-in-out infinite; }
 @keyframes footer-bob { 50% { transform: translateY(-4px) rotate(-3deg); } }
 .footer-nav a { position: relative; gap: .45rem; }
@@ -396,8 +417,8 @@ html.theme-shift.to-light::view-transition-new(root) { animation: day-rise 1s cu
 .footer-nav a:hover::after, .footer-nav a:focus-visible::after { transform: scaleX(1); }
 .footer-nav a svg { transition: transform .3s cubic-bezier(.3, 1.7, .5, 1); }
 .footer-nav a:hover svg { transform: translateY(-2px) rotate(-10deg); }
-.footer-fine { padding-block: 0 .9rem; color: #b9cdbd; font-size: .875rem; }
-:root[data-theme='light'] .footer-fine { color: var(--quiet); }
+.footer-fine { padding-block: 0 .9rem; font-size: .875rem; }
+.footer-fine { color: #cfe5df; }
 
 /* Phones have a shorter header bar, so Sulo is a little smaller. */
 @media (max-width: 34rem) {

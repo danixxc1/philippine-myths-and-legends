@@ -52,8 +52,9 @@ export function mountJourney(signal) {
   // Elements that follow scroll progress. Writing --p on each of them (not on
   // .journey) keeps every scroll frame from restyling the whole page.
   const drifters = Array.from(journey.querySelectorAll('.journey-backdrop img, .journey-backdrop .day-landscape, .journey-hills'));
+  const drift = journey.querySelector('[data-drift]');
   const trailTarget = trail;
-  const last = { p: '', trail: '', stop: '', sulo: '' };
+  const last = { p: '', trail: '', stop: '', sulo: '', drift: '' };
   const sceneState = new Map();
 
   const update = () => {
@@ -61,6 +62,7 @@ export function mountJourney(signal) {
     // 1. Read every size first. Reading after a write forces the browser to
     //    lay the page out again in the middle of the frame.
     const viewport = root.clientHeight;
+    const scrolled = scrollY;
     const box = journey.getBoundingClientRect();
     const progress = clamp(-box.top / Math.max(1, box.height - viewport));
     let current = 'overview';
@@ -88,6 +90,12 @@ export function mountJourney(signal) {
 
     // 2. Then write, and only what changed.
     const p = still ? '0' : progress.toFixed(4);
+    // The mist drifts at a third of the scroll speed and wraps every screen height.
+    const driftY = still ? '0' : (-((scrolled / 3) % viewport)).toFixed(1);
+    if (drift && driftY !== last.drift) {
+      last.drift = driftY;
+      drift.style.transform = `translate3d(0, ${driftY}px, 0)`;
+    }
     if (p !== last.p) {
       last.p = p;
       for (const element of drifters) element.style.setProperty('--p', p);

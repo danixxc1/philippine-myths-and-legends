@@ -564,3 +564,27 @@ test('the About Sulo makes the header lantern call out, and keeps still with red
   const running = await lantern.evaluate((element) => element.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
   expect(running).toBe(0);
 });
+
+test('the home lantern and leaves sit on the picture, sway in a gust, and stand still with reduced motion', async ({ page }) => {
+  await quiet(page);
+  await page.goto('/en/');
+  const hero = page.locator('[data-hero]');
+  const lantern = page.locator('.hero-stage:visible .sway-lantern:visible').first();
+  await expect(lantern.locator('img')).toHaveJSProperty('complete', true);
+  // The stage copies the picture's cover crop, so it always fills the hero.
+  const covers = await page.evaluate(() => {
+    const scenery = document.querySelector('.home-scenery')!.getBoundingClientRect();
+    const stage = [...document.querySelectorAll<HTMLElement>('.hero-stage')].find((element) => element.offsetParent)!;
+    const box = stage.getBoundingClientRect();
+    return box.width >= scenery.width - 1 && box.height >= scenery.height - 1;
+  });
+  expect(covers).toBe(true);
+  await expect(hero).toHaveAttribute('data-gust', /[12]/, { timeout: 6000 });
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.waitForTimeout(5000);
+  await expect(hero).not.toHaveAttribute('data-gust', /./);
+  const running = await page.locator('.home-scenery').evaluate((element) => element.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+  expect(running).toBe(0);
+});

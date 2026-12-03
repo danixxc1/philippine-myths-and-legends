@@ -67,11 +67,17 @@ const brand = 'Kuwentong Pulo';
     <MusicPlayer {locale} />
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer" data-pause-offscreen>
+      {/* The page ends in the sea: a wavy surface, light rays, bubbles and sea grass. */}
       <svg class="footer-waves" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path class="wave wave-back" d="M0 30q90-24 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
-        <path class="wave wave-front" d="M0 36q90-20 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
+        <path class="wave wave-front" d="M0 36q90-20 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
       </svg>
-      <div class="footer-fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="footer-sea" aria-hidden="true">
+        <i class="ray"></i><i class="ray"></i><i class="ray"></i>
+        <i class="bubble"></i><i class="bubble"></i><i class="bubble"></i><i class="bubble"></i><i class="bubble"></i><i class="bubble"></i><i class="bubble"></i>
+        <svg class="sea-grass sea-grass-left" viewBox="0 0 120 90" focusable="false"><path d="M18 90C10 66 26 50 16 28M40 90C46 70 32 52 42 34 50 20 40 10 44 2M62 90C56 74 68 62 60 46M84 90C90 72 78 58 88 40" /></svg>
+        <svg class="sea-grass sea-grass-right" viewBox="0 0 120 90" focusable="false"><path d="M22 90C30 70 16 56 26 36M46 90C40 66 54 48 46 26 40 14 48 6 46 0M72 90C78 72 66 60 74 44M98 90C92 76 102 64 96 50" /></svg>
+      </div>
       <div class="wrapper footer-row">
         <a class="wordmark footer-brand" href={mapPath(locale)}>
           <img class="wordmark-icon" src="/art/favicon.svg" alt="" width="52" height="52" />

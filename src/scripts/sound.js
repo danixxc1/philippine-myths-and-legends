@@ -64,6 +64,7 @@ function noise(duration, { type = 'bandpass', frequency = 1200, q = 1, gain = .3
   const t = context.currentTime + when;
   const source = context.createBufferSource();
   source.buffer = noiseBuffer;
+  source.loop = true; // The buffer is 2 s; longer sounds keep going.
   const filter = context.createBiquadFilter();
   filter.type = type;
   filter.frequency.setValueAtTime(frequency, t);
@@ -208,6 +209,13 @@ export const sfx = {
     tone(note * 2, .18, { gain: .012, attack: .01 });
   },
   whoosh() { if (ready()) noise(.9, { frequency: 250, to: 3000, q: .6, gain: .14, attack: .35, release: .9 }); },
+  // A soft gust: low air that swells and fades, with a little leaf rustle on top.
+  wind(strong = false) {
+    if (!ready()) return;
+    const gain = strong ? .05 : .035;
+    noise(3, { frequency: 320, to: 760, q: .5, gain, attack: 1.1, release: 3 });
+    noise(1.6, { type: 'highpass', frequency: 4200, gain: gain * .3, attack: .5, release: 1.6, when: .5 });
+  },
 };
 
 // Ambient beds: crickets and soft waves at night, birds and breeze by day.
