@@ -44,7 +44,7 @@ const seaLabel = locale === 'en' ? 'Philippine Sea' : 'Dagat ng Pilipinas';
       </g>
       <g class="sea-sparkles" aria-hidden="true">
         {[[90, 120], [395, 260], [120, 430], [420, 410], [70, 300], [350, 60]].map(([x, y], index) => (
-          <path d={`M${x} ${y - 4}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z`} style={`--d:${index * -1.3}s`} />
+          <path d={`M${x} ${y - 4}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z`} data-style={`--d:${index * -1.3}s`} />
         ))}
       </g>
       <g class="coastlines">
@@ -78,7 +78,7 @@ const seaLabel = locale === 'en' ? 'Philippine Sea' : 'Dagat ng Pilipinas';
             {previews.length > 0 && (
               <ul class="map-preview-stories" role="list">
                 {previews.map((entry, index) => (
-                  <li style={`--n:${index}`}>
+                  <li data-style={`--n:${index}`}>
                     <img src={`/media/stories/${entry.image}`} alt="" width="128" height="84" loading="lazy" decoding="async" />
                     <span><small>{categoryName[locale][entry.category]}</small>{entry[locale].title}</span>
                   </li>

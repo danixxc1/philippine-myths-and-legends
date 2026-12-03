@@ -59,6 +59,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: #195d47; }
 .reader-controls fieldset { position: absolute; right: 0; top: calc(100% + .5rem); width: max-content; max-width: calc(100vw - 3rem); padding: .7rem .9rem .6rem; border: 1px solid #567266; border-radius: .6rem; background: var(--night); color: var(--white); }
 .reader-controls legend { font-weight: 700; font-size: .9rem; background: var(--night); padding: .1rem .4rem; }
 .reader-controls label { display: flex; gap: .6rem; align-items: center; min-height: 2.75rem; cursor: pointer; }
+/* Bigger, easier-to-see reading-option boxes with a clear keyboard ring. */
+.reader-controls input[type='checkbox'] { flex: 0 0 auto; inline-size: 1.4rem; block-size: 1.4rem; margin: 0; accent-color: var(--gold); cursor: pointer; }
+.reader-controls input[type='checkbox']:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 body { position: relative; }
 .site-footer {
   position: relative;
@@ -617,7 +620,7 @@ body { position: relative; }
   .utility { gap: .3rem; }
   .utility .utility-search { width: 2.75rem; padding: .4rem; }
   .utility-search span { display: none; }
-  .utility .language-link { padding-inline: .4rem; font-size: .82rem; }
+  .utility .language-link { padding-inline: .4rem; font-size: .875rem; }
   .story-list, .catalog-list, .collection-links { grid-template-columns: minmax(0, 1fr); }
   .island-bar { gap: .1rem; }
   .map-return, .category-links a { font-size: .91rem; }

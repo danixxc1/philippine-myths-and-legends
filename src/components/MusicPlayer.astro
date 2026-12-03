@@ -23,6 +23,7 @@ const labels = locale === 'en' ? {
   error: 'Track unavailable',
   nowPlaying: 'Now playing',
   tapToStart: 'Tap anywhere to start',
+  offHint: 'Music is off. Press play to listen.',
   sounds: 'Sound effects',
 } : {
   group: 'Musikang pansaliw',
@@ -36,6 +37,7 @@ const labels = locale === 'en' ? {
   error: 'Hindi mapatugtog',
   nowPlaying: 'Tumutugtog ngayon',
   tapToStart: 'Pindutin kahit saan para magsimula',
+  offHint: 'Naka-off ang musika. Pindutin ang play para makinig.',
   sounds: 'Mga tunog',
 };
 ---
@@ -48,7 +50,7 @@ const labels = locale === 'en' ? {
   <div
     class="music-player" id="music-panel" role="group" aria-label={labels.group} data-music-player
     data-tracks={JSON.stringify(tracks)} data-play={labels.play} data-pause={labels.pause}
-    data-waiting={labels.waiting} data-error={labels.error} data-now-playing={labels.nowPlaying} data-tap-to-start={labels.tapToStart}
+    data-waiting={labels.waiting} data-error={labels.error} data-now-playing={labels.nowPlaying} data-tap-to-start={labels.tapToStart} data-off-hint={labels.offHint}
   >
     <button type="button" data-music-toggle aria-label={labels.play} title={labels.play}>
       <span class="music-play-icon"><Icon name="play" size={19} /></span>

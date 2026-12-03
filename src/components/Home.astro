@@ -14,7 +14,12 @@ const { locale } = Astro.props;
 const t = words[locale];
 const about = aboutWords[locale];
 let letterIndex = 0;
-const titleLines = t.homeLines.map((line) => [...line].map((letter) => ({ letter, index: letterIndex++ })));
+// Lines hold words, words hold letters, so phones wrap only between words.
+const titleLines = t.homeLines.map((line) => line.split(' ').map((word) => {
+  const letters = [...word].map((letter) => ({ letter, index: letterIndex++ }));
+  letterIndex++; // The space between words keeps its place in the timing.
+  return letters;
+}));
 const wave = (y: number, amp: number) => `M0 ${y}${Array.from({ length: 16 }, (_, i) => ` q 60 ${i % 2 ? amp : -amp} 120 0`).join('')}`;
 const stars = Array.from({ length: 46 }, (_, i) => ({
   left: (i * 37.3) % 100,
@@ -43,8 +48,10 @@ const stars = Array.from({ length: 46 }, (_, i) => ({
       <div class="home-copy">
         <h1 id="home-title" class="pixel-heading home-title" aria-label={t.site}>
           {titleLines.map((line) => (
-            <span class="title-line" aria-hidden="true">{line.map(({ letter, index }) => (
-              <span class="title-letter" style={`--i:${index}`}>{letter === ' ' ? ' ' : letter}</span>
+            <span class="title-line" aria-hidden="true">{line.map((word, wordIndex) => (
+              <>{wordIndex > 0 && ' '}<span class="title-word">{word.map(({ letter, index }) => (
+                <span class="title-letter" data-style={`--i:${index}`}>{letter}</span>
+              ))}</span></>
             ))}</span>
           ))}
         </h1>
@@ -56,21 +63,21 @@ const stars = Array.from({ length: 46 }, (_, i) => ({
   </section>
   <section id="about" class="about-section" aria-labelledby="about-title">
     <div class="about-sky" aria-hidden="true">
-      {stars.map((star) => <i style={`left:${star.left}%;top:${star.top}%;animation-delay:${star.delay}s;width:${star.size}px;height:${star.size}px`}></i>)}
+      {stars.map((star) => <i data-style={`left:${star.left}%;top:${star.top}%;animation-delay:${star.delay}s;width:${star.size}px;height:${star.size}px`}></i>)}
     </div>
     <div class="wrapper about-inner">
       <div class="about-sulo" data-reveal>
         <img src="/art/favicon.svg" alt="" width="160" height="160" loading="lazy" />
         <p class="about-bubble">{about.bubble}</p>
       </div>
-      <div class="about-copy" data-reveal style="--n:1">
+      <div class="about-copy" data-reveal data-style="--n:1">
         <p class="about-kicker">{t.about}</p>
         <h2 id="about-title">{about.heading}</h2>
         {about.intro.map((paragraph) => <p>{paragraph}</p>)}
       </div>
       <ol class="about-steps" role="list">
         {about.steps.map((step, index) => (
-          <li data-reveal style={`--n:${index}`}>
+          <li data-reveal data-style={`--n:${index}`}>
             <h3>{step.title}</h3>
             <p>{step.text}</p>
           </li>
