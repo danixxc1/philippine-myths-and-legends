@@ -4,8 +4,11 @@ import type { Island, Locale } from '../../../lib/catalog.mjs';
 import { categoryHeading, categoryIntro, islandPath, mapPath, otherLocale, regions, sceneId, storyPath, words } from '../../../lib/locale';
 import { islandOverviews, overviewWords } from '../../../lib/island-overviews';
 import { collection, stories } from '../../../lib/stories';
+import { landScenes } from '../../../lib/land-scenes';
+import outlines from '../../../lib/island-outlines.json';
 import Icon from '../../../components/Icon.astro';
 import FloatingLights from '../../../components/FloatingLights.astro';
+import LandStage from '../../../components/LandStage.astro';
 import Frame from '../../../layouts/Frame.astro';
 import '../../../styles/illustrated-reading.css';
 import '../../../styles/journey.css';
@@ -23,6 +26,12 @@ const folkloreStory = stories.find((entry) => entry.slug === overview.folklore.s
 const chapters = categories.map((category) => ({ category, entries: collection(island, category) }));
 const total = chapters.reduce((sum, { entries }) => sum + entries.length, 0);
 const others = islands.filter((other) => other !== island);
+const scenes = landScenes[island];
+const sceneAt = (at: string, part = 0) => scenes.find((scene) => scene.at === at && scene.part === part);
+const introScene = sceneAt('island-intro');
+// Each island at the end of the trail is drawn from the same outline as the map.
+const isleBoxes: Record<Island, string> = { luzon: '96 19 227 363', visayas: '207 233 154 117', mindanao: '138 299 245 165' };
+const isleLand: Record<Island, [string, string]> = { luzon: ['#ffe0a0', '#bd8d4f'], visayas: ['#a1e8d1', '#4d9d91'], mindanao: ['#d8e8a0', '#77a168'] };
 const trailStops = [
   { id: 'overview', label: labels.overview },
   ...categories.map((category) => ({ id: category, label: categoryHeading[locale][category] })),
@@ -46,8 +55,10 @@ const trailStops = [
       </div>
     </div>
 
+    {/* Back to the map: a paper tab on the left edge that flips the page back. */}
+    <a class="journey-tab" href={mapPath(locale)} data-map-flip><Icon name="map" size={20} /><span>{t.map}</span></a>
+
     <nav class="journey-nav" aria-label={t.islandNav}>
-      <a class="journey-back" href={mapPath(locale)} aria-label={t.map}><Icon name="arrow-left" size={17} /><span>{t.map}</span></a>
       <ol class="journey-stops" role="list">
         {trailStops.map(({ id, label }, index) => (
           <li><a href={`#${id}`} data-stop={id} aria-label={label} aria-current={index === 0 ? 'step' : undefined}><span class="stop-dot" aria-hidden="true"></span><span class="stop-label">{label}</span></a></li>
@@ -70,6 +81,8 @@ const trailStops = [
       </svg>
       <img class="trail-sulo" src="/art/favicon.svg" alt="" width="40" height="40" data-trail-sulo />
     </div>
+
+    {introScene && <LandStage scene={introScene} />}
 
     <section class:list={['journey-stop', 'island-intro', island]} id="island-intro" aria-labelledby="island-facts-title" data-island-intro>
       <div class="wrapper island-intro-grid">
@@ -105,6 +118,7 @@ const trailStops = [
           <h2 id={`${category}-title`} class="pixel-heading">{categoryHeading[locale][category]}</h2>
           <p>{categoryIntro(locale, category)}</p>
         </header>
+        {sceneAt(category, 0) && <LandStage scene={sceneAt(category, 0)!} />}
         <div class="wrapper trail-content">
           {entries.length ? (
             <ol class="scene-list" role="list">
@@ -130,20 +144,32 @@ const trailStops = [
             </ol>
           ) : <p class="trail-empty">{t.nothing}</p>}
         </div>
+        {sceneAt(category, 1) && <LandStage scene={sceneAt(category, 1)!} />}
       </section>
     ))}
 
-    <section class="journey-end" aria-labelledby="journey-end-title">
+    {/* The trail ends at the sea. The other two islands float on it, ready to visit. */}
+    <section class="journey-end" aria-labelledby="journey-end-title" data-pause-offscreen>
+      <svg class="end-waves" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="wave wave-back" d="M0 30q90-24 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
+        <path class="wave wave-front" d="M0 36q90-20 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
+      </svg>
       <div class="wrapper" data-reveal>
-        <img class="journey-end-sulo" src="/art/favicon.svg" alt="" width="96" height="96" loading="lazy" />
         <h2 id="journey-end-title">{labels.end.replace('{island}', region.name)}</h2>
         <p>{labels.endText}</p>
         <div class="journey-next">
           {others.map((other) => (
-            <a class:list={['journey-next-link', other]} href={islandPath(locale, other)} data-travel={other}>
-              <img src={`/art/journey-${other}.webp`} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
-              <span><small>{labels.travel}</small>{regions[other].name}</span>
-              <Icon name="arrow-right" size={22} />
+            <a class:list={['sea-island', other]} href={islandPath(locale, other)} data-travel={other}>
+              <span class="sea-island-art" aria-hidden="true">
+                <i class="isle-ripple"></i>
+                <svg viewBox={isleBoxes[other]} focusable="false">
+                  <defs><linearGradient id={`isle-${other}`} x2=".85" y2="1"><stop offset="0" stop-color={isleLand[other][0]} /><stop offset="1" stop-color={isleLand[other][1]} /></linearGradient></defs>
+                  <path class="isle-foam" d={outlines[other]} />
+                  <path class="isle-sand" d={outlines[other]} />
+                  <path d={outlines[other]} fill={`url(#isle-${other})`} />
+                </svg>
+              </span>
+              <span class="sea-island-name"><small>{labels.travel}</small>{regions[other].name}<Icon name="arrow-right" size={20} /></span>
             </a>
           ))}
         </div>
@@ -151,4 +177,7 @@ const trailStops = [
       </div>
     </section>
   </article>
+  <div class="page-flip" aria-hidden="true" data-page-flip>
+    <div class="page-flip-sheet"><img src="/art/archipelago.webp" alt="" width="1440" height="618" loading="lazy" decoding="async" /></div>
+  </div>
 </Frame>

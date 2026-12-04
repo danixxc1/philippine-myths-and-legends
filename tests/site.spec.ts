@@ -588,3 +588,32 @@ test('the home lantern and leaves sit on the picture, sway in a gust, and stand 
   const running = await page.locator('.home-scenery').evaluate((element) => element.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
   expect(running).toBe(0);
 });
+
+test('the island journey pops up its scenes, ends at the sea with two islands, and flips back to the map', async ({ page }) => {
+  await quiet(page);
+  await page.goto('/en/visayas/');
+  const stage = page.locator('.land-stage').nth(1);
+  const fold = stage.locator('.plate-fold');
+  // Before you reach it, the scene lies flat; in view, it stands up.
+  await expect(fold).toHaveCSS('opacity', '0');
+  await stage.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => fold.evaluate((element) => Number(getComputedStyle(element).opacity))).toBeGreaterThan(.9);
+
+  // The trail ends at the sea: one Sulo (on the trail), and the two other islands.
+  const end = page.locator('.journey-end');
+  await expect(end.locator('img')).toHaveCount(0);
+  await expect(end.getByRole('link', { name: /Luzon/ })).toHaveAttribute('href', '/en/luzon/');
+  await expect(end.getByRole('link', { name: /Mindanao/ })).toHaveAttribute('href', '/en/mindanao/');
+
+  // The pull tab turns the page back to the map.
+  await page.getByRole('link', { name: 'Back to map', exact: true }).first().click();
+  await expect(page).toHaveURL('/en/');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/visayas/');
+  await page.locator('.land-stage').nth(1).evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  expect(await page.locator('.land-stage').nth(1).locator('.plate-fold').evaluate((element) => getComputedStyle(element).transform)).toBe('none');
+  const running = await page.locator('.journey').evaluate((element) => element.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+  expect(running).toBe(0);
+});

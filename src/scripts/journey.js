@@ -8,6 +8,7 @@ const root = document.documentElement;
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 const reduceMotion = () => motionQuery.matches || root.classList.contains('reading-motion');
 const clamp = (value) => Math.max(0, Math.min(1, value));
+const ease = (value) => 1 - (1 - value) ** 3;
 
 export function mountJourney(signal) {
   const journey = document.querySelector('[data-journey]');
@@ -30,6 +31,11 @@ export function mountJourney(signal) {
   // Draw a winding path that fits the trail box, one bend every ~520px.
   const measurePath = () => {
     if (!path || !trail) return;
+    // The trail ends at the shore, where the sea begins, so Sulo stops on the beach just above the waves.
+    if (end) {
+      const bottom = `${Math.max(0, journey.offsetHeight - end.offsetTop + 64)}px`;
+      if (bottom !== last.bottom) { last.bottom = bottom; path.style.bottom = bottom; }
+    }
     const svg = trail.ownerSVGElement;
     const width = path.clientWidth;
     const height = path.clientHeight;
@@ -54,7 +60,15 @@ export function mountJourney(signal) {
   const drifters = Array.from(journey.querySelectorAll('.journey-backdrop img, .journey-backdrop .day-landscape, .journey-hills'));
   const drift = journey.querySelector('[data-drift]');
   const trailTarget = trail;
-  const last = { p: '', trail: '', stop: '', sulo: '', drift: '' };
+  const last = { p: '', trail: '', stop: '', sulo: '', drift: '', bottom: '' };
+  const end = journey.querySelector('.journey-end');
+  // Pop-up scenes fold up from the page as they scroll into view.
+  const plates = Array.from(journey.querySelectorAll('[data-plate]'), (plate) => ({
+    plate,
+    fold: plate.querySelector('.plate-fold'),
+    layers: Array.from(plate.querySelectorAll('[data-depth]'), (layer) => [layer, Number(layer.dataset.depth)]),
+    key: '',
+  }));
   const sceneState = new Map();
 
   const update = () => {
@@ -86,6 +100,17 @@ export function mountJourney(signal) {
           clamp((viewport * .49 - rect.bottom) / (viewport * .38)).toFixed(3),
         ]);
       }
+    }
+
+    const plateValues = [];
+    for (const entry of plates) {
+      const rect = entry.plate.getBoundingClientRect();
+      if (rect.top > viewport * 1.2 || rect.bottom < -viewport * .2) {
+        if (entry.key !== 'away') plateValues.push([entry, rect.top > 0 ? -.05 : 1.05]);
+        continue;
+      }
+      // 0 when the scene's top reaches the bottom of the screen, 1 when its bottom leaves the top.
+      plateValues.push([entry, (viewport - rect.top) / Math.max(1, viewport + rect.height)]);
     }
 
     // 2. Then write, and only what changed.
@@ -126,6 +151,31 @@ export function mountJourney(signal) {
         }
       }
     }
+    for (const [entry, t] of plateValues) {
+      let key;
+      if (still) {
+        key = 'on';
+        if (key !== entry.key) {
+          entry.plate.dataset.state = key;
+          entry.fold.style.transform = '';
+          entry.fold.style.opacity = '';
+          for (const [layer] of entry.layers) layer.style.transform = '';
+        }
+      } else {
+        const local = Math.max(-.05, Math.min(1.05, t));
+        key = local.toFixed(3);
+        if (key !== entry.key) {
+          // Fold up while it rises into view, stand, then fold back down as it leaves.
+          const rise = ease(clamp((local - .04) / .34));
+          const fall = clamp((local - .86) / .14) ** 2;
+          entry.plate.dataset.state = rise > 0 && fall < 1 ? 'on' : 'off';
+          entry.fold.style.transform = `rotateX(${(88 * (1 - rise) + 88 * fall).toFixed(1)}deg)`;
+          entry.fold.style.opacity = (clamp(rise * 2) * (1 - fall)).toFixed(3);
+          for (const [layer, depth] of entry.layers) layer.style.transform = `translate3d(${((.5 - local) * depth).toFixed(1)}px, 0, ${depth}px)`;
+        }
+      }
+      entry.key = t <= -.05 || t >= 1.05 ? 'away' : key;
+    }
     // Story scenes glide in from their bank of the river and drift away after.
     for (const [scene, arrival, departure] of sceneValues) {
       const key = `${arrival}|${departure}`;
@@ -141,6 +191,7 @@ export function mountJourney(signal) {
   if (path) {
     const observer = new ResizeObserver(() => { measurePath(); last.trail = ''; schedule(); });
     observer.observe(path);
+    observer.observe(journey);
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   }
   addEventListener('scroll', schedule, { passive: true, signal });
@@ -148,6 +199,22 @@ export function mountJourney(signal) {
   addEventListener('pageshow', schedule, { signal });
   signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
   update();
+
+  // The map tab turns the page back to the map like a book page.
+  const tab = document.querySelector('[data-map-flip]');
+  const flip = document.querySelector('[data-page-flip]');
+  if (tab) {
+    tab.addEventListener('pointerenter', () => warmPage(tab.href), { signal });
+    tab.addEventListener('focus', () => warmPage(tab.href), { signal });
+    tab.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      sfx.pageTurn();
+      if (reduceMotion() || !flip) return;
+      event.preventDefault();
+      flip.dataset.state = 'turning';
+      setTimeout(() => navigate(tab.getAttribute('href')).catch(() => location.assign(tab.href)), 640);
+    }, { signal });
+  }
 
   // Traveling to another island closes the mist first.
   for (const link of journey.querySelectorAll('[data-travel]')) {

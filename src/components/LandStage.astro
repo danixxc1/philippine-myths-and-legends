@@ -1,0 +1,16 @@
+---
+// One pop-up scene on the island journey: a paper cut-out in three layers
+// that folds up from the page as you scroll to it (journey.js). Each layer
+// carries a dark copy of itself, nudged down and right, as its paper shadow.
+import type { LandScene } from '../lib/land-scenes';
+
+interface Props { scene: LandScene }
+const { scene } = Astro.props;
+---
+<div class:list={['land-stage', scene.id]} aria-hidden="true" data-plate>
+  <div class="plate-fold">
+    {scene.layers.map((layer, index) => (
+      <svg class:list={['plate-layer', `layer-${index}`]} viewBox="0 0 320 260" preserveAspectRatio="xMidYMax meet" data-depth={layer.depth} focusable="false" set:html={`<g class="plate-shade" transform="translate(3 5)">${layer.svg.replace(/<clipPath[\s\S]*?<\/clipPath>/g, '')}</g>${layer.svg}`}></svg>
+    ))}
+  </div>
+</div>

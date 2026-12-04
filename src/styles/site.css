@@ -607,12 +607,12 @@ body { position: relative; }
 /* High contrast: no see-through or blurred panels, solid borders, thicker
    focus rings and underlined links. */
 .reading-contrast :is(.site-header, .site-header[data-scrolled='true']) { background: #061412; backdrop-filter: none; box-shadow: none; border-bottom: 2px solid var(--gold); }
-.reading-contrast :is(.map-link, .map-preview, .about-steps li, .journey .island-intro-copy, .journey-stops, .journey-back, .stop-label, .quiz-panel, .music-player, .music-pill, .language-link, .reader-controls summary) { backdrop-filter: none; }
+.reading-contrast :is(.map-link, .map-preview, .about-steps li, .journey .island-intro-copy, .journey-stops, .stop-label, .quiz-panel, .music-player, .music-pill, .language-link, .reader-controls summary) { backdrop-filter: none; }
 .reading-contrast :is(.map-link, .map-preview, .about-steps li) { background: #061412; border-color: #fff3d4; }
 .reading-contrast .journey .island-intro-copy { background: #061412; border-color: #fff3d4; }
 .reading-contrast :is(.language-link, .reader-controls summary) { background: #061412; border-color: #fff3d4; }
 .reading-contrast :focus-visible { outline-width: 4px; }
-.reading-contrast main a:not(.button, .map-link, .map-explore, .scene-link, .journey-start, .journey-back) { text-decoration: underline; text-decoration-thickness: .12em; }
+.reading-contrast main a:not(.button, .map-link, .map-explore, .scene-link, .journey-start, .journey-tab, .sea-island) { text-decoration: underline; text-decoration-thickness: .12em; }
 .reading-contrast .site-tip { background: #000; border-color: #fff3d4; }
 :root[data-theme='light'].reading-contrast :is(.site-header, .site-header[data-scrolled='true']) { background: #fffef7; border-bottom-color: #193829; }
 :root[data-theme='light'].reading-contrast :is(.map-link, .map-preview, .about-steps li, .journey .island-intro-copy, .language-link, .reader-controls summary) { background: #fffef7; border-color: #193829; }
