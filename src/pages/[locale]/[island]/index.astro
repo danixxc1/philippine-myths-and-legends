@@ -6,7 +6,6 @@ import { islandOverviews, overviewWords } from '../../../lib/island-overviews';
 import { collection, stories } from '../../../lib/stories';
 import { landScenes } from '../../../lib/land-scenes';
 import { storyArt } from '../../../lib/story-art';
-import outlines from '../../../lib/island-outlines.json';
 import Icon from '../../../components/Icon.astro';
 import FloatingLights from '../../../components/FloatingLights.astro';
 import LandStage from '../../../components/LandStage.astro';
@@ -32,9 +31,28 @@ const others = islands.filter((other) => other !== island);
 const scenes = landScenes[island];
 const sceneAt = (at: string, part = 0) => scenes.find((scene) => scene.at === at && scene.part === part);
 const introScene = sceneAt('island-intro');
-// Each island at the end of the trail is drawn from the same outline as the map.
-const isleBoxes: Record<Island, string> = { luzon: '96 19 227 363', visayas: '207 233 154 117', mindanao: '138 299 245 165' };
+// The next islands peek in from the bottom corners of the sea, just above the
+// footer: only a corner of each, drawn simple, with one landmark so a child
+// can tell them apart (Mayon, the Chocolate Hills, Mount Apo).
 const isleLand: Record<Island, [string, string]> = { luzon: ['#ffe0a0', '#bd8d4f'], visayas: ['#a1e8d1', '#4d9d91'], mindanao: ['#d8e8a0', '#77a168'] };
+const isleShape = 'M0 260V96C30 72 70 76 98 60C132 40 178 46 206 70C234 92 264 98 286 130C306 158 332 178 346 212C354 234 358 250 360 260Z';
+const islePalm = (x: number, y: number, lean: number) => `<g class="isle-palm"><path class="ci-trunk" d="M${x - 2} ${y}q${lean * 4}-18 ${lean * 10}-34l3 1q${lean * -4} 18 ${lean * -9} 33z"/>`
+  + `<path class="ci-leaf" d="M${x + lean * 10} ${y - 34}q-18-8-30 6q16-8 30-4zM${x + lean * 10} ${y - 34}q16-12 30-2q-16-4-30 4zM${x + lean * 10} ${y - 34}q-6-16-22-18q14 8 20 20zM${x + lean * 10} ${y - 34}q10-14 26-14q-16 4-24 16z"/></g>`;
+const isleMark: Record<Island, string> = {
+  // Mayon: a perfect cone with a snowy cap and a puff of smoke.
+  luzon: '<path class="ci-peak" d="M112 100Q156 66 168 30h12q14 36 58 70z"/><path class="ci-cap" d="M168 30h12l6 14q-6 4-12 0-6 4-12 0z"/><path class="ci-smoke isle-smoke" d="M170 24q-4-10 6-12 2-8 12-6 8-4 12 4-6 6-14 6-6 8-16 8z"/>',
+  // The Chocolate Hills: round brown mounds in a row.
+  visayas: '<path class="ci-mound" d="M100 96q20-40 42 0zM136 92q24-48 50 0zM178 96q20-36 40 0zM212 100q14-26 30 0z"/><path class="ci-shine" d="M112 82q6-8 12-8M150 70q8-10 16-10M188 82q6-7 12-7"/>',
+  // Mount Apo: a broad green mountain with a forest at its foot.
+  mindanao: '<path class="ci-peak" d="M96 100Q138 46 164 30q12-6 22 2 34 26 66 68z"/><path class="ci-cap" d="M164 30q12-6 22 2l-4 8q-8-4-14 2-4-6-10-2z"/><path class="ci-leaf" d="M110 104q6-18 12 0zM124 106q7-22 14 0zM220 104q6-18 12 0zM234 108q7-20 14 0z"/>',
+};
+const isleArt = (other: Island, fromRight: boolean) => `<defs><linearGradient id="isle-${other}" x2=".7" y2="1"><stop offset="0" stop-color="${isleLand[other][0]}"/><stop offset="1" stop-color="${isleLand[other][1]}"/></linearGradient></defs>`
+  + `<g${fromRight ? ' transform="translate(400 0) scale(-1 1)"' : ''}>`
+  + `<path class="isle-foam" d="${isleShape}"/><path class="isle-sand" d="${isleShape}"/>`
+  + `<path class="isle-land" d="${isleShape}" fill="url(#isle-${other})"/>`
+  + `<g class="isle-mark">${isleMark[other]}</g>`
+  + islePalm(40, 104, 1) + islePalm(300, 172, -1)
+  + '</g>';
 // Story rows alternate across the whole page, not per chapter:
 // art left and words right, then words left and art right.
 const rowOffset = chapters.map((_, index) => chapters.slice(0, index).reduce((sum, { entries }) => sum + entries.length, 0));
@@ -165,8 +183,8 @@ const trailStops = [
     </div>
 
     {/* The end of the trail, seen from above like the map: the beach, the shore
-        (sand, foam, rocks), the open sea, and the other two islands coming in
-        from the edges. Sulo's path ends at the dock. */}
+        (sand, foam, rocks), the open sea, and a corner of each of the other two
+        islands in the bottom corners. Sulo's path ends at the dock. */}
     <section class="journey-end" aria-labelledby="journey-end-title" data-pause-offscreen>
       <div class="end-shore" aria-hidden="true">
         <svg class="shore-sand" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
@@ -187,12 +205,7 @@ const trailStops = [
         <div class="journey-next">
           {others.map((other, index) => (
             <a class:list={['sea-island', other, index === 0 ? 'isle-from-left' : 'isle-from-right']} href={islandPath(locale, other)} data-travel={other}>
-              <svg class="sea-island-art" viewBox={isleBoxes[other]} aria-hidden="true" focusable="false">
-                <defs><linearGradient id={`isle-${other}`} x2=".85" y2="1"><stop offset="0" stop-color={isleLand[other][0]} /><stop offset="1" stop-color={isleLand[other][1]} /></linearGradient></defs>
-                <path class="isle-foam" d={outlines[other]} />
-                <path class="isle-sand" d={outlines[other]} />
-                <path class="isle-land" d={outlines[other]} fill={`url(#isle-${other})`} stroke={`url(#isle-${other})`} />
-              </svg>
+              <svg class="sea-island-art" viewBox="0 0 400 260" preserveAspectRatio={index === 0 ? 'xMinYMax meet' : 'xMaxYMax meet'} aria-hidden="true" focusable="false" set:html={isleArt(other, index !== 0)}></svg>
               <span class="isle-label" aria-hidden="true">{regions[other].name}</span>
               <span class="sea-island-name"><small>{labels.travel}</small>{regions[other].name}<Icon name="arrow-right" size={20} /></span>
             </a>

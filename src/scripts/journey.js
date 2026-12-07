@@ -335,7 +335,9 @@ export function mountJourney(signal) {
       walkTimer = setTimeout(() => delete sulo?.dataset.walking, 160);
       return;
     }
-    const stride = Math.sign(gap) * Math.min(Math.abs(gap) * .14, 7);
+    // Closes most of the gap each frame so he keeps up with the scroll; the cap
+    // only stops a blink-fast dash on long sideways stretches.
+    const stride = Math.sign(gap) * Math.min(Math.abs(gap), Math.max(Math.abs(gap) * .35, 2), 48);
     placeSulo(suloAt + stride, false);
     if (sulo && !('walking' in sulo.dataset)) sulo.dataset.walking = '';
     suloFrame = requestAnimationFrame(walkSulo);

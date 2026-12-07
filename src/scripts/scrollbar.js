@@ -87,6 +87,9 @@ function disable() {
 
 function sync() {
   if (finePointer.matches) enable(); else disable();
+  // Astro copies the new page's <html> attributes on every move between pages,
+  // which drops this class and brings the browser's own bar back beside ours.
+  if (bar) root.classList.add('overlay-scroll');
   schedule();
 }
 

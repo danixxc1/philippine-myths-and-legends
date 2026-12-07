@@ -148,8 +148,8 @@ const visayas: LandScene[] = [
       { depth: -14, svg: `<circle class="l-moon" cx="226" cy="64" r="34"/><circle class="l-moonshade" cx="240" cy="58" r="8"/>` + stars([[30, 30], [80, 60], [140, 20], [290, 120], [180, 90], [300, 24]]) },
       { depth: 6, svg: '', parts: [{ motion: 'bob', svg:
         // The Bakunawa, a great sea serpent, rising to swallow the moon.
-        `<path class="s-serpent" d="M30 250q10-60 60-50t40 50q-10 30 30 14t30-80q-10-46 40-74"/>`
-        + `<path class="s-belly" d="M36 246q12-50 54-42t34 44q-6 20 28 8t26-74q-8-42 34-66"/>`
+        `<path class="s-serpent" d="M30 250q10-60 60-50t40 50q-10 6 30-6t30-80q-10-46 42-90"/>`
+        + `<path class="s-belly" d="M36 246q12-50 54-42t34 44q-6 6 28-4t26-72q-8-46 46-92"/>`
         + `<path class="l-teal" d="M220 64q20-14 40-4l-6 10 14 2q-10 18-34 14l-8-6z"/><path class="l-deep" d="M240 68l18 4-16 4z"/>`
         + `<circle class="l-glow" cx="236" cy="62" r="3"/>`
         + `<path class="l-fin" d="M66 204l6-20 8 18zM104 208l10-18 4 20zM176 186l14-14 0 20zM186 140l16-10-4 20z"/>` }] },

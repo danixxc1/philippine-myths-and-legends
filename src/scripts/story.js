@@ -32,6 +32,10 @@ function mountBook(section, signal) {
   let perSpread = 2;
   let animating = null;
   let measuredWidth = 0;
+  // On a two-page spread the book opens like a real one: the inside of the
+  // cover (an endpaper) on the left, the title page on the right.
+  let lead = 0; // Pages before the title page (1 on a spread, 0 on one page).
+  let coverTimer = 0;
 
   const spreadCount = () => Math.ceil(pages.length / perSpread);
   const spreadOfPage = (page) => Math.floor(page / perSpread);
@@ -51,12 +55,13 @@ function mountBook(section, signal) {
       return page;
     }
     inner.append(...pages[index]);
-    if (index === 1) page.classList.add('page-first');
-    if (index > 0 && index < pages.length - 1) {
+    if (index < lead) page.classList.add('page-endpaper');
+    if (index === lead + 1) page.classList.add('page-first');
+    if (index > lead && index < pages.length - 1) {
       const number = document.createElement('span');
       number.className = 'page-number';
       number.setAttribute('aria-hidden', 'true');
-      number.textContent = String(index);
+      number.textContent = String(index - lead);
       page.append(number);
     }
     return page;
@@ -73,7 +78,10 @@ function mountBook(section, signal) {
     const inner = probe.firstElementChild;
     const overflowing = () => inner.scrollHeight > inner.clientHeight + 1;
 
-    pages = [[titleTemplate.content.cloneNode(true).firstElementChild]];
+    lead = perSpread === 2 ? 1 : 0;
+    pages = [];
+    if (lead) pages.push([]);
+    pages.push([titleTemplate.content.cloneNode(true).firstElementChild]);
     wordPage = [];
     words = [];
     const finishPage = () => {
@@ -108,6 +116,8 @@ function mountBook(section, signal) {
     measuredWidth = book.clientWidth;
 
     current = keepWord < 0 ? 0 : Math.min(spreadOfPage(wordPage[keepWord] ?? 0), spreadCount() - 1);
+    // One page at a time has no cover to close.
+    if (perSpread === 1 && book.dataset.state && book.dataset.state !== 'open') book.dataset.state = 'open';
     render();
     listeners.forEach((callback) => callback('paginate'));
   }
@@ -116,12 +126,18 @@ function mountBook(section, signal) {
     const first = current * perSpread;
     if (perSpread === 1) spread.replaceChildren(makePage(first, 'single'));
     else spread.replaceChildren(makePage(first, 'left'), makePage(first + 1, 'right'));
-    const total = spreadCount();
-    previousButton.disabled = current === 0;
-    nextButton.disabled = current >= total - 1;
-    status.textContent = status.dataset.format.replace('{page}', String(current + 1)).replace('{total}', String(total));
+    renderControls();
     rememberPageState('bookWord', current === 0 ? -1 : firstWordOn(current));
-    if (current >= total - 1) listeners.forEach((callback) => callback('end'));
+    if (current >= spreadCount() - 1) listeners.forEach((callback) => callback('end'));
+  }
+
+  function renderControls() {
+    const total = spreadCount();
+    const closed = book.dataset.state === 'closed' || book.dataset.state === 'closing';
+    // On a spread, "Previous" on the first pages closes the book again.
+    previousButton.disabled = closed || (current === 0 && perSpread === 1);
+    nextButton.disabled = !closed && current >= total - 1;
+    status.textContent = closed ? status.dataset.cover : status.dataset.format.replace('{page}', String(current + 1)).replace('{total}', String(total));
   }
 
   function overlay(page, className) {
@@ -147,9 +163,11 @@ function mountBook(section, signal) {
     return page;
   }
 
-  function go(target, { sound = true } = {}) {
+  function go(target, { sound = true, manual = false } = {}) {
     target = Math.max(0, Math.min(target, spreadCount() - 1));
     if (target === current || book.dataset.state !== 'open') return;
+    // A child turning the page takes over from the narrator.
+    if (manual) listeners.forEach((callback) => callback('manual-turn'));
     if (animating) animating();
     const forward = target > current;
     const old = [...spread.children].map((page) => page.cloneNode(true));
@@ -184,25 +202,55 @@ function mountBook(section, signal) {
     };
   }
 
-  const next = () => (book.dataset.state === 'closed' ? open() : go(current + 1));
-  const previous = () => go(current - 1);
+  const next = () => (book.dataset.state === 'closed' ? open() : go(current + 1, { manual: true }));
+  const previous = () => {
+    if (current === 0 && perSpread === 2 && book.dataset.state === 'open') close();
+    else go(current - 1, { manual: true });
+  };
+
+  const setState = (state) => {
+    book.dataset.state = state;
+    renderControls();
+  };
 
   function open() {
     if (book.dataset.state !== 'closed') return;
+    clearTimeout(coverTimer);
     if (perSpread === 1 || reduceMotion()) {
-      book.dataset.state = 'open';
+      setState('open');
       return;
     }
-    book.dataset.state = 'opening';
+    setState('opening');
     sfx.pageTurn();
-    setTimeout(() => { book.dataset.state = 'open'; }, 1250);
+    coverTimer = setTimeout(() => setState('open'), 1250);
+  }
+
+  // Close the book: the cover swings back over the title page and the book
+  // slides back to the middle.
+  function close() {
+    if (book.dataset.state !== 'open' || perSpread === 1) return;
+    clearTimeout(coverTimer);
+    listeners.forEach((callback) => callback('manual-turn'));
+    if (animating) animating();
+    if (reduceMotion()) {
+      setState('closed');
+      return;
+    }
+    sfx.pageTurn();
+    // Start from the open cover, then let it swing shut.
+    book.dataset.cover = 'up';
+    setState('closing');
+    void book.offsetWidth;
+    delete book.dataset.cover;
+    coverTimer = setTimeout(() => setState('closed'), 1250);
   }
 
   // Build the book.
   section.dataset.ready = '';
   book.dataset.state = 'closed';
   paginate();
-  if (perSpread === 1 || reduceMotion() || current > 0) book.dataset.state = 'open';
+  if (perSpread === 1 || reduceMotion() || current > 0) setState('open');
+  else renderControls();
   controls.hidden = false;
   document.fonts?.ready.then(() => { if (!signal.aborted) paginate(); });
 
@@ -213,7 +261,7 @@ function mountBook(section, signal) {
     }
   }, { threshold: .55 });
   coverWatch.observe(book);
-  signal.addEventListener('abort', () => coverWatch.disconnect());
+  signal.addEventListener('abort', () => { coverWatch.disconnect(); clearTimeout(coverTimer); });
 
   let resizeTimer;
   const resize = new ResizeObserver(() => {
@@ -274,11 +322,12 @@ function mountBook(section, signal) {
     showWord(index) {
       const page = wordPage[index];
       if (page === undefined) return;
-      if (book.dataset.state === 'closed') book.dataset.state = 'open';
+      if (book.dataset.state !== 'open') { clearTimeout(coverTimer); setState('open'); }
       const target = spreadOfPage(page);
       if (target !== current) go(target);
     },
     goToEnd() { go(spreadCount() - 1); },
+    isOpen: () => book.dataset.state === 'open',
     on(callback) { listeners.add(callback); },
   };
 }
@@ -304,6 +353,8 @@ function mountReadAlong(section, book, signal) {
 
   if (!audio?.getAttribute('src')) return;
   panel.hidden = false;
+  // Turning a page by hand stops the voice, so it never pulls the book back.
+  book.on((event) => { if (event === 'manual-turn' && !audio.paused) audio.pause(); });
   if (timings.length) tip.hidden = false;
   signal.addEventListener('abort', () => { audio.pause(); cancelAnimationFrame(frame); });
 

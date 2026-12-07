@@ -174,7 +174,7 @@ export const storyArt: Record<string, StoryArt> = {
       { svg: stars([[24, 24], [70, 50], [130, 18], [292, 30], [200, 70], [300, 92], [44, 96]]), motion: 'twinkle' },
       { svg: moon(232, 40, 18) + `<circle class="l-moonshade" cx="244" cy="36" r="5"/>` },
       // The Bakunawa rises out of the sea toward the last moon.
-      { svg: `<path class="s-serpent" d="M30 170q10-40 50-34t30 34q-6 20 24 8t24-56q-6-30 34-48"/><path class="s-belly" d="M36 168q10-34 44-28t26 30q-4 14 22 6t20-50q-6-28 30-44"/><path class="l-teal" d="M184 60q18-12 34-2l-6 8 12 2q-8 14-28 10l-6-4z"/><circle class="l-glow" cx="198" cy="60" r="2.4"/><path class="l-fin" d="M62 138l5-16 7 14zM96 142l8-14 3 16zM150 126l11-11v16zM160 92l13-8-3 16z"/>`, motion: 'bob' },
+      { svg: `<path class="s-serpent" d="M30 170q10-40 50-34t30 34q-6 20 24 8t24-56q-6-32 38-58"/><path class="s-belly" d="M36 168q10-34 44-28t26 30q-4 14 22 6t20-50q-6-32 44-58"/><path class="l-teal" d="M184 60q18-12 34-2l-6 8 12 2q-8 14-28 10l-6-4z"/><circle class="l-glow" cx="198" cy="60" r="2.4"/><path class="l-fin" d="M62 138l5-16 7 14zM96 142l8-14 3 16zM150 126l11-11v16zM160 92l13-8-3 16z"/>`, motion: 'bob' },
       { svg: water(150) + foam(160), motion: 'ripple' },
       // People on the shore beat pots and drums to make the serpent let go.
       { svg: `<path class="l-near" d="M0 ${H}v-16q40-6 90-2l30 18z"/>` + person(26, 166, 30, 'l-red', 'l-cream') + person(48, 166, 26, 'l-teal', 'l-cream', -1) + `<path class="l-wood" d="M66 166v-12h14v12z"/><path class="l-straw" d="M64 154h18v-3H64z"/>` },
