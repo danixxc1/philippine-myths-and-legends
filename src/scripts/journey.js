@@ -199,19 +199,25 @@ export function mountJourney(signal) {
   signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
   update();
 
-  // The map tab turns the page back to the map like a book page.
+  // The map tab pulls out further, then the island page fades into the map.
   const tab = document.querySelector('[data-map-flip]');
-  const flip = document.querySelector('[data-page-flip]');
   if (tab) {
     tab.addEventListener('pointerenter', () => warmPage(tab.href), { signal });
     tab.addEventListener('focus', () => warmPage(tab.href), { signal });
     tab.addEventListener('click', (event) => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       sfx.pageTurn();
-      if (reduceMotion() || !flip) return;
+      if (reduceMotion()) return;
       event.preventDefault();
-      flip.dataset.state = 'turning';
-      setTimeout(() => navigate(tab.getAttribute('href')).catch(() => location.assign(tab.href)), 640);
+      tab.dataset.pulled = '';
+      // The fade class rides into the new page, which runs the view transition.
+      const carry = (swap) => swap.newDocument.documentElement.classList.add('map-fade');
+      document.addEventListener('astro:before-swap', carry, { once: true });
+      document.addEventListener('astro:after-swap', () => setTimeout(() => root.classList.remove('map-fade'), 900), { once: true });
+      const from = location.href;
+      setTimeout(() => navigate(tab.getAttribute('href')).catch(() => location.assign(tab.href)), 260);
+      // Safety net: if the soft move stalls, load the map the plain way.
+      setTimeout(() => { if (location.href === from && tab.isConnected) location.assign(tab.href); }, 3000);
     }, { signal });
   }
 

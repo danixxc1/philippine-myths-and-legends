@@ -392,7 +392,19 @@
   font-weight: 700;
   text-decoration: none;
   transform: translateX(calc(-100% + 2.9rem));
-  transition: transform .35s cubic-bezier(.3, 1.4, .5, 1);
+  /* No overshoot: a bounce past 0 would open a gap at the left edge. */
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+/* Paper that reaches past the left edge, so pulling the tab out never shows a gap. */
+.journey-tab::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  right: 100%;
+  width: 3rem;
+  border-block: 1px solid #b9a57c;
+  background: #e9dcbc;
 }
 .journey-tab span { opacity: 0; transition: opacity .2s ease; }
 .journey-tab:hover span, .journey-tab:focus-visible span { opacity: 1; }
@@ -411,27 +423,9 @@
 .journey-tab:hover, .journey-tab:focus-visible { transform: translateX(0); }
 .journey-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
-/* The map page that turns over the island when the tab is used. */
-.page-flip { position: fixed; inset: 0; z-index: 80; pointer-events: none; perspective: 110rem; visibility: hidden; }
-.page-flip-sheet {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at 50% 45%, #0f3a3a, #061815);
-  box-shadow: 0 0 4rem #000000a0;
-  transform-origin: 0 50%;
-  transform: rotateY(-100deg);
-  opacity: 0;
-}
-.page-flip-sheet img { width: min(92vw, 70rem); height: auto; }
-.page-flip[data-state='turning'] { visibility: visible; }
-.page-flip[data-state='turning'] .page-flip-sheet { animation: page-turn-back .64s cubic-bezier(.45, .05, .35, 1) forwards; }
-@keyframes page-turn-back {
-  from { transform: rotateY(-100deg); opacity: .3; }
-  40% { opacity: 1; }
-  to { transform: rotateY(0); opacity: 1; }
-}
+/* Pulled: the tab slides further out while the page fades into the map. */
+.journey-tab[data-pulled] { transform: translateX(2.4rem); transition-duration: .28s; }
+.journey-tab[data-pulled] span { opacity: 1; }
 
 [data-reveal] { opacity: 0; transform: translateY(1.4rem); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--n, 0) * 110ms); }
 [data-reveal].revealed { opacity: 1; transform: none; }

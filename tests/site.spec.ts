@@ -63,6 +63,30 @@ test('travels from the map into an island journey with chapter stops', async ({ 
   await expect(page.locator('#legends [data-scene]').first()).toBeVisible();
 });
 
+test('pulls the map tab out and fades back to the map', async ({ page }) => {
+  await quiet(page);
+  await page.goto('/en/luzon/');
+  // Note whether the tab was pulled out just before the page swaps.
+  await page.evaluate(() => document.addEventListener('astro:before-swap', () => {
+    sessionStorage.setItem('tab-pulled', String(document.querySelector('[data-map-flip]')?.hasAttribute('data-pulled')));
+  }, { once: true }));
+  await page.locator('[data-map-flip]').click();
+  await expect(page).toHaveURL('/en/');
+  expect(await page.evaluate(() => sessionStorage.getItem('tab-pulled'))).toBe('true');
+  await expect(page.getByRole('heading', { level: 1, name: 'Philippine Myths & Legends' })).toBeVisible();
+  await expect(page.locator('html')).not.toHaveClass(/map-fade/, { timeout: 3000 });
+});
+
+test('with reduced motion the map tab goes straight to the map', async ({ page }) => {
+  await quiet(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/luzon/');
+  const tab = page.locator('[data-map-flip]');
+  await tab.click();
+  await expect(page).toHaveURL('/en/');
+  await expect(page.locator('html')).not.toHaveClass(/map-fade/);
+});
+
 test('sends old category links to the matching chapter of the journey', async ({ page }) => {
   await quiet(page);
   await page.goto('/en/visayas/legends/');
