@@ -311,12 +311,12 @@
 /* Paper cut-out scenes between the chapters. journey.js folds each one up
    (rotateX) as it scrolls into view and slides its three layers past each
    other (translate3d), so the land feels deep. Transform and opacity only. */
-.land-stage {
+.land-stage, .story-art {
   --far: #1d4842; --mid: #143a33; --near: #0d2a25; --deep: #081c19;
   --wood: #7a4f28; --thatch: #a8763a; --straw: #c9a25a; --leaf: #2f6b45; --rice: #3f7a3c;
   --water: #1d5560; --foam: #d8fff0; --cloud: #2a5550; --smoke: #6d7f78; --snow: #c9d6cf;
   --red: #c9503a; --cream: #efe4c8; --skin: #a8683f; --hair: #120d0a; --teal: #2f9a8c; --purple: #6a4a9c;
-  --moon: #ffe6a8; --gold: #ffd375; --edge: #f6ead0;
+  --moon: #ffe6a8; --gold: #ffd375; --edge: #f6ead0; --sun: #ffb54d;
 }
 .land-stage {
   position: relative;
@@ -350,7 +350,8 @@
   background: linear-gradient(180deg, #e9dcbc, #b9a57c);
   opacity: .55;
 }
-.plate-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plate-depth, .plate-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plate-layer { overflow: visible; }
 .plate-layer :is(path, circle):not([class^='s-']) { stroke: var(--edge); stroke-opacity: .5; stroke-width: 1.2; stroke-linejoin: round; }
 .plate-shade { opacity: .38; }
 .plate-layer .plate-shade * { fill: #020a08 !important; stroke: none !important; }
@@ -369,6 +370,53 @@
 .s-serpent { stroke: #1f7f73; stroke-width: 20 !important; } .s-belly { stroke: #8fd6c1; stroke-width: 6 !important; stroke-dasharray: 3 7; }
 .s-cane { stroke: #6a9a3c; stroke-width: 4 !important; } .s-reed { stroke: #5f8a3c; } .s-gold { stroke: var(--gold); stroke-width: 2 !important; }
 .s-rain { stroke: #9cc8d6; stroke-opacity: .7; stroke-width: 1.6 !important; }
+.l-sun { fill: var(--sun); } .s-sun { stroke: var(--sun); stroke-width: 2.4 !important; } .l-spirit { fill: var(--gold); fill-opacity: .22; }
+.l-eclipse { fill: var(--deep); } .s-vine { stroke: var(--leaf); stroke-width: 3 !important; } .s-wind { stroke: var(--cloud); stroke-opacity: .9; }
+.s-serpent-thin { stroke: #1f7f73; stroke-width: 7 !important; } .s-crab { stroke: var(--red); stroke-width: 4 !important; }
+.plate-layer :is(.l-sun, .l-spirit, .l-eclipse) { stroke: none; }
+
+/* ---------- Story pictures (src/lib/story-art.ts) ---------- */
+/* The same paper cut-outs, in a 16:9 frame with a sky behind them. */
+.story-art {
+  --sky-a: #0a1f26; --sky-b: #1a4443;
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  background: linear-gradient(180deg, var(--sky-a), var(--sky-b));
+}
+.story-art.sky-dusk { --sky-a: #1c2241; --sky-b: #5b3b4c; }
+.story-art.sky-dawn { --sky-a: #12303a; --sky-b: #33605a; }
+.story-art .plate-layer :is(path, circle):not([class^='s-']) { stroke-width: 1; }
+.journey .scene-art.has-paper-art { background: none; }
+
+/* Gentle idle motion for paper pieces (story pictures and pop-up scenes).
+   Each piece is its own layer, so only transform and opacity change. */
+.move-sway { transform-origin: var(--ox, 50%) var(--oy, 100%); animation: art-sway 5.5s ease-in-out infinite alternate; }
+.move-ripple { animation: art-ripple 6s ease-in-out infinite alternate; }
+.move-walk { animation: art-walk 28s linear infinite; }
+.move-orbit { transform-origin: var(--ox, 50%) var(--oy, 50%); animation: art-orbit 48s linear infinite; }
+.move-drift { animation: art-drift 14s ease-in-out infinite alternate; }
+.move-bob { animation: art-bob 3.8s ease-in-out infinite alternate; }
+.move-twinkle { animation: art-twinkle 2.6s ease-in-out infinite alternate; }
+.move-fall { animation: art-fall 1.3s linear infinite; }
+:is(.move-sway, .move-ripple, .move-walk, .move-orbit, .move-drift, .move-bob, .move-twinkle, .move-fall) { animation-delay: var(--delay, 0s); }
+@keyframes art-sway { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+@keyframes art-ripple { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+@keyframes art-walk { from { transform: translateX(-30%); } to { transform: translateX(110%); } }
+@keyframes art-orbit { to { transform: rotate(360deg); } }
+@keyframes art-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+@keyframes art-bob { from { transform: translateY(-1.5%); } to { transform: translateY(1.5%); } }
+@keyframes art-twinkle { from { opacity: .45; } to { opacity: 1; } }
+@keyframes art-fall { from { transform: translateY(-6%); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(8%); opacity: 0; } }
+
+/* Story rows alternate across the whole island page (the island page sets
+   .art-right on every second row): art left and words right, then the other way. */
+.journey .story-scene:nth-child(n) { --bank-direction: -1; }
+.journey .story-scene:nth-child(n) :is(.scene-art, .scene-copy) { grid-area: auto; }
+.journey .story-scene.art-right:nth-child(n) { --bank-direction: 1; }
+.journey .story-scene.art-right:nth-child(n) .scene-art { grid-area: 1 / 2; }
+.journey .story-scene.art-right:nth-child(n) .scene-copy { grid-area: 1 / 1; }
 .twinkle { animation: twinkle 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
 /* ---------- Back to the map: the pull tab ---------- */
@@ -454,11 +502,15 @@
 :root[data-theme='light'] .journey-end h2 { text-shadow: 0 2px 10px #0b3a40; }
 :root[data-theme='light'] .journey-end > .wrapper > p { color: #ffffff; }
 :root[data-theme='light'] .sea-island-name { background: #0f4a50e6; }
-:root[data-theme='light'] .land-stage {
+:root[data-theme='light'] :is(.land-stage, .story-art) {
   --far: #8fb8a2; --mid: #6b9e74; --near: #3f7a4e; --deep: #2a4a34; --cloud: #f4f1e6; --smoke: #c7c2b4;
   --water: #5fb0b8; --edge: #fffaf0; --wood: #8a5a2b; --rice: #8cbf4f; --leaf: #4f8f4a;
 }
 :root[data-theme='light'] .plate-layer .l-moon { fill: #fff6dc; }
+:root[data-theme='light'] .story-art { --sky-a: #a9cfe0; --sky-b: #e9f0de; --sun: #f59a2c; --gold: #f2b437; }
+:root[data-theme='light'] .story-art.sky-night { --sky-a: #6f8fc4; --sky-b: #c9d6e6; }
+:root[data-theme='light'] .story-art.sky-dusk { --sky-a: #e79c7c; --sky-b: #fbe1b6; }
+:root[data-theme='light'] .story-art.sky-dawn { --sky-a: #9fd4dc; --sky-b: #f4efd8; }
 :root[data-theme='light'] .journey-kicker, :root[data-theme='light'] .chapter-number { color: #8a4f1c; }
 :root[data-theme='light'] .chapter-number { background: #fff8e8d9; border-color: #b9a57c; }
 :root[data-theme='light'] .journey .island-intro-copy { background: #fffaf0e0; border-color: #cbb98f; }
@@ -493,19 +545,22 @@
   .journey .scene-list, .journey .island-intro-grid, .chapter-head { padding-left: 1.4rem; }
 }
 @media (max-width: 47rem) {
+  .journey .story-scene.art-right:nth-child(n) :is(.scene-art, .scene-copy) { grid-area: auto; }
   .journey-next { grid-template-columns: minmax(0, 1fr); }
   .journey .scene-copy h3 { font-size: clamp(1.9rem, 8vw, 3rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .plate-fold { transform: none !important; opacity: 1 !important; will-change: auto; }
-  .plate-layer { transform: none !important; }
+  .plate-depth, .plate-layer { transform: none !important; }
+  .plate-layer { animation: none !important; }
   .journey-tab { transition: none; }
   .sea-island-art svg, .isle-ripple, .end-waves .wave, .twinkle { animation: none; }
   .isle-ripple { opacity: 0; }
   .journey-backdrop img, .journey-backdrop .day-landscape, .journey-hills, .journey-drift { transform: none !important; }
   .journey-hero h1 span, .journey-kicker, .journey-intro { animation: none; }
 }
-:root.reading-motion :is(.journey-backdrop img, .journey-backdrop .day-landscape, .journey-hills, .journey-drift, .plate-fold, .plate-layer) { transform: none !important; }
+:root.reading-motion :is(.journey-backdrop img, .journey-backdrop .day-landscape, .journey-hills, .journey-drift, .plate-fold, .plate-depth, .plate-layer) { transform: none !important; }
+:root.reading-motion .plate-layer { animation: none !important; }
 :root.reading-motion .plate-fold { opacity: 1 !important; }
 :root.reading-motion :is(.sea-island-art svg, .isle-ripple, .end-waves .wave, .twinkle) { animation: none; }
 :root.reading-motion .isle-ripple { opacity: 0; }

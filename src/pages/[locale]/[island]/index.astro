@@ -5,10 +5,12 @@ import { categoryHeading, categoryIntro, islandPath, mapPath, otherLocale, regio
 import { islandOverviews, overviewWords } from '../../../lib/island-overviews';
 import { collection, stories } from '../../../lib/stories';
 import { landScenes } from '../../../lib/land-scenes';
+import { storyArt } from '../../../lib/story-art';
 import outlines from '../../../lib/island-outlines.json';
 import Icon from '../../../components/Icon.astro';
 import FloatingLights from '../../../components/FloatingLights.astro';
 import LandStage from '../../../components/LandStage.astro';
+import StoryArt from '../../../components/StoryArt.astro';
 import Frame from '../../../layouts/Frame.astro';
 import '../../../styles/illustrated-reading.css';
 import '../../../styles/journey.css';
@@ -32,6 +34,9 @@ const introScene = sceneAt('island-intro');
 // Each island at the end of the trail is drawn from the same outline as the map.
 const isleBoxes: Record<Island, string> = { luzon: '96 19 227 363', visayas: '207 233 154 117', mindanao: '138 299 245 165' };
 const isleLand: Record<Island, [string, string]> = { luzon: ['#ffe0a0', '#bd8d4f'], visayas: ['#a1e8d1', '#4d9d91'], mindanao: ['#d8e8a0', '#77a168'] };
+// Story rows alternate across the whole page, not per chapter:
+// art left and words right, then words left and art right.
+const rowOffset = chapters.map((_, index) => chapters.slice(0, index).reduce((sum, { entries }) => sum + entries.length, 0));
 const trailStops = [
   { id: 'overview', label: labels.overview },
   ...categories.map((category) => ({ id: category, label: categoryHeading[locale][category] })),
@@ -121,13 +126,14 @@ const trailStops = [
         <div class="wrapper trail-content">
           {entries.length ? (
             <ol class="scene-list" role="list">
-              {entries.map((entry) => {
+              {entries.map((entry, index) => {
                 const content = entry[locale];
                 const id = sceneId(entry.slug);
+                const art = storyArt[entry.slug];
                 return (
-                  <li class="story-scene" id={id} data-scene>
-                    <a class="scene-art" href={storyPath(locale, entry.slug)} tabindex="-1" aria-hidden="true">
-                      <img src={`/media/stories/${entry.image}`} alt="" width="640" height="420" loading="lazy" decoding="async" />
+                  <li class:list={['story-scene', { 'art-right': (rowOffset[chapterIndex] + index) % 2 === 1 }]} id={id} data-scene data-pause-offscreen>
+                    <a class:list={['scene-art', { 'has-paper-art': art }]} href={storyPath(locale, entry.slug)} tabindex="-1" aria-hidden="true">
+                      {art ? <StoryArt {art} /> : <img src={`/media/stories/${entry.image}`} alt="" width="640" height="420" loading="lazy" decoding="async" />}
                     </a>
                     <div class="scene-copy">
                       <p class="scene-community">{content.community}</p>

@@ -66,7 +66,7 @@ The island pages feel like a moving picture book walk, not a list of AI pictures
 
 ## Steps
 
-One pull request per group, in this order. Each is checked before the next starts.
+All groups go on one branch, `feature/005-island-journey-polish`, with one pull request. Groups are built in this order, each checked before the next starts.
 
 | # | Change (files) | Check |
 |---|---|---|
@@ -76,13 +76,15 @@ One pull request per group, in this order. Each is checked before the next start
 | 4 | D: new background drawing, trail and Sulo in `journey.js` and `journey.css` | Scroll at four points per island; frame-rate check; phone check |
 | 5 | E: end section in the island page, `journey.css`, outlines from `src/lib/island-outlines.json` | All 3 islands at desktop and 375 px phone; waves loop with no jump (watch 10 s); travel links work by keyboard; reduced motion: still sea |
 
-D and E share the background drawing, so build them in the same PR if that is simpler.
+D and E share the background drawing.
 
 Then update [DESIGN](../docs/DESIGN.md) for the new art and motion rules.
 
 ## Result
 
-### A. Quick fixes (branch `feature/005-quick-fixes`)
+All groups are on branch `feature/005-island-journey-polish` (one PR). Groups A and B first went out as separate PRs; the owner asked for one branch, so those PRs were closed.
+
+### A. Quick fixes
 
 - Day and night: one 0.7 s cross-fade of the whole page (`lantern.js`, `magic.css`). The sky veil, sunset and sunrise are gone. Reduced motion switches at once.
 - Tooltips: moving from a button with a tip to one with none (like "Aa") now closes the old tip (`tooltips.js`). New browser test.
@@ -93,12 +95,24 @@ Then update [DESIGN](../docs/DESIGN.md) for the new art and motion rules.
 - Checks: `npm test` pass, `npm run check` 0 errors 0 warnings, `npm run release` builds. `npm run test:browser`: 58 passed, 3 skipped (mouse-only on phone); 7 timed out with 2 workers on this laptop and all passed when re-run with `--workers=1`.
 - Eye check: desktop 1024 px and phone 375 px, day and night, keyboard tip on focus. Reduced motion takes the instant path (no view transition).
 
-Each group is its own branch from `main`, so this plan file (added in group A's PR) holds the results of all groups.
-
-### B. Map tab (branch `feature/005-map-tab`)
+### B. Map tab
 
 - The tab slides out with no overshoot (`cubic-bezier(.2, .8, .2, 1)`). A strip of paper reaches past the left edge, so the tab never shows a gap.
 - On click the tab pulls 2.4 rem further out, then the island page cross-fades (0.6 s) into the home map with a view transition. The page-flip sheet and its CSS are gone. A plain page load takes over if the soft move stalls for 3 s.
 - Reduced motion: the tab is a plain link straight to the map.
 - Checks: `npm test` pass, `npm run check` 0 errors 0 warnings, `npm run release` builds. `npm run test:browser`: new tab tests pass 6 of 6 in repeat runs; the full run had 62 passed, 1 skipped and 4 time-outs under 2 workers. "Travels from the map into an island journey" also fails 3 of 4 times on `main` on this laptop, so it is an older local flake, not this change.
 - Eye check: desktop 1024 px (hover, pull, fade to map) and phone 375 px (pulled tab, no gap).
+
+### C. Story scenes (in progress)
+
+- New `src/lib/story-art.ts`: 15 paper cut-out pictures drawn in code, one per story, in the pop-up scene style. `src/components/StoryArt.astro` draws each layer as its own `<svg>`, so moving pieces move as whole layers. Island pages only; story pages and "Find a story" keep their pictures.
+- Motion: the sun and moon circle, the carabao walks past the hut, leaves and reeds sway, water ripples, boats bob, clouds and smoke drift, stars twinkle, rain falls. Pop-up scenes got the same idle motion (`land-scenes.ts` `parts`, `LandStage.astro`). Rows and scenes pause off screen (`data-pause-offscreen`); reduced motion stops all of it.
+- Day and night recolor every picture, with its own sky.
+- Story rows alternate sides across the whole island page (`.art-right`), not per chapter.
+- Done so far: build passes, all 15 pictures checked by eye at desktop size in day and night.
+- Checks on the one branch (A + B + C): `npm test` pass, `npm run check` 0 errors 0 warnings, `npm run release` builds, `npm run test:browser` 73 passed, 3 skipped (mouse-only on phone). New tests: every story row has its paper picture and rows alternate sides; reduced motion leaves 0 running art animations.
+- Not done yet: phone and keyboard eye checks of the new art, page weight check.
+
+### D and E
+
+Not started.

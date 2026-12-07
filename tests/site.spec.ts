@@ -87,6 +87,38 @@ test('with reduced motion the map tab goes straight to the map', async ({ page }
   await expect(page.locator('html')).not.toHaveClass(/map-fade/);
 });
 
+test('gives every story on an island page its own paper picture, alternating sides', async ({ page, isMobile }) => {
+  await quiet(page);
+  for (const island of ['luzon', 'visayas', 'mindanao']) {
+    await page.goto(`/en/${island}/`);
+    const rows = page.locator('.story-scene');
+    const count = await rows.count();
+    expect(count).toBeGreaterThan(0);
+    await expect(page.locator('.story-scene .story-art')).toHaveCount(count);
+    await expect(page.locator('.story-scene .scene-art img')).toHaveCount(0);
+    if (isMobile) continue;
+    // Art on the left, then on the right, across the whole page.
+    for (let index = 0; index < Math.min(count, 4); index += 1) {
+      const row = rows.nth(index);
+      const art = (await row.locator('.scene-art').boundingBox())!;
+      const copy = (await row.locator('.scene-copy').boundingBox())!;
+      expect(art.x < copy.x).toBe(index % 2 === 0);
+    }
+  }
+});
+
+test('stops all story and pop-up art motion with reduced motion', async ({ page }) => {
+  await quiet(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/luzon/');
+  await page.locator('.story-scene').first().scrollIntoViewIfNeeded();
+  const running = await page.evaluate(() => document.getAnimations()
+    .filter((animation) => animation.playState === 'running')
+    .filter((animation) => (animation.effect as KeyframeEffect)?.target?.closest?.('.story-art, .land-stage'))
+    .length);
+  expect(running).toBe(0);
+});
+
 test('sends old category links to the matching chapter of the journey', async ({ page }) => {
   await quiet(page);
   await page.goto('/en/visayas/legends/');
