@@ -38,6 +38,11 @@
   backdrop-filter: blur(10px);
   box-shadow: 0 .8rem 2rem #0000004d;
 }
+/* On bigger screens it stays under the header while the book is read, so
+   pause is always in reach. (On phones it is two rows tall and would cover the page.) */
+@media (min-width: 47rem) {
+  .read-along { position: sticky; z-index: 8; top: calc(var(--header-clear) + .4rem); }
+}
 :root[data-theme='light'] .read-along { background: #fffaf0e6; border-color: #b9a57c; box-shadow: 0 .6rem 1.4rem #4a3d2226; }
 .read-play {
   display: grid;
@@ -108,16 +113,14 @@
 .book {
   --pps: 2;
   --page-w: calc((100cqw - 2.5rem) / 2);
-  --page-h: min(calc(var(--page-w) * 1.36), calc(100svh - 10rem));
+  --page-h: min(calc(var(--page-w) * 1.36), calc(100svh - 12.5rem));
   position: relative;
   width: calc(var(--page-w) * 2);
   height: var(--page-h);
   margin: 0 auto 1.2rem;
-  transform: rotateX(5deg);
   transform-style: preserve-3d;
-  transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+  transition: transform 1.25s cubic-bezier(.6, 0, .25, 1);
 }
-.book:hover { transform: rotateX(2deg); }
 @container (max-width: 46rem) {
   .book { --pps: 1; --page-w: calc(100cqw - 1.4rem); --page-h: min(calc(var(--page-w) * 1.45), calc(100svh - 9rem)); width: var(--page-w); }
 }
@@ -224,30 +227,102 @@
 .leaf-single-forward .leaf-back { opacity: 0; }
 .book-spread .page.under-leaf::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(90deg, #3a240f40, transparent 50%); animation: leaf-shade-out .95s ease forwards; }
 
-/* The cover swings open the first time the book comes into view. */
+/* The cover. Closed, the book lies in the middle with its cover up. It swings
+   open the first time the book comes into view (the book slides left so the
+   spine ends in the middle), and "Previous page" on the first pages swings it
+   shut again. Under the cover is the title page; the inside of the cover is an
+   endpaper. */
+.book { --cover-shift: 0%; }
+.book[data-state='closed'], .book[data-state='closing'] { --cover-shift: -25%; }
+.book { transform: translateX(var(--cover-shift)) rotateX(5deg); }
+.book:hover { transform: translateX(var(--cover-shift)) rotateX(2deg); }
 .book-cover { position: absolute; top: -.35rem; bottom: -.6rem; left: 50%; right: -.45rem; z-index: 6; transform-origin: left center; transform-style: preserve-3d; transition: transform 1.25s cubic-bezier(.6, 0, .25, 1); }
 .book-cover-face, .book-cover-inside { position: absolute; inset: 0; border-radius: 0 .7rem .7rem 0; backface-visibility: hidden; }
 .book-cover-face {
   display: grid;
-  align-content: center;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   justify-items: center;
-  gap: 1rem;
-  padding: 2rem;
+  align-items: center;
+  gap: clamp(.6rem, 2cqw, 1.1rem);
+  padding: clamp(1.6rem, 4cqw, 2.8rem) clamp(1.4rem, 3.6cqw, 2.6rem);
+  overflow: hidden;
   text-align: center;
   color: #ffe7a1;
+  /* Green book cloth: a fine woven grain over a soft light from the top left. */
   background:
-    radial-gradient(ellipse at 40% 25%, #ffffff1f, transparent 60%),
-    linear-gradient(135deg, #2f5b45, #1d3b2e 60%, #173126);
-  box-shadow: inset 0 0 0 .5rem #1a3329, inset 0 0 0 .62rem #c9a96a99, -.4rem 0 .8rem #00000040;
+    repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, #00000010 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 35% 18%, #ffffff24, transparent 58%),
+    linear-gradient(140deg, #2f6049, #1f4232 55%, #16301f);
+  /* The spine side is darker, where the cover bends. */
+  box-shadow: inset 1.1rem 0 1.2rem -.6rem #0b1a12cc, inset -2px 0 0 #ffffff14, -.4rem 0 .8rem #00000040;
 }
-.book-cover-face img { width: 80%; border-radius: 50%; aspect-ratio: 1; object-fit: cover; border: 4px solid #c9a96a; box-shadow: 0 0 1.4rem #ffd37555; }
-.book-cover-face strong { font-family: Georgia, serif; font-size: clamp(1.5rem, 3.4cqw, 2.3rem); line-height: 1.1; text-shadow: 0 2px 0 #0e1f18; }
-.book-cover-face span { font-family: var(--pixel); font-size: .875rem; letter-spacing: .08em; opacity: .8; }
-.book-cover-inside { transform: rotateY(180deg); border-radius: .7rem 0 0 .7rem; background: linear-gradient(90deg, #e9dcb9, #f6ecd2); }
+/* A double gold frame with little corner diamonds, stamped into the cloth. */
+.cover-frame {
+  position: absolute;
+  inset: clamp(.7rem, 1.8cqw, 1.1rem);
+  border: 2px solid #d9b66a;
+  border-radius: .5rem;
+  box-shadow: inset 0 0 0 .3rem transparent, inset 0 0 0 calc(.3rem + 1px) #d9b66a88;
+  pointer-events: none;
+}
+.cover-frame::before, .cover-frame::after {
+  content: '';
+  position: absolute;
+  inset: -.42rem;
+  background:
+    linear-gradient(45deg, transparent 42%, #e9c77a 42% 58%, transparent 58%) 0 0 / .84rem .84rem no-repeat,
+    linear-gradient(45deg, transparent 42%, #e9c77a 42% 58%, transparent 58%) 100% 0 / .84rem .84rem no-repeat,
+    linear-gradient(45deg, transparent 42%, #e9c77a 42% 58%, transparent 58%) 0 100% / .84rem .84rem no-repeat,
+    linear-gradient(45deg, transparent 42%, #e9c77a 42% 58%, transparent 58%) 100% 100% / .84rem .84rem no-repeat;
+}
+.cover-frame::after { inset: auto 50% -.3rem; width: 3rem; height: .6rem; margin-left: -1.5rem; background: radial-gradient(circle, #e9c77a 2px, transparent 2.5px) center / .8rem .6rem repeat-x; }
+/* The title, stamped in gold foil. */
+.cover-title {
+  max-width: 16ch;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.5rem, 3.6cqw, 2.5rem);
+  line-height: 1.08;
+  letter-spacing: .01em;
+  text-wrap: balance;
+  background: linear-gradient(180deg, #fff1bf, #e2b65c 55%, #b98a3a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 #0d1f16);
+}
+/* The story's picture in an arched window with a gold rim. */
+.cover-window {
+  align-self: stretch;
+  justify-self: center;
+  width: min(78%, 22rem);
+  max-height: 100%;
+  overflow: hidden;
+  border: 3px solid #d9b66a;
+  border-radius: 50% 50% .5rem .5rem / 28% 28% .5rem .5rem;
+  box-shadow: 0 0 0 .3rem #16301f, 0 0 0 calc(.3rem + 1px) #d9b66a77, 0 .8rem 1.6rem #00000059;
+}
+.cover-window img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.cover-mark { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--pixel); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+.cover-mark img { width: 1.6rem; height: 1.6rem; }
+/* Endpapers: the inside of the cover and the first left page match, so the
+   open cover becomes the left page without a jump. */
+.book-cover-inside, .page-endpaper {
+  background:
+    radial-gradient(circle at 25% 25%, #2f604944 0 .16rem, transparent .2rem) 0 0 / 2.4rem 2.4rem,
+    radial-gradient(circle at 75% 75%, #c9a96a66 0 .12rem, transparent .16rem) 0 0 / 2.4rem 2.4rem,
+    linear-gradient(90deg, #e9dcb9, #f3e7c8);
+}
+.book-cover-inside { transform: rotateY(180deg); border-radius: .7rem 0 0 .7rem; box-shadow: inset -1.6rem 0 1.6rem -1.2rem #6d4f2a66; }
+.page-endpaper { box-shadow: inset -2.2rem 0 2.2rem -1.6rem #6d4f2a66; }
 .book[data-state='closed'] .book-spread { visibility: hidden; }
-.book[data-state='closed'] .book-cover-back { left: calc(50% - .1rem); }
-.book[data-state='closed'] .book-edges::before { display: none; }
-.book[data-state='opening'] .book-cover { transform: rotateY(-180deg); }
+.book:is([data-state='closed'], [data-state='closing']) .book-cover-back { left: calc(50% - .1rem); }
+.book:is([data-state='closed'], [data-state='closing']) .book-edges::before { display: none; }
+/* While the cover swings, only the cover is on the left: the endpaper page
+   under it would show before the cover lands. */
+.book:is([data-state='opening'], [data-state='closing']) .page-left { visibility: hidden; }
+.book[data-state='opening'] .book-cover, .book[data-cover='up'] .book-cover { transform: rotateY(-180deg); }
+.book[data-cover='up'] .book-cover { transition: none; }
 .book[data-state='open'] .book-cover { display: none; }
 @container (max-width: 46rem) { .book-cover { display: none; } }
 
@@ -430,7 +505,41 @@ fieldset[data-done] .quiz-choice:hover { transform: none; box-shadow: none; }
   from { transform: translate(0, 0) rotate(0); opacity: 1; }
   to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
 }
-.story-pagination { color: inherit; }
+/* Back to stories, previous and next story: matching buttons on one line. */
+.illustrated-story .story-pagination { display: flex; flex-wrap: wrap; align-items: stretch; gap: .8rem; margin-top: clamp(1.6rem, 4vw, 2.4rem); color: inherit; }
+.illustrated-story .story-step {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  flex: 0 1 auto;
+  min-width: min(100%, 13rem);
+  min-height: 3.6rem;
+  margin: 0;
+  padding: .55rem 1.1rem;
+  border: 1px solid #ffe7a166;
+  border-radius: 1rem;
+  background: #0b2522d9;
+  backdrop-filter: blur(8px);
+  color: var(--white);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform .2s ease, background-color .2s ease, color .2s ease;
+}
+.illustrated-story .story-step small { display: block; margin-bottom: .1rem; color: var(--gold); font-size: .8rem; font-weight: 700; }
+.illustrated-story .story-step svg { flex: 0 0 auto; }
+.illustrated-story .story-step.next-story { margin-left: auto; justify-content: flex-end; text-align: right; }
+.illustrated-story .story-step:hover { transform: translateY(-2px); background: var(--gold); color: #1f2a1c; }
+.illustrated-story .story-step:hover small { color: #5a3b12; }
+.illustrated-story .story-step:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+:root[data-theme='light'] .illustrated-story .story-step { background: #fffaf0e6; border-color: #b9a57c; color: var(--ink); }
+:root[data-theme='light'] .illustrated-story .story-step small { color: #8a5a1c; }
+:root[data-theme='light'] .illustrated-story .story-step:hover { background: #175942; color: #fffaf0; }
+:root[data-theme='light'] .illustrated-story .story-step:hover small { color: #ffe7a1; }
+@media (max-width: 36rem) {
+  .illustrated-story .story-step { flex: 1 1 100%; }
+  .illustrated-story .story-step.next-story { margin-left: 0; }
+}
 
 /* ---------- The magic ruin ---------- */
 .ruin {
@@ -536,8 +645,9 @@ fieldset[data-done] .quiz-choice:hover { transform: none; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .leaf { display: none; }
-  .book, .book-cover, .quiz-guide { transition: none; }
+  .book, .book-cover, .book-cover-back, .quiz-guide { transition: none; }
 }
 :root.reading-motion .leaf { display: none; }
+:root.reading-motion :is(.book, .book-cover, .book-cover-back) { transition: none; }
 .quiz-dialog .button-ghost { border-color: #b9a57c; color: #2a2418; }
 .quiz-dialog .button-ghost:hover { background: #ead8b0; color: #2a2418; }

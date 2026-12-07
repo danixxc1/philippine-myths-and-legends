@@ -164,7 +164,10 @@ test('opens the storybook, turns pages, and stops at the covers', async ({ page 
   const spread = page.locator('[data-book-spread]');
 
   await expect(status).toHaveText(/^Page 1 of \d+$/);
-  await expect(previous).toBeDisabled();
+  // On a two-page spread "Previous" can close the book; one page at a time has no cover.
+  const spreads = (page.viewportSize()?.width ?? 0) > 800;
+  if (spreads) await expect(previous).toBeEnabled();
+  else await expect(previous).toBeDisabled();
   await expect(spread.locator('.book-title-page')).toBeVisible();
   const total = Number((await status.textContent())!.match(/of (\d+)/)![1]);
   expect(total).toBeGreaterThan(1);
@@ -177,7 +180,8 @@ test('opens the storybook, turns pages, and stops at the covers', async ({ page 
     await expect(status).toHaveText(`Page ${page_} of ${total}`);
   }
   await expect(next).toBeDisabled();
-  await expect(spread.getByText('The End', { exact: true })).toBeVisible();
+  // The real page, not the copy on a leaf that may still be turning.
+  await expect(spread.locator(':scope > .page:not(.leaf-static)').getByText('The End', { exact: true })).toBeVisible();
   await expect(page.locator('[data-book-spread]')).not.toContainText('Long ago');
 
   // Arrow keys turn pages while the book is on screen. Clicking may have
@@ -185,6 +189,39 @@ test('opens the storybook, turns pages, and stops at the covers', async ({ page 
   await page.locator('[data-book]').scrollIntoViewIfNeeded();
   await page.keyboard.press('ArrowLeft');
   await expect(status).toHaveText(`Page ${total - 1} of ${total}`);
+});
+
+test('closes the book back to its cover, in the middle of the page', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) <= 800, 'Phones show one page at a time and no cover.');
+  await quiet(page);
+  await page.goto(bookStoryPath);
+  const book = await openBook(page);
+  const stage = await page.locator('[data-book-stage]').boundingBox();
+  await page.getByRole('button', { name: 'Previous page', exact: true }).click();
+  await expect(book).toHaveAttribute('data-state', 'closed', { timeout: 4000 });
+  await expect(page.locator('[data-story-page-status]')).toHaveText('Cover');
+  // The closed cover sits in the middle of the stage, not off to the right.
+  await expect.poll(async () => {
+    const cover = await page.locator('.book-cover-face').boundingBox();
+    return Math.abs(cover!.x + cover!.width / 2 - (stage!.x + stage!.width / 2));
+  }).toBeLessThan(24);
+  await page.getByRole('button', { name: 'Next page', exact: true }).click();
+  await expect(book).toHaveAttribute('data-state', 'open', { timeout: 4000 });
+  await expect(page.locator('[data-book-spread] .book-title-page')).toBeVisible();
+});
+
+test('turning a page by hand stops the narrator', async ({ page }) => {
+  await quiet(page);
+  await page.goto(bookStoryPath);
+  await openBook(page);
+  const narration = page.locator('audio[data-narration]');
+  await page.getByRole('button', { name: 'Play the story' }).click();
+  await expect(narration).toHaveJSProperty('paused', false);
+  const status = page.locator('[data-story-page-status]');
+  const before = await status.textContent();
+  await page.getByRole('button', { name: 'Next page', exact: true }).click();
+  await expect(narration).toHaveJSProperty('paused', true);
+  await expect(status).not.toHaveText(before!);
 });
 
 test('lights up the spoken word when a child taps it', async ({ page }) => {

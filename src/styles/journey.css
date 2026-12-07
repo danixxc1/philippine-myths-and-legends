@@ -376,44 +376,56 @@
 .end-copy > p { max-width: 44ch; color: #eef3e8; }
 .end-ask { display: block; margin-top: .3rem; color: var(--gold); font-weight: 700; font-size: 1.15em; }
 
-/* The other two islands come in from the left and right edges of the sea. */
-.journey-next { position: relative; height: clamp(28rem, 48vw, 42rem); margin-top: clamp(1rem, 4vh, 2.5rem); }
+/* The other two islands peek in from the bottom corners, right above the
+   footer: only a corner of each, with its name written on it like a map label
+   and the travel button on top. The open sea between them holds the map link. */
+.journey-next { --isle-h: clamp(12rem, min(26vw, 34vh), 19rem); position: relative; height: var(--isle-h); margin-top: clamp(1.5rem, 5vh, 3rem); }
+.end-sea:has(.journey-next) { padding-bottom: 0; }
 .sea-island {
   position: absolute;
   isolation: isolate;
-  top: 0;
+  bottom: 0;
   display: grid;
-  place-items: center;
   align-content: center;
-  gap: .6rem;
-  width: clamp(18rem, 44vw, 40rem);
-  height: 80%;
+  justify-items: center;
+  gap: .45rem;
+  /* The art is 400 x 260; the label and button sit on the middle of the land. */
+  height: 100%;
+  width: min(48%, var(--isle-h) * 400 / 260);
+  padding-top: calc(var(--isle-h) * .25);
   color: var(--white);
   text-decoration: none;
 }
-.isle-from-left { left: 0; }
-.isle-from-right { right: 0; top: 20%; }
-.sea-island-art { position: absolute; z-index: -1; top: 0; width: 150%; height: 100%; overflow: visible; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-.isle-from-left .sea-island-art { right: 0; }
-.isle-from-right .sea-island-art { left: 0; }
-/* Bulky, simple islands: the land is drawn with a thick outline in its own
-   color, which fills the small bays and joins the tiny islets into one shape.
-   A wider band of sand and a wider band of foam sit behind it. */
-.isle-foam { fill: #d8fff0; stroke: #d8fff0; stroke-opacity: .35; fill-opacity: .35; stroke-width: 46px; stroke-linejoin: round; vector-effect: non-scaling-stroke; animation: isle-foam 4s ease-in-out infinite alternate; }
-.isle-sand { fill: #f3dc9a; stroke: #f3dc9a; stroke-width: 26px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.isle-land { stroke-width: 14px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.isle-from-left { left: 0; padding-right: calc(var(--isle-h) * .38); }
+.isle-from-right { right: 0; padding-left: calc(var(--isle-h) * .38); }
+.sea-island-art { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.isle-from-left .sea-island-art { transform-origin: 0 100%; }
+.isle-from-right .sea-island-art { transform-origin: 100% 100%; }
+/* A soft band of foam and a band of sand sit behind the land. */
+.isle-foam { fill: #d8fff0; fill-opacity: .3; stroke: #d8fff0; stroke-opacity: .35; stroke-width: 40px; stroke-linejoin: round; animation: isle-foam 4s ease-in-out infinite alternate; }
+.isle-sand { fill: #f3dc9a; stroke: #f3dc9a; stroke-width: 20px; stroke-linejoin: round; }
+.ci-peak { fill: #5f8a5e; } .ci-cap { fill: #f4eedb; } .ci-smoke { fill: #e9efe9; opacity: .8; }
+.ci-mound { fill: #a26f43; } .ci-shine { fill: none; stroke: #d6a874; stroke-width: 3; stroke-linecap: round; }
+.ci-trunk { fill: #7a5636; } .ci-leaf { fill: #3f8a4c; }
+.visayas .ci-leaf { fill: #2f7b58; }
+/* Palms rock from the foot of the trunk (the bottom middle of the palm). */
+.isle-palm { transform-box: fill-box; transform-origin: 50% 100%; animation: isle-palm 5s ease-in-out infinite alternate; }
+.isle-palm + .isle-palm { animation-delay: -2.5s; }
+.isle-smoke { animation: isle-smoke 6s ease-in-out infinite alternate; }
 @keyframes isle-foam { from { stroke-opacity: .2; } to { stroke-opacity: .5; } }
+@keyframes isle-palm { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes isle-smoke { from { transform: translate(0, 0); opacity: .5; } to { transform: translate(6px, -6px); opacity: .9; } }
 /* The island's name written on it, like a label on a map. */
 .isle-label {
   color: #2d2412;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.3rem, 3vw, 2.3rem);
+  font-size: clamp(1rem, 2.2vw, 1.8rem);
   font-style: italic;
   font-weight: 700;
-  letter-spacing: .32em;
+  letter-spacing: .28em;
   text-transform: uppercase;
   text-shadow: 0 1px 0 #fff6dc99;
-  opacity: .78;
+  opacity: .8;
 }
 .sea-island-name {
   display: inline-flex;
@@ -431,15 +443,16 @@
   transition: background-color .25s ease, color .25s ease, transform .25s ease;
 }
 .sea-island-name small { font-size: .875rem; color: var(--gold); }
-.sea-island:hover .sea-island-art, .sea-island:focus-visible .sea-island-art { transform: scale(1.03); }
+.sea-island:hover .sea-island-art, .sea-island:focus-visible .sea-island-art { transform: translateY(-.4rem) scale(1.04); }
+.sea-island:is(:hover, :focus-visible) .isle-palm { animation-duration: 1.4s; }
 .sea-island:hover .sea-island-name, .sea-island:focus-visible .sea-island-name { background: var(--gold); color: #1f2a1c; transform: translateY(-2px); }
 .sea-island:hover .sea-island-name small, .sea-island:focus-visible .sea-island-name small { color: #5a3b12; }
 .sea-island:focus-visible { outline: none; }
 .sea-island:focus-visible .sea-island-name { outline: 3px solid var(--gold); outline-offset: 3px; }
-/* At the end of the trail the side stops fade away, so they never sit on the islands. */
-.journey-nav { transition: opacity .4s ease, visibility .4s; }
-.journey[data-chapter='end'] .journey-nav { opacity: 0; visibility: hidden; }
-.journey-map-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: .6rem; color: var(--gold); font-weight: 700; }
+/* At the end of the trail the side stops rise a little, so they stay clear of the island corner below them. */
+.journey-nav { transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .4s ease, visibility .4s; }
+.journey[data-chapter='end'] .journey-nav { transform: translateY(calc(-50% - 14vh)); }
+.journey-map-link { position: absolute; left: 50%; bottom: clamp(1.5rem, 5vh, 3rem); transform: translateX(-50%); display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; color: var(--gold); font-weight: 700; white-space: nowrap; }
 
 /* ---------- Pop-up land ---------- */
 /* Paper cut-out scenes between the chapters. journey.js folds each one up
@@ -702,6 +715,8 @@
   .journey-nav { top: auto; bottom: calc(.75rem + env(safe-area-inset-bottom)); transform: none; grid-auto-flow: column; align-items: center; gap: .4rem; }
   .journey-nav { left: 4.4rem; }
   .journey-tab { top: auto; bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+  /* Here the stops sit at the bottom, on the islands, so at the end they fade away. */
+  .journey[data-chapter='end'] .journey-nav { transform: none; opacity: 0; visibility: hidden; }
   /* Leave Sulo's lane on the left free, like the story rows below. */
   .land-stage { width: min(100% - 4.4rem, 26rem); margin-inline: max(2.9rem, (100% - 26rem) / 2) auto; }
   .journey-stops { grid-auto-flow: column; gap: .15rem; padding: .25rem .45rem; border-radius: 2rem; background: #0b2522cc; backdrop-filter: blur(8px); }
@@ -714,11 +729,16 @@
 }
 @media (max-width: 47rem) {
   .journey .story-scene.art-right:nth-child(n) :is(.scene-art, .scene-copy) { grid-area: auto; }
-  .journey-next { display: grid; gap: 1.5rem; height: auto; }
-  .sea-island { position: relative; top: auto; width: 82%; height: 14rem; }
-  .isle-from-left { justify-self: start; }
-  .isle-from-right { justify-self: end; right: auto; top: auto; }
-  .sea-island-art { width: 130%; }
+  /* Phones: the map link goes above, the two island corners sit side by side. */
+  .end-sea { display: flex; flex-direction: column; align-items: center; }
+  .journey-map-link { position: static; order: 1; transform: none; margin-top: .8rem; }
+  .journey-next { --isle-h: 34vw; order: 2; align-self: stretch; margin-top: 1rem; }
+  .sea-island { width: 50%; }
+  .isle-from-left { padding-right: 1.5rem; }
+  .isle-from-right { padding-left: 1.5rem; }
+  .isle-label { font-size: .8rem; letter-spacing: .18em; }
+  .sea-island-name { flex-wrap: wrap; justify-content: center; gap: 0 .3rem; padding: .25rem .5rem; font-size: 1rem; }
+  .sea-island-name small { flex-basis: 100%; text-align: center; font-size: .75rem; }
   .journey .scene-copy h3 { font-size: clamp(1.9rem, 8vw, 3rem); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -726,7 +746,7 @@
   .plate-depth, .plate-layer { transform: none !important; }
   .plate-layer { animation: none !important; }
   .journey-tab { transition: none; }
-  .end-waves .wave, .isle-foam, .land-bob, .land-sway, .twinkle, .sulo-flame, .sulo-halo, .trail-sulo *, .end-sea::after { animation: none !important; }
+  .end-waves .wave, .isle-foam, .isle-palm, .isle-smoke, .land-bob, .land-sway, .twinkle, .sulo-flame, .sulo-halo, .trail-sulo *, .end-sea::after { animation: none !important; }
   .land-birds, .art-sky { display: none; }
   .journey-drift { transform: none !important; }
   .journey-hero h1 span, .journey-kicker, .journey-intro { animation: none; }
@@ -734,6 +754,6 @@
 :root.reading-motion :is(.journey-drift, .plate-fold, .plate-depth, .plate-layer) { transform: none !important; }
 :root.reading-motion .plate-layer { animation: none !important; }
 :root.reading-motion .plate-fold { opacity: 1 !important; }
-:root.reading-motion :is(.end-waves .wave, .isle-foam, .land-bob, .land-sway, .twinkle, .sulo-flame, .sulo-halo, .trail-sulo *) { animation: none !important; }
+:root.reading-motion :is(.end-waves .wave, .isle-foam, .isle-palm, .isle-smoke, .land-bob, .land-sway, .twinkle, .sulo-flame, .sulo-halo, .trail-sulo *) { animation: none !important; }
 :root.reading-motion .end-sea::after { animation: none !important; }
 :root.reading-motion :is(.land-birds, .art-sky) { display: none; }

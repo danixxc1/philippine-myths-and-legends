@@ -108,18 +108,28 @@
   pointer-events: none;
 }
 
+/* Drawn, not a picture: a night sky with a soft moon glow and stars, and
+   paper cut-out hills at the foot (the same look as the island pages).
+   Day recolors it. */
 .illustrated-story .story-scenery {
   z-index: -2;
-  background: var(--story-night-art) 50% 55% / cover;
+  background:
+    radial-gradient(circle at 78% 22%, #fff1c22e 0 4rem, #ffe7a114 7rem, transparent 16rem),
+    linear-gradient(180deg, #0a1d2c 0%, #0f2f3c 46%, #12403a 78%, var(--story-field) 100%);
 }
+.story-stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff4cf; opacity: .7; animation: story-twinkle 4s ease-in-out infinite alternate; }
+@keyframes story-twinkle { from { opacity: .25; } to { opacity: .85; } }
+.story-hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 42%; }
+.story-hills .h-far { fill: #1d4842; } .story-hills .h-mid { fill: #143a33; } .story-hills .h-near { fill: var(--story-field); }
+.story-hills .h-tree { fill: #0d2a25; }
 
 .illustrated-story .story-scenery::after {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 12% 51%, #071b16e8 0%, #071b16af 33%, transparent 75%),
-    linear-gradient(180deg, #081d1a9c 0%, #0d241a43 37%, #102b2770 71%, var(--story-field) 100%);
+    radial-gradient(ellipse 42% 52% at 16% 52%, #071b16b0 0%, #071b1660 50%, transparent 80%),
+    linear-gradient(180deg, transparent 72%, var(--story-field) 100%);
 }
 
 .illustrated-story .story-ambient { z-index: -1; }
@@ -226,14 +236,20 @@
   pointer-events: none;
 }
 
+/* Behind the book: a calm, lamplit room in soft color, so the pages stand out. */
 .story-reading-scenery {
   position: absolute;
   inset: 0 0 auto;
   block-size: 100svh;
   block-size: 100dvh;
   overflow: clip;
-  background: var(--reader-scene, url('/art/story-archive.webp')) 52% center / cover no-repeat;
+  background:
+    radial-gradient(ellipse 36% 46% at 10% 62%, #c98a2e33, transparent 70%),
+    radial-gradient(ellipse 36% 46% at 90% 58%, #c98a2e2b, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, #0a1f1c, transparent 70%),
+    linear-gradient(180deg, var(--story-field), #12332d 40%, #0f2b27);
 }
+.story-reading-scenery .story-hills { height: 30%; opacity: .55; }
 
 .story-reading-scenery::before {
   content: '';
@@ -345,7 +361,10 @@
 }
 
 :root[data-theme='light'] .story-reading-scenery {
-  --reader-scene: url('/art/story-archive-day.webp');
+  background:
+    radial-gradient(ellipse 36% 46% at 10% 62%, #ffd37540, transparent 70%),
+    radial-gradient(ellipse 36% 46% at 90% 58%, #ffd37533, transparent 70%),
+    linear-gradient(180deg, var(--story-field), #eadfc4 60%, #e2d4b3);
 }
 
 :root[data-theme='light'] .story-reading-scenery::before {
@@ -359,14 +378,19 @@
 }
 
 :root[data-theme='light'] .illustrated-story .story-scenery {
-  background-image: var(--day-art);
-  background-position: center 39%;
+  background:
+    radial-gradient(circle at 78% 22%, #fff6d0 0 3.4rem, #fff1c24d 6rem, transparent 14rem),
+    linear-gradient(180deg, #bfe3e6 0%, #d9eee6 45%, #eef0dc 78%, var(--story-field) 100%);
 }
+:root[data-theme='light'] .story-stars { display: none; }
+:root[data-theme='light'] .story-hills .h-far { fill: #a9cfa4; }
+:root[data-theme='light'] .story-hills .h-mid { fill: #8dbb88; }
+:root[data-theme='light'] .story-hills .h-tree { fill: #6d9f6b; }
 
 :root[data-theme='light'] .illustrated-story .story-scenery::after {
   background:
-    radial-gradient(ellipse at 19% 55%, #fffaebf5 0%, #fff9e8d9 32%, #fff8e64d 64%, transparent 78%),
-    linear-gradient(180deg, #fff7e5c4 0%, #fff7e530 28%, #fff7e530 64%, var(--story-field) 100%);
+    radial-gradient(ellipse 40% 50% at 19% 55%, #fffaebcc 0%, #fff9e866 50%, transparent 80%),
+    linear-gradient(180deg, transparent 70%, var(--story-field) 100%);
 }
 
 :root[data-theme='light'].reading-contrast .illustrated-story .story-scenery::after { background: #fffaf0ed; }
@@ -387,18 +411,12 @@
     padding-block-end: calc(var(--music-clearance) + .25rem);
   }
   .illustrated-story .story-head-grid { gap: 1.4rem; padding-block: clamp(1.45rem, 3.8svh, 2.3rem); }
-  .illustrated-story .story-scenery { background-image: var(--story-night-art-phone); background-position: 35% center; }
   .illustrated-story .story-scenery::after {
     background: linear-gradient(180deg, #071b16ca 0%, #071b16c5 31%, #071b164a 72%, var(--story-field) 100%);
   }
   :root[data-theme='light'] .illustrated-story .story-scenery::after {
     background: linear-gradient(180deg, #fff9ebf2 0%, #fff9ebed 37%, #fff9eb48 68%, var(--story-field) 100%);
   }
-  .story-reading-scenery {
-    --reader-scene: url('/art/story-archive-phone.webp');
-    background-position: 68% center;
-  }
-  :root[data-theme='light'] .story-reading-scenery { --reader-scene: url('/art/story-archive-day-phone.webp'); }
   .story-reading-scenery .floating-lights i { --mote-drift: .35rem; }
   .story-reading-scenery .floating-lights i:nth-child(-n + 6) { left: calc(var(--mote-left) / 3); }
   .story-reading-scenery .floating-lights i:nth-child(n + 7) { left: calc(98% - (100% - var(--mote-left)) / 3); }
@@ -406,6 +424,6 @@
 }
 
 @media (max-width: 34rem) {
-  .story-reader .story-pagination { flex-direction: column; }
-  .story-reader .story-pagination .next-story { justify-content: end; }
 }
+@media (prefers-reduced-motion: reduce) { .story-stars i { animation: none; } }
+:root.reading-motion .story-stars i { animation: none; }

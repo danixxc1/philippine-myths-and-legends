@@ -31,11 +31,20 @@ const previous = neighbors[position - 1];
 const next = neighbors[position + 1];
 const guide = guideFor(entry.slug);
 const timings = narrationTimings(content.audio);
+// Paper cut-out hills for the drawn backdrop (far, middle, near), with a few trees.
+const hills = '<path class="h-far" d="M0 400V170Q160 70 340 140T700 110 1060 150 1440 90V400Z"/>'
+  + '<path class="h-mid" d="M0 400V250Q200 170 420 230T860 210 1220 240 1440 200V400Z"/>'
+  + '<path class="h-tree" d="M150 236l16-46 16 46zM176 230l12-34 12 34zM1180 238l16-50 16 50zM1210 236l12-36 12 36zM620 218l14-40 14 40z"/>'
+  + '<path class="h-near" d="M0 400V320Q260 270 560 310T1100 300 1440 290V400Z"/>';
+const stars = Array.from({ length: 22 }, (_, i) => `left:${(i * 43.7) % 100}%;top:${(i * 17.9) % 48}%;animation-delay:${-((i * .73) % 4)}s`);
 ---
 <Frame {locale} title={content.title} overlay otherPath={storyPath(otherLocale(locale), entry.slug)}>
   <article class:list={['illustrated-story', entry.island]}>
     <header class="story-hero" data-glow-region>
-      <div class="story-scenery" aria-hidden="true"></div>
+      <div class="story-scenery" aria-hidden="true">
+        <div class="story-stars">{stars.map((style) => <i data-style={style}></i>)}</div>
+        <svg class="story-hills" viewBox="0 0 1440 400" preserveAspectRatio="none" focusable="false" set:html={hills}></svg>
+      </div>
       <div class="story-ambient" aria-hidden="true">
         <div class="story-motes" data-ambient-light><FloatingLights /></div>
       </div>
@@ -58,17 +67,20 @@ const timings = narrationTimings(content.audio);
     <div class="story-reading-stage" data-glow-region>
       <div class="story-reading-pin" aria-hidden="true">
         <div class="story-reading-scenery" data-glow-view>
+          <svg class="story-hills" viewBox="0 0 1440 400" preserveAspectRatio="none" focusable="false" set:html={hills}></svg>
           <FloatingLights />
         </div>
       </div>
       <div class="reader story-reader" id="story-reader">
         <StoryBook {locale} body={content.body} title={content.title} community={content.community} image={entry.image} alt={content.alt} audio={content.audio} {timings} />
         <Quiz questions={content.quiz} {locale} {guide} image={entry.image} />
+        {/* One row of matching buttons: back to the island's stories, then the
+            story before and after this one in the same chapter. */}
         <nav aria-label={t.storyHeading} class="story-pagination">
-          {previous && <a href={storyPath(locale, previous.slug)}><Icon name="arrow-left" /><span><small>{t.previous}</small>{previous[locale].title}</span></a>}
-          {next && <a class="next-story" href={storyPath(locale, next.slug)}><span><small>{t.next}</small>{next[locale].title}</span><Icon name="arrow-right" /></a>}
+          <a class="story-step end-link" href={back}><Icon name="map" /><span><small>{t.backStories}</small>{island}</span></a>
+          {previous && <a class="story-step" href={storyPath(locale, previous.slug)}><Icon name="arrow-left" /><span><small>{t.previous}</small>{previous[locale].title}</span></a>}
+          {next && <a class="story-step next-story" href={storyPath(locale, next.slug)}><span><small>{t.next}</small>{next[locale].title}</span><Icon name="arrow-right" /></a>}
         </nav>
-        <a class="end-link" href={back}><Icon name="map" />{t.backStories}</a>
       </div>
     </div>
     <button type="button" class="ruin" popovertarget="story-secrets" data-ruin aria-label={t.secrets} title={t.secrets}>
