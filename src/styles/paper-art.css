@@ -1,0 +1,116 @@
+/* Paper cut-out art shared by the island journey (pop-up land, story
+   pictures) and the story page backdrop. Colors come from classes (l-* fills,
+   s-* lines), so day and night recolor the same drawing. Moved here from
+   journey.css in plan 007 so both pages use one copy. */
+.land-stage, .story-art {
+  --far: #1d4842; --mid: #143a33; --near: #0d2a25; --deep: #081c19;
+  --wood: #7a4f28; --thatch: #a8763a; --straw: #c9a25a; --leaf: #2f6b45; --rice: #3f7a3c;
+  --water: #1d5560; --foam: #d8fff0; --cloud: #2a5550; --smoke: #6d7f78; --snow: #c9d6cf;
+  --red: #c9503a; --cream: #efe4c8; --skin: #a8683f; --hair: #120d0a; --teal: #2f9a8c; --purple: #6a4a9c;
+  --moon: #ffe6a8; --gold: #ffd375; --edge: #f6ead0; --sun: #ffb54d;
+}
+.plate-depth, .plate-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plate-layer { overflow: visible; }
+.plate-layer :is(path, circle):not([class^='s-']) { stroke: var(--edge); stroke-opacity: .5; stroke-width: 1.2; stroke-linejoin: round; }
+.plate-shade { opacity: .38; }
+.plate-layer .plate-shade * { fill: #020a08 !important; stroke: none !important; }
+/* Light casts no paper shadow. */
+.plate-layer .plate-shade :is(.l-spirit, .l-glow, .l-beam, .s-ray) { display: none; }
+:root[data-theme='light'] .plate-shade { opacity: .2; }
+.plate-layer [class^='s-'] { fill: none; stroke-linecap: round; stroke-width: 2.2; }
+.l-far { fill: var(--far); } .l-mid { fill: var(--mid); } .l-near { fill: var(--near); } .l-deep { fill: var(--deep); }
+.l-wood { fill: var(--wood); } .l-thatch { fill: var(--thatch); } .l-straw { fill: var(--straw); } .l-leaf { fill: var(--leaf); } .l-rice { fill: var(--rice); }
+.l-water { fill: var(--water); } .l-cloud { fill: var(--cloud); } .l-smoke { fill: var(--smoke); } .l-snow { fill: var(--snow); }
+.l-red { fill: var(--red); } .l-cream { fill: var(--cream); } .l-skin { fill: var(--skin); } .l-hair { fill: var(--hair); }
+.l-teal { fill: var(--teal); } .l-purple { fill: var(--purple); } .l-gold { fill: var(--gold); } .l-glow { fill: var(--gold); }
+.l-moon { fill: var(--moon); } .l-moonshade { fill: #e9c97f; } .l-fin { fill: var(--teal); } .l-lily { fill: #f4b6c4; }
+.plate-layer .l-glow, .plate-layer .l-moon, .plate-layer .l-moonshade { stroke: none; }
+.s-straw { stroke: var(--straw); stroke-width: 1.4 !important; stroke-opacity: .8; } .s-wood { stroke: var(--wood); stroke-width: 3 !important; }
+.s-foam { stroke: var(--foam); stroke-opacity: .6; } .s-horn { stroke: var(--cream); stroke-width: 4 !important; }
+.s-rice { stroke: var(--straw); } .s-lava { stroke: #ff8a3d; stroke-width: 2.4 !important; } .s-cream { stroke: var(--cream); stroke-width: 2 !important; }
+.s-serpent { stroke: #1f7f73; stroke-width: 20 !important; } .s-belly { stroke: #8fd6c1; stroke-width: 6 !important; stroke-dasharray: 3 7; }
+.s-cane { stroke: #6a9a3c; stroke-width: 4 !important; } .s-reed { stroke: #5f8a3c; } .s-gold { stroke: var(--gold); stroke-width: 2 !important; }
+.s-rain { stroke: #9cc8d6; stroke-opacity: .7; stroke-width: 1.6 !important; }
+.l-sun { fill: var(--sun); } .s-sun { stroke: var(--sun); stroke-width: 2.4 !important; } .l-spirit { fill: var(--gold); }
+.l-eclipse { fill: var(--deep); } .s-vine { stroke: var(--leaf); stroke-width: 3 !important; } .s-wind { stroke: var(--cloud); stroke-opacity: .9; }
+.s-serpent-thin { stroke: #1f7f73; stroke-width: 7 !important; } .s-crab { stroke: var(--red); stroke-width: 4 !important; }
+.plate-layer :is(.l-sun, .l-spirit, .l-eclipse, .l-beam) { stroke: none; }
+.l-spirit { fill-opacity: .16; }
+.l-beam { fill: var(--gold); fill-opacity: .1; }
+.s-ray { stroke: var(--gold); stroke-opacity: .55; stroke-width: 1.4 !important; }
+
+/* ---------- Story pictures (src/lib/story-art.ts) ---------- */
+/* The same paper cut-outs, in a 16:9 frame with a sky behind them. */
+.story-art {
+  --sky-a: #0a1f26; --sky-b: #1a4443;
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  background: linear-gradient(180deg, var(--sky-a), var(--sky-b));
+}
+.story-art.sky-dusk { --sky-a: #1c2241; --sky-b: #5b3b4c; }
+.story-art.sky-dawn { --sky-a: #12303a; --sky-b: #33605a; }
+.story-art .plate-layer :is(path, circle):not([class^='s-']) { stroke-width: 1; }
+.journey .scene-art.has-paper-art { background: none; }
+/* A whole day in 48 s, in step with the sun and moon's orbit (same length, same start):
+   0% sunrise on the left, 25% midday, 50% sunset on the right, 75% midnight. */
+.story-art.art-cycle { isolation: isolate; }
+.art-sky { position: absolute; inset: 0; pointer-events: none; opacity: 0; animation: 48s linear infinite; }
+.art-day, .art-dusk { z-index: -1; }
+.art-day { background: linear-gradient(180deg, #4f9fd0, #a9d8e6 70%, #d6ecd9); animation-name: sky-day; }
+.art-dusk { background: radial-gradient(ellipse 80% 70% at 50% 100%, #ffb36b, #e8706a 45%, #6b4a8a00 80%); animation-name: sky-dusk; }
+/* Daylight lifts the hills and huts while the sun is up. */
+.art-daylight { z-index: 1; background: #fff3d1; mix-blend-mode: soft-light; animation-name: sky-light; }
+@keyframes sky-day { 0% { opacity: .2; } 8% { opacity: 1; } 42% { opacity: 1; } 50% { opacity: .2; } 56%, 96% { opacity: 0; } 100% { opacity: .2; } }
+@keyframes sky-dusk { 0% { opacity: .9; } 9%, 41% { opacity: 0; } 50% { opacity: .9; } 59%, 91% { opacity: 0; } 100% { opacity: .9; } }
+@keyframes sky-light { 0% { opacity: .2; } 10%, 40% { opacity: .75; } 50% { opacity: .2; } 56%, 96% { opacity: 0; } 100% { opacity: .2; } }
+@keyframes art-night { 0% { opacity: .2; } 6%, 44% { opacity: 0; } 52% { opacity: .3; } 60%, 92% { opacity: 1; } 100% { opacity: .2; } }
+
+/* Gentle idle motion for paper pieces (story pictures and pop-up scenes).
+   Each piece is its own layer, so only transform and opacity change. */
+.move-sway { transform-origin: var(--ox, 50%) var(--oy, 100%); animation: art-sway 5.5s ease-in-out infinite alternate; }
+.move-ripple { animation: art-ripple 6s ease-in-out infinite alternate; }
+/* The carabao: walks --pace one way, turns round, walks back, turns again. */
+.move-pace { transform-origin: var(--ox, 50%) var(--oy, 100%); animation: art-pace 30s ease-in-out infinite; }
+.move-orbit { transform-origin: var(--ox, 50%) var(--oy, 50%); animation: art-orbit 48s linear infinite; }
+.move-drift { animation: art-drift 14s ease-in-out infinite alternate; }
+.move-bob { animation: art-bob 3.8s ease-in-out infinite alternate; }
+.move-twinkle { animation: art-twinkle 2.6s ease-in-out infinite alternate; }
+.move-fall { animation: art-fall 1.3s linear infinite; }
+.move-night { animation: art-night 48s linear infinite; }
+:is(.move-sway, .move-ripple, .move-pace, .move-orbit, .move-drift, .move-bob, .move-twinkle, .move-fall) { animation-delay: var(--delay, 0s); }
+@keyframes art-sway { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+@keyframes art-ripple { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+@keyframes art-pace {
+  0% { transform: translateX(0) scaleX(1); }
+  45% { transform: translateX(var(--pace, 30%)) scaleX(1); }
+  50% { transform: translateX(var(--pace, 30%)) scaleX(-1); }
+  95% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+@keyframes art-orbit { to { transform: rotate(360deg); } }
+@keyframes art-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+@keyframes art-bob { from { transform: translateY(-1.5%); } to { transform: translateY(1.5%); } }
+@keyframes art-twinkle { from { opacity: .45; } to { opacity: 1; } }
+@keyframes art-fall { from { transform: translateY(-6%); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(8%); opacity: 0; } }
+
+
+/* ---------- Day ---------- */
+:root[data-theme='light'] :is(.land-stage, .story-art) {
+  --far: #8fb8a2; --mid: #6b9e74; --near: #3f7a4e; --deep: #2a4a34; --cloud: #f4f1e6; --smoke: #c7c2b4;
+  --water: #5fb0b8; --edge: #fffaf0; --wood: #8a5a2b; --rice: #8cbf4f; --leaf: #4f8f4a;
+}
+:root[data-theme='light'] .plate-layer .l-moon { fill: #fff6dc; }
+:root[data-theme='light'] .story-art { --sky-a: #a9cfe0; --sky-b: #e9f0de; --sun: #f59a2c; --gold: #f2b437; }
+:root[data-theme='light'] .story-art.sky-night { --sky-a: #6f8fc4; --sky-b: #c9d6e6; }
+:root[data-theme='light'] .story-art.sky-dusk { --sky-a: #e79c7c; --sky-b: #fbe1b6; }
+:root[data-theme='light'] .story-art.sky-dawn { --sky-a: #9fd4dc; --sky-b: #f4efd8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-depth, .plate-layer { transform: none !important; }
+  .plate-layer { animation: none !important; }
+  .art-sky { display: none; }
+}
+:root.reading-motion .plate-layer { transform: none !important; animation: none !important; }
+:root.reading-motion .art-sky { display: none; }

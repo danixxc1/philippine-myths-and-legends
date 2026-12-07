@@ -564,7 +564,28 @@ body { position: relative; }
 .story-hero { background: var(--night); color: var(--white); }
 .story-head-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(1.2rem, 5vw, 4.3rem); align-items: center; padding-block: clamp(1.8rem, 4.5vw, 3.5rem); }
 .story-head-grid img { width: 100%; height: auto; aspect-ratio: 1.64; object-fit: cover; border-radius: .7rem; border: 1px solid #6d897a; background: #1a3b34; }
-.breadcrumb { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.75rem; color: #e4e9d0; font-size: .94rem; }
+.breadcrumb { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; min-height: 2.75rem; color: #e4e9d0; font-size: .94rem; }
+/* Breadcrumb links are two small pills, no underline. */
+.breadcrumb .crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.75rem;
+  padding: .3rem .9rem;
+  border: 1px solid #ffe7a166;
+  border-radius: 2rem;
+  background: #0b2522b3;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  text-shadow: none;
+  transition: background-color .2s ease, color .2s ease;
+}
+.breadcrumb .crumb:hover { background: var(--gold); color: #1f2a1c; }
+.breadcrumb .crumb:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+:root[data-theme='light'] .breadcrumb .crumb { background: #fffaf0e6; border-color: #b9a57c; color: var(--ink); }
+:root[data-theme='light'] .breadcrumb .crumb:hover { background: #175942; color: #fffaf0; }
+:root[data-theme='light'] .breadcrumb .crumb:focus-visible { outline-color: #245743; }
 .story-heading-copy h1 { font-size: clamp(2.25rem, 5.2vw, 4.85rem); letter-spacing: -.037em; margin-block: .35rem .7rem; color: var(--gold); }
 .story-heading-copy p { max-width: 42ch; color: #e9ecdf; font-size: clamp(1.07rem, 2vw, 1.25rem); }
 .genre { display: inline-block; margin-top: .9rem; padding: .23rem .55rem; border: 1px solid #778c71; border-radius: .3rem; color: #efe9c8; font-size: .91rem; font-weight: 700; }
@@ -613,7 +634,7 @@ body { position: relative; }
 .reading-contrast .journey .island-intro-copy { background: #061412; border-color: #fff3d4; }
 .reading-contrast :is(.language-link, .reader-controls summary) { background: #061412; border-color: #fff3d4; }
 .reading-contrast :focus-visible { outline-width: 4px; }
-.reading-contrast main a:not(.button, .map-link, .map-explore, .scene-link, .journey-tab, .sea-island) { text-decoration: underline; text-decoration-thickness: .12em; }
+.reading-contrast main a:not(.button, .map-link, .map-explore, .scene-link, .journey-tab, .sea-island, .crumb) { text-decoration: underline; text-decoration-thickness: .12em; }
 .reading-contrast .site-tip { background: #000; border-color: #fff3d4; }
 :root[data-theme='light'].reading-contrast :is(.site-header, .site-header[data-scrolled='true']) { background: #fffef7; border-bottom-color: #193829; }
 :root[data-theme='light'].reading-contrast :is(.map-link, .map-preview, .about-steps li, .journey .island-intro-copy, .language-link, .reader-controls summary) { background: #fffef7; border-color: #193829; }
@@ -726,3 +747,48 @@ html.map-fade::view-transition-old(root) { animation-name: map-fade-out; }
 html.map-fade::view-transition-new(root) { animation-name: map-fade-in; }
 @keyframes map-fade-out { to { opacity: 0; } }
 @keyframes map-fade-in { from { opacity: 0; } }
+
+/* ---------- Pull tab ---------- */
+/* A paper tab on the left edge of the screen ("Back to map", the story quiz).
+   One box that starts --tab-tuck past the edge, so pulling it out never shows
+   a gap or a seam. Each tab sets its own top or bottom and how far it peeks. */
+.pull-tab {
+  --tab-tuck: 3rem;
+  position: fixed;
+  left: calc(var(--tab-tuck) * -1);
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 3rem;
+  margin: 0;
+  padding: .4rem 1rem .4rem calc(.9rem + var(--tab-tuck));
+  border: 1px solid #b9a57c;
+  border-left: 0;
+  border-radius: 0 .9rem .9rem 0;
+  background: linear-gradient(90deg, #e9dcbc calc(var(--tab-tuck) + 1rem), #f6ecd2 70%, #e2d2ac);
+  box-shadow: .2rem .3rem .8rem #00000059;
+  color: #3b2a12;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  /* No overshoot: a bounce past 0 would open a gap at the left edge. */
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+/* A folded corner, like the edge of a page. */
+.pull-tab::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: .9rem;
+  height: .9rem;
+  border-radius: 0 0 .9rem 0;
+  background: linear-gradient(315deg, #b9a57c 50%, transparent 50%);
+}
+.pull-tab svg { order: 2; flex-shrink: 0; color: #175942; }
+.pull-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.pull-tab[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .pull-tab { transition: none; } }
+:root.reading-motion .pull-tab { transition: none; }

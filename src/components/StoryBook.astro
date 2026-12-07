@@ -4,6 +4,7 @@
 // book pages and lights up each word as the narrator says it.
 import type { Locale } from '../lib/catalog.mjs';
 import { words } from '../lib/locale';
+import { motifs, type StoryTheme } from '../lib/story-themes';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -15,8 +16,11 @@ interface Props {
   alt: string;
   audio: string;
   timings: [number, number][];
+  theme: StoryTheme;
 }
-const { locale, body, title, community, image, alt, audio, timings } = Astro.props;
+const { locale, body, title, community, image, alt, audio, timings, theme } = Astro.props;
+// The story's cloth rides in data-style (the CSP allows no inline styles).
+const cloth = `--cloth-a:${theme.cloth[0]};--cloth-b:${theme.cloth[1]};--cloth-c:${theme.cloth[2]}`;
 const t = words[locale];
 let index = 0;
 const paragraphs = body.map((paragraph) => paragraph.split(/\s+/).filter(Boolean).map((token) => ({ token, index: index++ })));
@@ -51,7 +55,7 @@ const speeds = t.speeds.split('|');
   <script type="application/json" data-narration-timings set:html={JSON.stringify(timings)} />
 
   <div class="book-stage" data-book-stage>
-    <div class="book" data-book role="region" aria-label={t.bookLabel} aria-roledescription="book">
+    <div class:list={['book', `ink-${theme.ink}`]} data-book data-style={cloth} role="region" aria-label={t.bookLabel} aria-roledescription="book">
       <div class="book-cover-back" aria-hidden="true"></div>
       <div class="book-edges" aria-hidden="true"></div>
       <div class="book-spread" data-book-spread></div>
@@ -60,12 +64,17 @@ const speeds = t.speeds.split('|');
       <div class="book-cover" data-book-cover aria-hidden="true">
         <div class="book-cover-face">
           <span class="cover-frame"></span>
+          <svg class="cover-motif" viewBox="0 0 24 24" focusable="false" set:html={motifs[theme.motif] ?? ''}></svg>
           <strong class="cover-title">{title}</strong>
           <span class="cover-window"><img src={`/media/stories/${image}`} alt="" width="640" height="420" loading="lazy" decoding="async" /></span>
           <span class="cover-mark"><img src="/art/favicon.svg" alt="" width="40" height="40" />Kuwentong Pulo</span>
         </div>
         <div class="book-cover-inside"></div>
       </div>
+      {/* Glowing page corners: the only part of the page that turns it, so a
+          missed word tap never does. Keyboard users have the buttons below. */}
+      <button type="button" class="book-corner book-corner-previous" data-book-corner="previous" aria-label={t.turnBack} title={t.turnBack} tabindex="-1" hidden></button>
+      <button type="button" class="book-corner book-corner-next" data-book-corner="next" aria-label={t.turnNext} title={t.turnNext} tabindex="-1" hidden></button>
     </div>
     <template data-title-page>
       <div class="book-title-page">

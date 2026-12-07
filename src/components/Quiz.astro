@@ -89,6 +89,7 @@ const portrait = guide.focus
     </div>
   </div>
 </aside>
-<button type="button" class="guide-tab" data-guide-tab aria-label={t.reopenQuiz} data-tip="" hidden>
+<button type="button" class="pull-tab guide-tab" data-guide-tab aria-label={t.reopenQuiz} hidden>
+  <span>{t.quizTab}</span>
   <span class:list={['guide-portrait', 'guide-portrait-small', { 'guide-sulo': portrait.sulo }]} data-style={portrait.style} aria-hidden="true"><img src={portrait.src} alt="" width="60" height="60" loading="lazy" /></span>
 </button>

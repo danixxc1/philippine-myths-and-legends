@@ -4,6 +4,9 @@ import type { Locale, Story } from '../../../lib/catalog.mjs';
 import { categoryName, islandPath, otherLocale, regions, sceneId, storyPath, words } from '../../../lib/locale';
 import { collection, narrationTimings, stories } from '../../../lib/stories';
 import { guideFor } from '../../../lib/story-guides';
+import { storyArt } from '../../../lib/story-art';
+import { themeFor } from '../../../lib/story-themes';
+import StoryArt from '../../../components/StoryArt.astro';
 import FloatingLights from '../../../components/FloatingLights.astro';
 import GlowControl from '../../../components/GlowControl.astro';
 import Frame from '../../../layouts/Frame.astro';
@@ -11,6 +14,7 @@ import Icon from '../../../components/Icon.astro';
 import Quiz from '../../../components/Quiz.astro';
 import StoryBook from '../../../components/StoryBook.astro';
 import '../../../styles/illustrated-reading.css';
+import '../../../styles/paper-art.css';
 import '../../../styles/storybook.css';
 
 export function getStaticPaths() {
@@ -31,6 +35,9 @@ const previous = neighbors[position - 1];
 const next = neighbors[position + 1];
 const guide = guideFor(entry.slug);
 const timings = narrationTimings(content.audio);
+// The story's own look: book cloth and foil, and the sky and paper scene behind the hero.
+const theme = themeFor(entry.slug, entry.island);
+const art = storyArt[entry.slug];
 // Paper cut-out hills for the drawn backdrop (far, middle, near), with a few trees.
 const hills = '<path class="h-far" d="M0 400V170Q160 70 340 140T700 110 1060 150 1440 90V400Z"/>'
   + '<path class="h-mid" d="M0 400V250Q200 170 420 230T860 210 1220 240 1440 200V400Z"/>'
@@ -39,18 +46,25 @@ const hills = '<path class="h-far" d="M0 400V170Q160 70 340 140T700 110 1060 150
 const stars = Array.from({ length: 22 }, (_, i) => `left:${(i * 43.7) % 100}%;top:${(i * 17.9) % 48}%;animation-delay:${-((i * .73) % 4)}s`);
 ---
 <Frame {locale} title={content.title} overlay otherPath={storyPath(otherLocale(locale), entry.slug)}>
-  <article class:list={['illustrated-story', entry.island]}>
-    <header class="story-hero" data-glow-region>
+  <article class:list={['illustrated-story', entry.island, `sky-${theme.sky}`]}>
+    <header class="story-hero" data-glow-region data-story-hero>
       <div class="story-scenery" aria-hidden="true">
         <div class="story-stars">{stars.map((style) => <i data-style={style}></i>)}</div>
-        <svg class="story-hills" viewBox="0 0 1440 400" preserveAspectRatio="none" focusable="false" set:html={hills}></svg>
+        {/* The moon by night, the sun by day (the theme picks which shows). */}
+        <span class="story-orb"><span class="story-moon"></span><span class="story-sun"></span></span>
+        {art
+          ? <div class="story-backdrop-art"><StoryArt {art} /></div>
+          : <svg class="story-hills" viewBox="0 0 1440 400" preserveAspectRatio="none" focusable="false" set:html={hills}></svg>}
       </div>
       <div class="story-ambient" aria-hidden="true">
         <div class="story-motes" data-ambient-light><FloatingLights /></div>
       </div>
       <div class="wrapper story-head-grid">
         <div class="story-heading-copy">
-          <a class="breadcrumb" href={back}><Icon name="arrow-left" size={17} />{t.backStories}<span aria-hidden="true">/</span>{island}</a>
+          <nav class="breadcrumb" aria-label={t.breadcrumb}>
+            <a class="crumb" href={back}><Icon name="arrow-left" size={17} />{t.backStories}</a>
+            <a class="crumb" href={islandPath(locale, entry.island)}>{island}</a>
+          </nav>
           <h1>{content.title}</h1>
           <p>{content.summary}</p>
           <span class="genre">{category} · {content.community}</span>
@@ -72,7 +86,7 @@ const stars = Array.from({ length: 22 }, (_, i) => `left:${(i * 43.7) % 100}%;to
         </div>
       </div>
       <div class="reader story-reader" id="story-reader">
-        <StoryBook {locale} body={content.body} title={content.title} community={content.community} image={entry.image} alt={content.alt} audio={content.audio} {timings} />
+        <StoryBook {locale} {theme} body={content.body} title={content.title} community={content.community} image={entry.image} alt={content.alt} audio={content.audio} {timings} />
         <Quiz questions={content.quiz} {locale} {guide} image={entry.image} />
         {/* One row of matching buttons: back to the island's stories, then the
             story before and after this one in the same chapter. */}

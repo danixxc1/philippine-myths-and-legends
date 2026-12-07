@@ -1,6 +1,6 @@
 # 007 · Story page polish: tap a word, smooth book, story themes
 
-Status: agreed
+Status: done, waiting for the owner's review
 Approval: the owner said yes to the plan as written in chat on December 8, 2026, and added notes 12-14 (trail end and footer life). Quiz tab: the pull-tab option (recommended) is agreed with the plan. Work is on one branch with one PR; the owner approves the merge.
 
 ## Goal
@@ -74,4 +74,21 @@ A merge to `main` publishes. Roll back by reverting the PR. The owner approves t
 
 ## Result
 
-<fill when done>
+Built all 15 steps on `feature/007-story-page-polish`.
+
+- **1 Tap a word:** the narration loads once as a blob (a local copy) on the first play or word tap; CSP `media-src 'self' blob:`. A silent start keeps the tap's permission to play while it loads. Checked: the voice starts at the tapped word and the page stays (browser test).
+- **2 Pull tab:** "Back to map" is one box (shared `.pull-tab` in `site.css`), no `::before` strip. Checked pulled, day and night: no seam.
+- **3 Corners:** clicks on a page no longer turn it; glowing corners do ("Turn the page" / "Ilipat ang pahina"). Swipe, arrows and buttons unchanged.
+- **4 Flip:** the leaf goes on `animationend` (2 s safety timer); copied pictures load eagerly. The hidden Browser pane runs no animations, so the timing was checked by a Playwright test in headless Chrome, not by a frame-by-frame recording.
+- **5 Close:** cover, slide and back board share one 1.25 s timeline; the back board no longer slides (that was a layout transition).
+- **6 Looks:** `src/lib/story-themes.ts`, with a cloth, gold or silver foil and motif for each of the 15 stories, and island fallbacks. Sky comes from `story-art.ts`. Checked: Sun and Moon, Bakunawa, Sarimanok.
+- **7 Quiz tab:** bottom-left pull tab above the ruin, host face and "Quiz" / "Pagsusulit". Checked at 375 and 1440.
+- **8 Read the story** opens a closed book after the scroll (browser test).
+- **9 Breadcrumb:** two pills, no underline, focus ring kept.
+- **10-11 Backdrop:** the story's sky, the moon by night and the sun by day, and the faded paper scene; it pauses off screen. Paper-art styles moved to `paper-art.css`, shared by island and story pages.
+- **12 Trail end:** green islands; carabao and maya (Luzon), tarsier (Visayas), eagle and kalaw (Mindanao).
+- **13 Sea:** corals, sea grass, three fish and bubbles; they stop with reduced motion and pause off screen. A performance trace was NOT RUN (the hidden pane does not render frames).
+- **14 Footer:** a pagong, a fish and a squid cross now and then; they are hidden with reduced motion.
+- **15 Docs:** DESIGN and SECURITY updated.
+
+Checks: `npm test` 4/4 pass; `npm run check` 0 errors, 0 warnings; `npm run release` built 54 pages; `npm run test:browser` 83 passed, 5 skipped (as before). New browser tests: tap a word past the first pages; only the corner turns; "Read the story" reopens the book.

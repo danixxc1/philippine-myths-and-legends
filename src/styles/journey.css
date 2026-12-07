@@ -381,6 +381,7 @@
    and the travel button on top. The open sea between them holds the map link. */
 .journey-next { --isle-h: clamp(12rem, min(26vw, 34vh), 19rem); position: relative; height: var(--isle-h); margin-top: clamp(1.5rem, 5vh, 3rem); }
 .end-sea:has(.journey-next) { padding-bottom: 0; }
+:root[data-theme='light'] .sea-sand { fill: #1f6e74; }
 .sea-island {
   position: absolute;
   isolation: isolate;
@@ -412,6 +413,38 @@
 .isle-palm { transform-box: fill-box; transform-origin: 50% 100%; animation: isle-palm 5s ease-in-out infinite alternate; }
 .isle-palm + .isle-palm { animation-delay: -2.5s; }
 .isle-smoke { animation: isle-smoke 6s ease-in-out infinite alternate; }
+/* Small native animals on the islands: they bob a little; birds fly a slow loop. */
+.ci-buffalo { fill: #4f463d; } .ci-horn { fill: none; stroke: #efe4c8; stroke-width: 2.4; stroke-linecap: round; }
+.ci-maya { fill: #8a5a33; } .ci-beak { fill: #e9b44c; } .ci-pupil { fill: #1a120c; }
+.ci-fur { fill: #9a7350; } .ci-eye { fill: #f7e4a8; } .ci-tail { fill: none; stroke: #9a7350; stroke-width: 1.6; stroke-linecap: round; }
+.ci-branch { fill: none; stroke: #6b4a26; stroke-width: 3; stroke-linecap: round; }
+.ci-eagle { fill: #6b4a2e; } .ci-cream { fill: #f4ead0; } .ci-dark { fill: #2a2622; } .ci-casque { fill: #e4573c; }
+.isle-critter, .isle-flyer { transform-box: fill-box; transform-origin: 50% 100%; }
+.isle-critter { animation: critter-bob 3.2s ease-in-out infinite alternate; }
+.isle-flyer { animation: flyer-loop 7s ease-in-out infinite alternate; }
+.isle-flyer-late { animation-delay: -3.5s; }
+@keyframes critter-bob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes flyer-loop { from { transform: translate(-6px, 2px); } to { transform: translate(6px, -4px); } }
+
+/* The sea floor between the islands: corals, sea grass, fish and bubbles. */
+.sea-life { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(5rem, 12vw, 9rem); pointer-events: none; overflow: visible; }
+.sea-sand { fill: #0c3b3f; }
+.floor-grass path { fill: none; stroke: #3e9a6a; stroke-width: 3; stroke-linecap: round; }
+.floor-grass { transform-box: fill-box; transform-origin: 50% 100%; animation: grass-sway 4.5s ease-in-out infinite alternate; }
+.floor-grass-late { animation-delay: -2.2s; }
+.sea-coral-a { fill: #e3735e; } .sea-coral-b { fill: #f2a65a; } .sea-coral-c { fill: #c46aa8; }
+.sea-orange { fill: #f08a3c; } .sea-yellow { fill: #f2cf4a; } .sea-blue { fill: #5ab8e0; } .sea-eye { fill: #10211f; }
+.sea-fish { animation: fish-swim 26s linear infinite; }
+.fish-a { transform: translate(-40px, 70px); }
+.fish-b { animation-duration: 34s; animation-delay: -12s; animation-name: fish-swim-low; }
+.fish-c { animation-duration: 30s; animation-delay: -20s; animation-name: fish-swim-back; }
+@keyframes fish-swim { from { transform: translate(-40px, 62px); } to { transform: translate(1000px, 58px); } }
+@keyframes fish-swim-low { from { transform: translate(-40px, 92px); } to { transform: translate(1000px, 96px); } }
+@keyframes fish-swim-back { from { transform: translate(1000px, 78px) scaleX(-1); } to { transform: translate(-40px, 74px) scaleX(-1); } }
+.sea-bubbles circle { fill: none; stroke: #bfeee4; stroke-opacity: .7; stroke-width: 1.2; transform-box: fill-box; animation: bubble-rise 4s ease-in infinite; }
+.sea-bubbles circle:nth-child(2) { animation-delay: -1.3s; } .sea-bubbles circle:nth-child(3) { animation-delay: -2.4s; } .sea-bubbles circle:nth-child(4) { animation-delay: -.6s; }
+@keyframes grass-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes bubble-rise { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-60px); opacity: 0; } }
 @keyframes isle-foam { from { stroke-opacity: .2; } to { stroke-opacity: .5; } }
 @keyframes isle-palm { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 @keyframes isle-smoke { from { transform: translate(0, 0); opacity: .5; } to { transform: translate(6px, -6px); opacity: .9; } }
@@ -458,13 +491,6 @@
 /* Paper cut-out scenes between the chapters. journey.js folds each one up
    (rotateX) as it scrolls into view and slides its three layers past each
    other (translate3d), so the land feels deep. Transform and opacity only. */
-.land-stage, .story-art {
-  --far: #1d4842; --mid: #143a33; --near: #0d2a25; --deep: #081c19;
-  --wood: #7a4f28; --thatch: #a8763a; --straw: #c9a25a; --leaf: #2f6b45; --rice: #3f7a3c;
-  --water: #1d5560; --foam: #d8fff0; --cloud: #2a5550; --smoke: #6d7f78; --snow: #c9d6cf;
-  --red: #c9503a; --cream: #efe4c8; --skin: #a8683f; --hair: #120d0a; --teal: #2f9a8c; --purple: #6a4a9c;
-  --moon: #ffe6a8; --gold: #ffd375; --edge: #f6ead0; --sun: #ffb54d;
-}
 .land-stage {
   position: relative;
   z-index: 1;
@@ -497,92 +523,6 @@
   background: linear-gradient(180deg, #e9dcbc, #b9a57c);
   opacity: .55;
 }
-.plate-depth, .plate-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
-.plate-layer { overflow: visible; }
-.plate-layer :is(path, circle):not([class^='s-']) { stroke: var(--edge); stroke-opacity: .5; stroke-width: 1.2; stroke-linejoin: round; }
-.plate-shade { opacity: .38; }
-.plate-layer .plate-shade * { fill: #020a08 !important; stroke: none !important; }
-/* Light casts no paper shadow. */
-.plate-layer .plate-shade :is(.l-spirit, .l-glow, .l-beam, .s-ray) { display: none; }
-:root[data-theme='light'] .plate-shade { opacity: .2; }
-.plate-layer [class^='s-'] { fill: none; stroke-linecap: round; stroke-width: 2.2; }
-.l-far { fill: var(--far); } .l-mid { fill: var(--mid); } .l-near { fill: var(--near); } .l-deep { fill: var(--deep); }
-.l-wood { fill: var(--wood); } .l-thatch { fill: var(--thatch); } .l-straw { fill: var(--straw); } .l-leaf { fill: var(--leaf); } .l-rice { fill: var(--rice); }
-.l-water { fill: var(--water); } .l-cloud { fill: var(--cloud); } .l-smoke { fill: var(--smoke); } .l-snow { fill: var(--snow); }
-.l-red { fill: var(--red); } .l-cream { fill: var(--cream); } .l-skin { fill: var(--skin); } .l-hair { fill: var(--hair); }
-.l-teal { fill: var(--teal); } .l-purple { fill: var(--purple); } .l-gold { fill: var(--gold); } .l-glow { fill: var(--gold); }
-.l-moon { fill: var(--moon); } .l-moonshade { fill: #e9c97f; } .l-fin { fill: var(--teal); } .l-lily { fill: #f4b6c4; }
-.plate-layer .l-glow, .plate-layer .l-moon, .plate-layer .l-moonshade { stroke: none; }
-.s-straw { stroke: var(--straw); stroke-width: 1.4 !important; stroke-opacity: .8; } .s-wood { stroke: var(--wood); stroke-width: 3 !important; }
-.s-foam { stroke: var(--foam); stroke-opacity: .6; } .s-horn { stroke: var(--cream); stroke-width: 4 !important; }
-.s-rice { stroke: var(--straw); } .s-lava { stroke: #ff8a3d; stroke-width: 2.4 !important; } .s-cream { stroke: var(--cream); stroke-width: 2 !important; }
-.s-serpent { stroke: #1f7f73; stroke-width: 20 !important; } .s-belly { stroke: #8fd6c1; stroke-width: 6 !important; stroke-dasharray: 3 7; }
-.s-cane { stroke: #6a9a3c; stroke-width: 4 !important; } .s-reed { stroke: #5f8a3c; } .s-gold { stroke: var(--gold); stroke-width: 2 !important; }
-.s-rain { stroke: #9cc8d6; stroke-opacity: .7; stroke-width: 1.6 !important; }
-.l-sun { fill: var(--sun); } .s-sun { stroke: var(--sun); stroke-width: 2.4 !important; } .l-spirit { fill: var(--gold); }
-.l-eclipse { fill: var(--deep); } .s-vine { stroke: var(--leaf); stroke-width: 3 !important; } .s-wind { stroke: var(--cloud); stroke-opacity: .9; }
-.s-serpent-thin { stroke: #1f7f73; stroke-width: 7 !important; } .s-crab { stroke: var(--red); stroke-width: 4 !important; }
-.plate-layer :is(.l-sun, .l-spirit, .l-eclipse, .l-beam) { stroke: none; }
-.l-spirit { fill-opacity: .16; }
-.l-beam { fill: var(--gold); fill-opacity: .1; }
-.s-ray { stroke: var(--gold); stroke-opacity: .55; stroke-width: 1.4 !important; }
-
-/* ---------- Story pictures (src/lib/story-art.ts) ---------- */
-/* The same paper cut-outs, in a 16:9 frame with a sky behind them. */
-.story-art {
-  --sky-a: #0a1f26; --sky-b: #1a4443;
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  overflow: clip;
-  background: linear-gradient(180deg, var(--sky-a), var(--sky-b));
-}
-.story-art.sky-dusk { --sky-a: #1c2241; --sky-b: #5b3b4c; }
-.story-art.sky-dawn { --sky-a: #12303a; --sky-b: #33605a; }
-.story-art .plate-layer :is(path, circle):not([class^='s-']) { stroke-width: 1; }
-.journey .scene-art.has-paper-art { background: none; }
-/* A whole day in 48 s, in step with the sun and moon's orbit (same length, same start):
-   0% sunrise on the left, 25% midday, 50% sunset on the right, 75% midnight. */
-.story-art.art-cycle { isolation: isolate; }
-.art-sky { position: absolute; inset: 0; pointer-events: none; opacity: 0; animation: 48s linear infinite; }
-.art-day, .art-dusk { z-index: -1; }
-.art-day { background: linear-gradient(180deg, #4f9fd0, #a9d8e6 70%, #d6ecd9); animation-name: sky-day; }
-.art-dusk { background: radial-gradient(ellipse 80% 70% at 50% 100%, #ffb36b, #e8706a 45%, #6b4a8a00 80%); animation-name: sky-dusk; }
-/* Daylight lifts the hills and huts while the sun is up. */
-.art-daylight { z-index: 1; background: #fff3d1; mix-blend-mode: soft-light; animation-name: sky-light; }
-@keyframes sky-day { 0% { opacity: .2; } 8% { opacity: 1; } 42% { opacity: 1; } 50% { opacity: .2; } 56%, 96% { opacity: 0; } 100% { opacity: .2; } }
-@keyframes sky-dusk { 0% { opacity: .9; } 9%, 41% { opacity: 0; } 50% { opacity: .9; } 59%, 91% { opacity: 0; } 100% { opacity: .9; } }
-@keyframes sky-light { 0% { opacity: .2; } 10%, 40% { opacity: .75; } 50% { opacity: .2; } 56%, 96% { opacity: 0; } 100% { opacity: .2; } }
-@keyframes art-night { 0% { opacity: .2; } 6%, 44% { opacity: 0; } 52% { opacity: .3; } 60%, 92% { opacity: 1; } 100% { opacity: .2; } }
-
-/* Gentle idle motion for paper pieces (story pictures and pop-up scenes).
-   Each piece is its own layer, so only transform and opacity change. */
-.move-sway { transform-origin: var(--ox, 50%) var(--oy, 100%); animation: art-sway 5.5s ease-in-out infinite alternate; }
-.move-ripple { animation: art-ripple 6s ease-in-out infinite alternate; }
-/* The carabao: walks --pace one way, turns round, walks back, turns again. */
-.move-pace { transform-origin: var(--ox, 50%) var(--oy, 100%); animation: art-pace 30s ease-in-out infinite; }
-.move-orbit { transform-origin: var(--ox, 50%) var(--oy, 50%); animation: art-orbit 48s linear infinite; }
-.move-drift { animation: art-drift 14s ease-in-out infinite alternate; }
-.move-bob { animation: art-bob 3.8s ease-in-out infinite alternate; }
-.move-twinkle { animation: art-twinkle 2.6s ease-in-out infinite alternate; }
-.move-fall { animation: art-fall 1.3s linear infinite; }
-.move-night { animation: art-night 48s linear infinite; }
-:is(.move-sway, .move-ripple, .move-pace, .move-orbit, .move-drift, .move-bob, .move-twinkle, .move-fall) { animation-delay: var(--delay, 0s); }
-@keyframes art-sway { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
-@keyframes art-ripple { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
-@keyframes art-pace {
-  0% { transform: translateX(0) scaleX(1); }
-  45% { transform: translateX(var(--pace, 30%)) scaleX(1); }
-  50% { transform: translateX(var(--pace, 30%)) scaleX(-1); }
-  95% { transform: translateX(0) scaleX(-1); }
-  100% { transform: translateX(0) scaleX(1); }
-}
-@keyframes art-orbit { to { transform: rotate(360deg); } }
-@keyframes art-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
-@keyframes art-bob { from { transform: translateY(-1.5%); } to { transform: translateY(1.5%); } }
-@keyframes art-twinkle { from { opacity: .45; } to { opacity: 1; } }
-@keyframes art-fall { from { transform: translateY(-6%); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(8%); opacity: 0; } }
-
 /* Story rows alternate across the whole island page (the island page sets
    .art-right on every second row): art left and words right, then the other way. */
 .journey .story-scene:nth-child(n) { --bank-direction: -1; }
@@ -593,56 +533,16 @@
 .twinkle { animation: twinkle 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
 /* ---------- Back to the map: the pull tab ---------- */
+/* The paper look is the shared .pull-tab (site.css). Here: where it sits and
+   how it peeks out. */
 .journey-tab {
-  position: fixed;
   z-index: 21;
-  left: 0;
   top: calc(var(--header-clear) + 1rem);
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  min-height: 3rem;
-  padding: .4rem 1rem .4rem .9rem;
-  border: 1px solid #b9a57c;
-  border-left: 0;
-  border-radius: 0 .9rem .9rem 0;
-  background: linear-gradient(90deg, #e9dcbc, #f6ecd2 70%, #e2d2ac);
-  box-shadow: .2rem .3rem .8rem #00000059;
-  color: #3b2a12;
-  font-size: .95rem;
-  font-weight: 700;
-  text-decoration: none;
-  transform: translateX(calc(-100% + 2.9rem));
-  /* No overshoot: a bounce past 0 would open a gap at the left edge. */
-  transition: transform .32s cubic-bezier(.2, .8, .2, 1);
-}
-/* Paper that reaches past the left edge, so pulling the tab out never shows a gap. */
-.journey-tab::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  bottom: -1px;
-  right: 100%;
-  width: 3rem;
-  border-block: 1px solid #b9a57c;
-  background: #e9dcbc;
+  transform: translateX(calc(-100% + 2.9rem + var(--tab-tuck)));
 }
 .journey-tab span { opacity: 0; transition: opacity .2s ease; }
 .journey-tab:hover span, .journey-tab:focus-visible span { opacity: 1; }
-/* A folded corner, like the edge of a page. */
-.journey-tab::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: .9rem;
-  height: .9rem;
-  border-radius: 0 0 .9rem 0;
-  background: linear-gradient(315deg, #b9a57c 50%, transparent 50%);
-}
-.journey-tab svg { order: 2; flex-shrink: 0; color: #175942; }
 .journey-tab:hover, .journey-tab:focus-visible { transform: translateX(0); }
-.journey-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* Pulled: the tab slides further out while the page fades into the map. */
 .journey-tab[data-pulled] { transform: translateX(2.4rem); transition-duration: .28s; }
@@ -683,15 +583,6 @@
 :root[data-theme='light'] .end-waves .wave-back { opacity: .6; }
 :root[data-theme='light'] .sea-island-name { background: #0f4a50e6; }
 :root[data-theme='light'] .sea-island:is(:hover, :focus-visible) .sea-island-name { background: var(--gold); }
-:root[data-theme='light'] :is(.land-stage, .story-art) {
-  --far: #8fb8a2; --mid: #6b9e74; --near: #3f7a4e; --deep: #2a4a34; --cloud: #f4f1e6; --smoke: #c7c2b4;
-  --water: #5fb0b8; --edge: #fffaf0; --wood: #8a5a2b; --rice: #8cbf4f; --leaf: #4f8f4a;
-}
-:root[data-theme='light'] .plate-layer .l-moon { fill: #fff6dc; }
-:root[data-theme='light'] .story-art { --sky-a: #a9cfe0; --sky-b: #e9f0de; --sun: #f59a2c; --gold: #f2b437; }
-:root[data-theme='light'] .story-art.sky-night { --sky-a: #6f8fc4; --sky-b: #c9d6e6; }
-:root[data-theme='light'] .story-art.sky-dusk { --sky-a: #e79c7c; --sky-b: #fbe1b6; }
-:root[data-theme='light'] .story-art.sky-dawn { --sky-a: #9fd4dc; --sky-b: #f4efd8; }
 :root[data-theme='light'] .journey-kicker, :root[data-theme='light'] .chapter-number { color: #8a4f1c; }
 :root[data-theme='light'] .chapter-number { background: #fff8e8d9; border-color: #b9a57c; }
 :root[data-theme='light'] .journey .island-intro-copy { background: #fffaf0e0; border-color: #cbb98f; }
@@ -747,6 +638,8 @@
   .plate-layer { animation: none !important; }
   .journey-tab { transition: none; }
   .end-waves .wave, .isle-foam, .isle-palm, .isle-smoke, .land-bob, .land-sway, .twinkle, .sulo-flame, .sulo-halo, .trail-sulo *, .end-sea::after { animation: none !important; }
+  .isle-critter, .isle-flyer, .floor-grass, .sea-bubbles circle { animation: none !important; }
+  .sea-fish, .sea-bubbles { display: none; }
   .land-birds, .art-sky { display: none; }
   .journey-drift { transform: none !important; }
   .journey-hero h1 span, .journey-kicker, .journey-intro { animation: none; }
@@ -756,4 +649,6 @@
 :root.reading-motion .plate-fold { opacity: 1 !important; }
 :root.reading-motion :is(.end-waves .wave, .isle-foam, .isle-palm, .isle-smoke, .land-bob, .land-sway, .twinkle, .sulo-flame, .sulo-halo, .trail-sulo *) { animation: none !important; }
 :root.reading-motion .end-sea::after { animation: none !important; }
+:root.reading-motion :is(.isle-critter, .isle-flyer, .floor-grass, .sea-bubbles circle) { animation: none !important; }
+:root.reading-motion :is(.sea-fish, .sea-bubbles) { display: none; }
 :root.reading-motion :is(.land-birds, .art-sky) { display: none; }
