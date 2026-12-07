@@ -1,6 +1,6 @@
 # 006 · Owner's review: trail end, scrollbar, storybook, story page
 
-Status: verifying
+Status: done, merged to main on December 8, 2026 (PR #18)
 Approval: the owner asked for these fixes in chat on December 8, 2026 ("do the prompt", PROMPT.pdf, plus the serpent, scrollbar and Sulo's speed). Work is on one branch with one PR; the owner approves the merge.
 
 ## Goal
@@ -38,4 +38,16 @@ Fix what the owner flagged. **Not included:** new stories, new packages, hosting
 
 ## Result
 
-See the PR for the check results.
+All seven notes are fixed on one branch, merged with [PR #18](https://github.com/danixxc1/philippine-myths-and-legends/pull/18).
+
+- Pause: the button worked; the bar scrolled out of reach while reading. It now sticks under the header on screens 47 rem and wider (on phones it would cover the page).
+- Book tests: a new test closes the book to a centered cover and opens it again; another checks that a hand page turn stops the narrator. "Previous page" on page 1 is now enabled on a spread (it closes the book).
+
+### Checks (agent, December 8, 2026, commit 8cf1021)
+
+- `npm test`: 4 passed.
+- `npm run check`: 0 errors, 0 warnings (2 hints, also on `main`).
+- `npm run release`: build finished.
+- `npm run test:browser --workers=1`: 78 passed, 4 skipped (mouse-only, and the cover test on phone). The first run found an inline `style` on the island palms (CSP test) and a test that saw the turning leaf's copy of "The End"; both fixed before the commit. "Travels from the map into an island journey" failed once and passed on rerun (the older local flake noted in plan 005).
+- Hosted: GitHub `verify` passed on the PR.
+- Eye check: desktop 1440 and phone 375, trail end, storybook open, turn and close, story page day and night.
