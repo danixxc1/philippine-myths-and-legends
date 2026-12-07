@@ -531,6 +531,33 @@ test('opens reading options on hover and explains icons with tooltips', async ({
   await expect(language).toBeFocused();
 });
 
+test('closes a tooltip when the pointer moves to the next button', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Hover needs a mouse.');
+  await quiet(page);
+  await page.goto('/en/');
+  const tip = page.getByRole('tooltip');
+  await page.getByRole('link', { name: 'Read this page in Filipino' }).hover();
+  await expect(tip).toHaveText('Read this page in Filipino');
+  // "Aa" opens its menu on hover and has no tip of its own while open.
+  await page.locator('.reader-controls summary').hover();
+  await expect(page.locator('[data-reading-options]')).toHaveAttribute('open', '');
+  await expect(tip).toBeHidden();
+});
+
+test('shows Sulo\'s tooltip beside the lantern', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Hover needs a mouse.');
+  await quiet(page);
+  await page.goto('/en/');
+  const sulo = page.locator('[data-sulo]');
+  await sulo.hover();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveAttribute('data-side', 'start');
+  const tipBox = (await tip.boundingBox())!;
+  const suloBox = (await sulo.boundingBox())!;
+  expect(tipBox.x + tipBox.width).toBeLessThanOrEqual(suloBox.x + 1);
+});
+
 test('draws a slash on the sound effects button when effects are off', async ({ page, hasTouch }) => {
   await quiet(page);
   await page.goto('/en/stories/');

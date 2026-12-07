@@ -128,7 +128,6 @@ export function mountJourney(signal) {
     if (current !== chapter) {
       chapter = current;
       journey.dataset.chapter = current;
-      if (current !== 'overview') sfx.chime();
     }
     const navStop = current === 'end' ? 'legends' : current;
     if (navStop !== last.stop) {

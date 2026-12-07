@@ -108,6 +108,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: #195d47; }
 .site-tip::after { content: ''; position: absolute; left: var(--tip-arrow); width: .6rem; height: .6rem; margin-left: -.3rem; background: inherit; border: inherit; border-width: 1px 0 0 1px; transform: rotate(45deg); }
 .site-tip[data-side='below']::after { top: -.33rem; }
 .site-tip[data-side='above']::after { bottom: -.33rem; transform: rotate(225deg); }
+.site-tip[data-side='start']::after { left: auto; right: -.33rem; top: var(--tip-arrow-y); margin: -.3rem 0 0; transform: rotate(135deg); }
 :root[data-theme='light'] .site-tip { background: #fffaf0; color: var(--ink); border-color: #8f7d55; }
 [data-tip] { -webkit-touch-callout: none; }
 
@@ -140,7 +141,7 @@ body { position: relative; }
 .footer-brand-text span { color: #cfe5df; font-size: .89rem; font-weight: 400; }
 .footer-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(.75rem, 2.5vw, 2rem); }
 .footer-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .95rem; font-weight: 700; text-decoration: none; }
-.footer-nav a:hover, .footer-nav a:focus-visible { color: var(--gold); text-decoration: underline; }
+.footer-nav a:hover, .footer-nav a:focus-visible { color: var(--gold); }
 
 .button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem; border: 1px solid transparent; border-radius: .45rem; padding: .65rem .95rem; text-decoration: none; font-weight: 700; line-height: 1.2; }
 .button svg, .breadcrumb svg, .end-link svg { flex-shrink: 0; }
@@ -612,7 +613,7 @@ body { position: relative; }
 .reading-contrast .journey .island-intro-copy { background: #061412; border-color: #fff3d4; }
 .reading-contrast :is(.language-link, .reader-controls summary) { background: #061412; border-color: #fff3d4; }
 .reading-contrast :focus-visible { outline-width: 4px; }
-.reading-contrast main a:not(.button, .map-link, .map-explore, .scene-link, .journey-start, .journey-tab, .sea-island) { text-decoration: underline; text-decoration-thickness: .12em; }
+.reading-contrast main a:not(.button, .map-link, .map-explore, .scene-link, .journey-tab, .sea-island) { text-decoration: underline; text-decoration-thickness: .12em; }
 .reading-contrast .site-tip { background: #000; border-color: #fff3d4; }
 :root[data-theme='light'].reading-contrast :is(.site-header, .site-header[data-scrolled='true']) { background: #fffef7; border-bottom-color: #193829; }
 :root[data-theme='light'].reading-contrast :is(.map-link, .map-preview, .about-steps li, .journey .island-intro-copy, .language-link, .reader-controls summary) { background: #fffef7; border-color: #193829; }
@@ -624,7 +625,7 @@ body { position: relative; }
 .reading-contrast .story-context a { text-decoration-thickness: .15em; }
 .reading-motion { scroll-behavior: auto; }
 .reading-motion *, .reading-motion *::before, .reading-motion *::after { animation: none !important; transition: none !important; }
-.reading-motion :is(.sky-veil, .mist) { display: none; }
+.reading-motion .mist { display: none; }
 .reading-motion .sulo-swing { transform: none !important; }
 
 

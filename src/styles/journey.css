@@ -149,25 +149,6 @@
 @keyframes letter-rise { from { opacity: 0; transform: translateY(.5em) rotate(8deg); } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(.6rem); } }
 .journey-intro { max-width: 44ch; color: #f1f5ec; font-size: clamp(1.08rem, 2vw, 1.35rem); animation: fade-up .8s ease .7s both; }
-.journey-start {
-  display: inline-flex;
-  align-items: center;
-  gap: .7rem;
-  min-height: 3rem;
-  padding: .45rem .7rem .45rem 1.1rem;
-  border-radius: 2rem;
-  background: var(--gold);
-  color: #1f2a1c;
-  font-weight: 700;
-  text-decoration: none;
-  text-shadow: none;
-  box-shadow: 0 .25rem 0 #8a6a33, 0 .8rem 1.8rem #00000040;
-  animation: fade-up .8s ease 1s both;
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.journey-start:hover { transform: translateY(-2px); box-shadow: 0 .4rem 0 #8a6a33, 0 1rem 2rem #00000050; }
-.journey-start svg { padding: .3rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: #1f2a1c; color: var(--gold); animation: bob-down 1.6s ease-in-out infinite; }
-@keyframes bob-down { 50% { transform: translateY(4px); } }
 
 /* ---------- Trail ---------- */
 .journey-path {
@@ -528,7 +509,7 @@
   .sea-island-art svg, .isle-ripple, .end-waves .wave, .twinkle { animation: none; }
   .isle-ripple { opacity: 0; }
   .journey-backdrop img, .journey-backdrop .day-landscape, .journey-hills, .journey-drift { transform: none !important; }
-  .journey-hero h1 span, .journey-kicker, .journey-intro, .journey-start { animation: none; }
+  .journey-hero h1 span, .journey-kicker, .journey-intro { animation: none; }
 }
 :root.reading-motion :is(.journey-backdrop img, .journey-backdrop .day-landscape, .journey-hills, .journey-drift, .plate-fold, .plate-layer) { transform: none !important; }
 :root.reading-motion .plate-fold { opacity: 1 !important; }

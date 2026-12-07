@@ -71,7 +71,6 @@ const trailStops = [
       <p class="journey-kicker">{labels.storyCount.replace('{count}', String(total))}</p>
       <h1 id="region-title" class="pixel-heading">{[...region.name].map((letter, index) => <span data-style={`--i:${index}`}>{letter}</span>)}</h1>
       <p class="journey-intro">{overview.intro[locale]}</p>
-      <a class="journey-start" href="#island-intro">{labels.discover.replace('{island}', region.name)}<Icon name="arrow-down" size={20} /></a>
     </header>
 
     <div class="journey-path" aria-hidden="true">

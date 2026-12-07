@@ -27,7 +27,7 @@ Every change must pass these. Browser tests check many of them with axe (an auto
 - **Screen readers:** every button has a name that matches its visible label. Pictures have alt text in both languages.
 - **Contrast:** text meets WCAG AA (the standard accessibility checklist), 4.5:1 for normal text. High-contrast mode goes further.
 - **Reduced motion:** when the device or the site setting asks for it, nothing slides, zooms or swings. Art and links stay in place.
-- **Sound:** nothing loud or sudden. Music starts off and plays only after the visitor presses play. Music and effects can always be turned off. Hover sounds (map islands, the About cards) play only after the visitor has tapped or pressed a key, and only with a mouse.
+- **Sound:** nothing loud or sudden. The island journey plays no sound as you scroll from part to part. Music starts off and plays only after the visitor presses play. Music and effects can always be turned off. Hover sounds (map islands, the About cards) play only after the visitor has tapped or pressed a key, and only with a mouse.
 - **Text size:** at least 14 px for labels, 16 px for anything to read.
 - **Phones:** tap targets at least 44 px. Nothing covers buttons (the footer and music dock must leave room).
 - **Reading:** short lines, generous spacing, a clear font. Never put a story paragraph in the pixel font.
@@ -44,9 +44,9 @@ Every change must pass these. Browser tests check many of them with axe (an auto
 
 ## Header, reading options and tooltips
 
-- The header stays on screen (no hiding on scroll). Sulo hangs inside the header bar.
+- The header stays on screen (no hiding on scroll). Sulo hangs inside the header bar. Tapping Sulo switches day and night with one soft cross-fade of the whole page (no sky sweep).
 - Reading options open on hover, click, tap or keyboard. Each switch has a one-line hint. A gold dot on "Aa" means an option is on.
-- Tooltips: add `data-tip="text"` for an explanation, or an empty `data-tip` to show the `aria-label` on icon-only buttons. They open on hover, keyboard focus and long press, and close with Escape (`src/scripts/tooltips.js`). Don't use `title`: it would show a second tooltip.
+- Tooltips: add `data-tip="text"` for an explanation, or an empty `data-tip` to show the `aria-label` on icon-only buttons. They open on hover, keyboard focus and long press, and close with Escape (`src/scripts/tooltips.js`). Only one tip shows at a time: moving to another button closes the old tip, even if the new button has none. `data-tip-side="start"` puts a tip beside its button instead of below it (Sulo uses it, so his tip covers no other button). Don't use `title`: it would show a second tooltip.
 
 ## Lessons from this project
 
