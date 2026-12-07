@@ -1,6 +1,6 @@
 # 005 · Island journey polish and living story art
 
-Status: done (A to F), waiting for the owner's review
+Status: done (A to F), merged to main on December 7, 2026 (PR #17)
 Approval: the owner said yes to the whole plan on December 7, 2026. Answers: 1. Sulo's tip shows beside the header lantern. 2. New story art on island pages only. 3. All new art recolors for day and night.
 
 ## Goal
