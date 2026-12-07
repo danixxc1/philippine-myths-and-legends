@@ -1,6 +1,6 @@
 # 005 · Island journey polish and living story art
 
-Status: in progress
+Status: done, waiting for the owner's review
 Approval: the owner said yes to the whole plan on December 7, 2026. Answers: 1. Sulo's tip shows beside the header lantern. 2. New story art on island pages only. 3. All new art recolors for day and night.
 
 ## Goal
@@ -103,7 +103,7 @@ All groups are on branch `feature/005-island-journey-polish` (one PR). Groups A 
 - Checks: `npm test` pass, `npm run check` 0 errors 0 warnings, `npm run release` builds. `npm run test:browser`: new tab tests pass 6 of 6 in repeat runs; the full run had 62 passed, 1 skipped and 4 time-outs under 2 workers. "Travels from the map into an island journey" also fails 3 of 4 times on `main` on this laptop, so it is an older local flake, not this change.
 - Eye check: desktop 1024 px (hover, pull, fade to map) and phone 375 px (pulled tab, no gap).
 
-### C. Story scenes (in progress)
+### C. Story scenes
 
 - New `src/lib/story-art.ts`: 15 paper cut-out pictures drawn in code, one per story, in the pop-up scene style. `src/components/StoryArt.astro` draws each layer as its own `<svg>`, so moving pieces move as whole layers. Island pages only; story pages and "Find a story" keep their pictures.
 - Motion: the sun and moon circle, the carabao walks past the hut, leaves and reeds sway, water ripples, boats bob, clouds and smoke drift, stars twinkle, rain falls. Pop-up scenes got the same idle motion (`land-scenes.ts` `parts`, `LandStage.astro`). Rows and scenes pause off screen (`data-pause-offscreen`); reduced motion stops all of it.
@@ -111,8 +111,26 @@ All groups are on branch `feature/005-island-journey-polish` (one PR). Groups A 
 - Story rows alternate sides across the whole island page (`.art-right`), not per chapter.
 - Done so far: build passes, all 15 pictures checked by eye at desktop size in day and night.
 - Checks on the one branch (A + B + C): `npm test` pass, `npm run check` 0 errors 0 warnings, `npm run release` builds, `npm run test:browser` 73 passed, 3 skipped (mouse-only on phone). New tests: every story row has its paper picture and rows alternate sides; reduced motion leaves 0 running art animations.
-- Not done yet: phone and keyboard eye checks of the new art, page weight check.
+- Eye check: phone 375 px and desktop 1280 px, day and night. The art is decoration (`aria-hidden`, out of the tab order); the "Read the story" links take keyboard focus.
 
-### D and E
+### D. The walk down the island
 
-Not started.
+- New `src/lib/journey-land.ts` and `src/components/JourneyLand.astro`: one tall land drawn in code, six bands per island (Luzon: peaks with Mayon, rice terraces, forest, river, town, beach; Visayas: peaks with Kanlaon, Chocolate Hills, cane fields, forest, town, beach; Mindanao: peaks with Apo, forest, Lake Lanao, fields, town, beach). It scrolls with the page and fills it. Day and night recolor it.
+- The `journey-*.webp` background pictures and the drawn hills are no longer used on island pages (the files stay; story pages still use them).
+- Sulo is now a small walking lantern (inline SVG): the flame flickers, his legs step only while you scroll, and he faces the way he walks.
+- The trail is a footpath. `journey.js` plans it row by row in the free gaps between words, story pictures and pop-up scenes, so it never crosses them, and ends it on the dock. The part behind Sulo is lit.
+
+### E. The end of the trail
+
+- The end is a map seen from above: beach sand, wet sand, rolling foam, rocks, a dock with a bangka where the path ends, then the open sea. The other two islands come in from the left and right edges, drawn from the map outlines, with their names written on them and the travel buttons on top. On phones they stack, one from each side.
+- Waves: the foam drawing is twice the screen wide plus one wave and moves by exactly one wave (360), so it rolls with no jump.
+- The sea fades to the footer's water color, so there is no seam.
+- Fixed on the way: in day mode a focused or hovered travel button had dark text on dark water.
+
+### Checks (A to E together)
+
+- `npm test` pass, `npm run check` 0 errors 0 warnings, `npm run release` builds, `npm run test:browser --workers=1` 75 passed, 3 skipped (mouse-only on phone). New test: the footpath never crosses a story picture, its words or a pop-up scene, and ends on the dock (all 3 islands, desktop and phone). The first run found the path squeezed through pop-up scenes on a 360 px phone; the scenes now leave Sulo's lane free on phones.
+
+- Page weight: Luzon page HTML is 132 KB (20 KB gzipped). The page no longer loads the 405 KB night picture or 142 KB day picture, so it is lighter than before.
+- Eye check: desktop 1280 px and phone 375 px, day and night, all three islands; keyboard focus on the travel buttons; no sideways scroll on phone.
+

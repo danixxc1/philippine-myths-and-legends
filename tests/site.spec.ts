@@ -119,6 +119,34 @@ test('stops all story and pop-up art motion with reduced motion', async ({ page 
   expect(running).toBe(0);
 });
 
+test('walks Sulo down a footpath around the pictures to the dock at the shore', async ({ page }) => {
+  await quiet(page);
+  for (const island of ['luzon', 'visayas', 'mindanao']) {
+    await page.goto(`/en/${island}/`);
+    await expect(page.locator('.land-band')).toHaveCount(6);
+    // Points along the path never land on a story picture or a pop-up scene.
+    const hits = await page.evaluate(() => {
+      const trail = document.querySelector('[data-trail] .trail-glow') as SVGPathElement;
+      const svg = trail.ownerSVGElement!;
+      const box = svg.getBoundingClientRect();
+      const total = trail.getTotalLength();
+      const art = Array.from(document.querySelectorAll('.land-stage, .story-scene .scene-art, .story-scene .scene-copy'), (element) => element.getBoundingClientRect());
+      let count = 0;
+      for (let length = 0; length < total; length += 20) {
+        const point = trail.getPointAtLength(length);
+        const x = box.left + point.x;
+        const y = box.top + point.y;
+        if (art.some((rect) => x > rect.left + 4 && x < rect.right - 4 && y > rect.top + 4 && y < rect.bottom - 4)) count += 1;
+      }
+      const end = trail.getPointAtLength(total);
+      const dock = document.querySelector('[data-dock]')!.getBoundingClientRect();
+      return { count, endX: box.left + end.x, dockX: dock.left + dock.width / 2 };
+    });
+    expect(hits.count).toBe(0);
+    expect(Math.abs(hits.endX - hits.dockX)).toBeLessThan(4);
+  }
+});
+
 test('sends old category links to the matching chapter of the journey', async ({ page }) => {
   await quiet(page);
   await page.goto('/en/visayas/legends/');
@@ -315,8 +343,9 @@ test('serves every localized story and its narration, with the expected release 
       const journey = await request.get(`/${locale}/${island}/`);
       expect(journey.status()).toBe(200);
       const html = await journey.text();
-      expect(html).toContain(`/art/journey-${island}.webp`);
-      expect(html).toContain(`/art/journey-${island}-phone.webp`);
+      // The land is drawn in code now, with a dock at the shore where the path ends.
+      expect(html).toContain('data-land');
+      expect(html).toContain('data-dock');
       for (const category of ['myths', 'legends']) {
         expect((await request.get(`/${locale}/${island}/${category}/`)).status()).toBe(200);
       }

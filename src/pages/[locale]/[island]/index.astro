@@ -11,6 +11,7 @@ import Icon from '../../../components/Icon.astro';
 import FloatingLights from '../../../components/FloatingLights.astro';
 import LandStage from '../../../components/LandStage.astro';
 import StoryArt from '../../../components/StoryArt.astro';
+import JourneyLand from '../../../components/JourneyLand.astro';
 import Frame from '../../../layouts/Frame.astro';
 import '../../../styles/illustrated-reading.css';
 import '../../../styles/journey.css';
@@ -37,6 +38,25 @@ const isleLand: Record<Island, [string, string]> = { luzon: ['#ffe0a0', '#bd8d4f
 // Story rows alternate across the whole page, not per chapter:
 // art left and words right, then words left and art right.
 const rowOffset = chapters.map((_, index) => chapters.slice(0, index).reduce((sum, { entries }) => sum + entries.length, 0));
+// Waves that roll without a seam: the drawing is a full screen and one wave
+// longer than it shows, and the animation moves it by exactly one wave (360).
+const wave = (y: number, lift: number) => {
+  let d = `M0 ${y}q90 -${lift} 180 0`;
+  for (let x = 180; x < 2880 + 720; x += 180) d += 't180 0';
+  return `${d}V60H0z`;
+};
+// Rocks and palms along the shore, the dock where the path ends, and a bangka tied beside it.
+const shoreProps = [
+  [ 'rock', 6, 52, 1.2 ], [ 'palm', 12, 34, 1.3 ], [ 'rock', 22, 60, .8 ], [ 'rock', 36, 50, .7 ],
+  [ 'rock', 66, 58, .9 ], [ 'palm', 84, 36, 1.2 ], [ 'rock', 92, 56, 1.3 ], [ 'rock', 78, 64, .7 ],
+].map(([kind, x, y, scale]) => {
+  const [w, h] = kind === 'palm' ? [60, 80] : [40, 26];
+  const width = Math.round(w * (scale as number));
+  const height = Math.round(h * (scale as number));
+  return `<use href="#lp-${kind}" x="${x}%" y="${y}%" width="${width}" height="${height}" transform="translate(${-width / 2} ${-height})"/>`;
+}).join('')
+  + `<use href="#lp-dock" x="50%" y="30%" width="60" height="150" transform="translate(-30 0)" data-dock/>`
+  + `<g class="land-bob"><use href="#lp-boat" x="50%" y="30%" width="90" height="34" transform="translate(34 92)"/></g>`;
 const trailStops = [
   { id: 'overview', label: labels.overview },
   ...categories.map((category) => ({ id: category, label: categoryHeading[locale][category] })),
@@ -46,16 +66,8 @@ const trailStops = [
   <article class:list={['journey', island]} data-journey data-chapter="overview">
     <div class="journey-scenery" aria-hidden="true" data-glow-region>
       <div class="journey-backdrop" data-glow-view>
-        <picture data-night-art>
-          <source media="(max-width: 48rem)" srcset={`/art/journey-${island}-phone.webp`} />
-          <img src={`/art/journey-${island}.webp`} alt="" width="1536" height="1024" fetchpriority="high" />
-        </picture>
-        <div class="day-landscape"></div>
-        <div class="journey-tint"></div>
         <div class="journey-stars">{Array.from({ length: 28 }, (_, i) => <i data-style={`left:${(i * 41.7) % 100}%;top:${(i * 17.3) % 55}%;animation-delay:${-((i * .61) % 4)}s`}></i>)}</div>
         <div class="journey-drift" data-drift></div>
-        <svg class="journey-hills journey-hills-far" viewBox="0 0 1440 220" preserveAspectRatio="none"><path d="M0 220V130C120 90 200 70 300 100S480 40 600 70 800 120 900 80 1100 30 1220 80 1380 110 1440 90V220z" /></svg>
-        <svg class="journey-hills journey-hills-near" viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 200V110q90-60 200-20t220 10 260-50 240 40 260-30 260 30v110z" /></svg>
         <FloatingLights />
       </div>
     </div>
@@ -72,19 +84,16 @@ const trailStops = [
       <span class="journey-meter" aria-hidden="true"><span></span></span>
     </nav>
 
+    {/* The land and everything on it, down to the beach. The sea at the end sits below it. */}
+    <div class="journey-walk">
+    <JourneyLand {island} />
+    <div class="journey-tint" aria-hidden="true"></div>
+
     <header class="journey-hero" id="overview">
       <p class="journey-kicker">{labels.storyCount.replace('{count}', String(total))}</p>
       <h1 id="region-title" class="pixel-heading">{[...region.name].map((letter, index) => <span data-style={`--i:${index}`}>{letter}</span>)}</h1>
       <p class="journey-intro">{overview.intro[locale]}</p>
     </header>
-
-    <div class="journey-path" aria-hidden="true">
-      <svg viewBox="0 0 100 1000" data-trail>
-        <path class="trail-ghost" pathLength="1" d="M50 0 C 80 60, 20 120, 50 180 S 80 300, 50 360 S 20 480, 50 540 S 80 660, 50 720 S 20 840, 50 900 S 60 970, 50 1000" />
-        <path class="trail-glow" pathLength="1" d="M50 0 C 80 60, 20 120, 50 180 S 80 300, 50 360 S 20 480, 50 540 S 80 660, 50 720 S 20 840, 50 900 S 60 970, 50 1000" />
-      </svg>
-      <img class="trail-sulo" src="/art/favicon.svg" alt="" width="40" height="40" data-trail-sulo />
-    </div>
 
     {introScene && <LandStage scene={introScene} />}
 
@@ -153,27 +162,38 @@ const trailStops = [
       </section>
     ))}
 
-    {/* The trail ends at the sea. The other two islands float on it, ready to visit. */}
+    </div>
+
+    {/* The end of the trail, seen from above like the map: the beach, the shore
+        (sand, foam, rocks), the open sea, and the other two islands coming in
+        from the edges. Sulo's path ends at the dock. */}
     <section class="journey-end" aria-labelledby="journey-end-title" data-pause-offscreen>
-      <svg class="end-waves" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path class="wave wave-back" d="M0 30q90-24 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
-        <path class="wave wave-front" d="M0 36q90-20 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0V60H0z" />
-      </svg>
-      <div class="wrapper" data-reveal>
-        <h2 id="journey-end-title">{labels.end.replace('{island}', region.name)}</h2>
-        <p>{labels.endText}</p>
+      <div class="end-shore" aria-hidden="true">
+        <svg class="shore-sand" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+          <path class="k-sand" d="M0 0H100V58Q88 70 76 62T52 66 26 60 0 68z" />
+          <path class="k-wet" d="M0 68Q13 58 26 60T52 66 76 62 100 58V68Q88 80 76 72T52 76 26 70 0 78z" />
+        </svg>
+        <svg class="end-waves" viewBox="0 0 2880 60" preserveAspectRatio="none" focusable="false">
+          <path class="wave wave-back" d={wave(26, 22)} />
+          <path class="wave wave-front" d={wave(34, 16)} />
+        </svg>
+        <svg class="shore-props" width="100%" height="100%" focusable="false" set:html={shoreProps}></svg>
+      </div>
+      <div class="end-sea">
+        <div class="wrapper end-copy" data-reveal>
+          <h2 id="journey-end-title">{labels.end.replace('{island}', region.name)}</h2>
+          <p>{labels.endText}</p>
+        </div>
         <div class="journey-next">
-          {others.map((other) => (
-            <a class:list={['sea-island', other]} href={islandPath(locale, other)} data-travel={other}>
-              <span class="sea-island-art" aria-hidden="true">
-                <i class="isle-ripple"></i>
-                <svg viewBox={isleBoxes[other]} focusable="false">
-                  <defs><linearGradient id={`isle-${other}`} x2=".85" y2="1"><stop offset="0" stop-color={isleLand[other][0]} /><stop offset="1" stop-color={isleLand[other][1]} /></linearGradient></defs>
-                  <path class="isle-foam" d={outlines[other]} />
-                  <path class="isle-sand" d={outlines[other]} />
-                  <path d={outlines[other]} fill={`url(#isle-${other})`} />
-                </svg>
-              </span>
+          {others.map((other, index) => (
+            <a class:list={['sea-island', other, index === 0 ? 'isle-from-left' : 'isle-from-right']} href={islandPath(locale, other)} data-travel={other}>
+              <svg class="sea-island-art" viewBox={isleBoxes[other]} aria-hidden="true" focusable="false">
+                <defs><linearGradient id={`isle-${other}`} x2=".85" y2="1"><stop offset="0" stop-color={isleLand[other][0]} /><stop offset="1" stop-color={isleLand[other][1]} /></linearGradient></defs>
+                <path class="isle-foam" d={outlines[other]} />
+                <path class="isle-sand" d={outlines[other]} />
+                <path d={outlines[other]} fill={`url(#isle-${other})`} />
+              </svg>
+              <span class="isle-label" aria-hidden="true">{regions[other].name}</span>
               <span class="sea-island-name"><small>{labels.travel}</small>{regions[other].name}<Icon name="arrow-right" size={20} /></span>
             </a>
           ))}
@@ -181,5 +201,28 @@ const trailStops = [
         <a class="journey-map-link" href={mapPath(locale)}><Icon name="map" size={19} />{labels.backMap}</a>
       </div>
     </section>
+
+    {/* Sulo's footpath winds around the words and pictures (journey.js draws it) and ends at the dock. */}
+    <div class="journey-path" aria-hidden="true">
+      <svg data-trail>
+        <path class="trail-bed" />
+        <path class="trail-ghost" />
+        <path class="trail-glow" pathLength="1" />
+      </svg>
+      <span class="trail-sulo" data-trail-sulo>
+        <svg viewBox="0 0 48 64" focusable="false">
+          <g class="sulo-legs"><path class="sulo-leg leg-a" d="M19 50l-2 12h-4" /><path class="sulo-leg leg-b" d="M29 50l2 12h4" /></g>
+          <g class="sulo-body">
+            <circle class="sulo-halo" cx="24" cy="30" r="20" />
+            <path class="sulo-handle" d="M17 12q7-12 14 0" />
+            <path class="sulo-cap" d="M13 12h22l-3 6H16z" />
+            <path class="sulo-glass" d="M15 18h18l2 26H13z" />
+            <path class="sulo-flame" d="M24 22q7 8 4 14-2 4-4 4t-4-4q-3-6 4-14z" />
+            <path class="sulo-base" d="M11 44h26l-2 6H13z" />
+            <circle class="sulo-eye" cx="20.5" cy="38" r="1.4" /><circle class="sulo-eye" cx="27.5" cy="38" r="1.4" />
+          </g>
+        </svg>
+      </span>
+    </div>
   </article>
 </Frame>
