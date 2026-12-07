@@ -9,7 +9,8 @@ import type { Island } from './catalog.mjs';
 import type { ArtMotion } from './story-art';
 
 // parts: small pieces that move on their own (motions are listed in story-art.ts).
-export interface LandPart { svg: string; motion: ArtMotion; origin?: [number, number]; delay?: number }
+// pace: how far (percent of the scene's width) a pacing animal walks before it turns around.
+export interface LandPart { svg: string; motion: ArtMotion; origin?: [number, number]; delay?: number; pace?: number }
 export interface LandLayer { depth: number; svg: string; parts?: LandPart[] }
 // at: the section the scene belongs to. part 0 stands after the chapter title,
 // part 1 after the chapter's stories.
@@ -62,8 +63,9 @@ const luzon: LandScene[] = [
       { depth: -10, svg: hills(160) + hills(190, 'l-mid') },
       { depth: 8, svg: kubo(104, 166) },
       { depth: 26, svg: `<path class="l-near" d="M8 260q4-60 10-80h6q-2 40 4 80z"/>` + grass(70) + grass(150) + grass(300), parts: [
-        // A carabao (water buffalo) with wide curved horns, walking slowly past the hut.
-        { motion: 'walk', svg: `<path class="l-deep" d="M200 214q4-18 34-18h30q18 0 20 18v10h-4v26h-9v-22h-34v22h-9v-24q-28-2-28-12z"/>`
+        // A carabao (water buffalo) with wide curved horns. It walks slowly to and
+        // fro in front of the hut and turns around, never leaving the scene.
+        { motion: 'pace', origin: [240, 230], pace: -34, svg: `<path class="l-deep" d="M200 214q4-18 34-18h30q18 0 20 18v10h-4v26h-9v-22h-34v22h-9v-24q-28-2-28-12z"/>`
           + `<path class="l-deep" d="M204 204q-16 0-20 16 6 10 20 6z"/><path class="s-horn" d="M196 202q-20-6-14-22M198 202q16-16 32-8"/>`
           + `<path class="l-wood" d="M286 222q10 4 8 22"/>` },
         { motion: 'sway', origin: [21, 181], svg: `<path class="l-leaf" d="M20 182q-30-6-44 18 24-10 44-10zM22 180q4-34 34-40-16 16-28 44zM22 184q34 0 46 26-24-16-46-18zM20 178q-18-28-6-52 0 24 10 50z"/>` },
@@ -79,9 +81,12 @@ const luzon: LandScene[] = [
       { depth: 6, svg: terraces() },
       { depth: 24, svg:
         // An Ifugao house (bale): a tall pyramid roof on four posts, with a ladder.
-        `<g transform="translate(212 150)"><path class="l-wood" d="M10 44h6v56h-6zM48 44h6v56h-6zM4 40h56v8H4z"/><path class="l-thatch" d="M-10 44L32-14 74 44z"/><path class="s-straw" d="M32-14V44M10 26l22-26 22 26"/><path class="s-wood" d="M-4 100l12-50M4 100l12-50M0 88h10M3 76h10M6 64h10"/></g>`
-        + `<path class="s-rice" d="M20 260q-4-26 4-44M30 260q0-24 10-38M40 260q4-22 16-30M54 260q2-20 12-28M98 260q-2-20 8-34M110 260q2-20 12-26"/>`
-        + `<path class="l-glow" d="M24 214l4-6 3 7zM40 222l5-5 2 7zM56 230l5-4 2 6zM106 226l4-5 3 6z"/>` },
+        `<g transform="translate(212 150)"><path class="l-wood" d="M10 44h6v56h-6zM48 44h6v56h-6zM4 40h56v8H4z"/><path class="l-thatch" d="M-10 44L32-14 74 44z"/><path class="s-straw" d="M32-14V44M10 26l22-26 22 26"/><path class="s-wood" d="M-4 100l12-50M4 100l12-50M0 88h10M3 76h10M6 64h10"/></g>`, parts: [
+        // Rice stalks that sway in the wind, two clumps a little apart in time.
+        { motion: 'sway', origin: [38, 260], svg: `<path class="s-rice" d="M20 260q-4-26 4-44M30 260q0-24 10-38M40 260q4-22 16-30M54 260q2-20 12-28"/>`
+          + `<path class="l-glow" d="M24 214l4-6 3 7zM40 222l5-5 2 7zM56 230l5-4 2 6z"/>` },
+        { motion: 'sway', origin: [106, 260], delay: -2.6, svg: `<path class="s-rice" d="M98 260q-2-20 8-34M110 260q2-20 12-26"/><path class="l-glow" d="M106 226l4-5 3 6z"/>` },
+      ] },
     ],
   },
   {

@@ -10,12 +10,15 @@ const { art } = Astro.props;
 const { width, height } = ART_BOX;
 const origin = (layer: StoryArt['layers'][number]) => {
   const parts = [];
+  if (layer.pace) parts.push(`--pace:${layer.pace}%`);
   if (layer.origin) parts.push(`--ox:${(layer.origin[0] / width * 100).toFixed(2)}%`, `--oy:${(layer.origin[1] / height * 100).toFixed(2)}%`);
   if (layer.delay) parts.push(`--delay:${layer.delay}s`);
   return parts.length ? parts.join(';') : undefined;
 };
 ---
-<span class:list={['story-art', `sky-${art.sky}`]}>
+<span class:list={['story-art', `sky-${art.sky}`, { 'art-cycle': art.cycle }]}>
+  {/* A day cycle: a day sky and a sunrise/sunset glow behind the paper, and daylight on it. */}
+  {art.cycle && <Fragment><span class="art-sky art-day"></span><span class="art-sky art-dusk"></span></Fragment>}
   {art.layers.map((layer) => (
     <svg
       class:list={['plate-layer', layer.motion && `move-${layer.motion}`]}
@@ -24,4 +27,5 @@ const origin = (layer: StoryArt['layers'][number]) => {
       set:html={`<g class="plate-shade" transform="translate(2 3)">${layer.svg}</g>${layer.svg}`}
     ></svg>
   ))}
+  {art.cycle && <span class="art-sky art-daylight"></span>}
 </span>

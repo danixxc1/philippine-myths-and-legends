@@ -28,11 +28,14 @@ export function mountJourney(signal) {
   let chapter = journey.dataset.chapter;
   let pathLength = 0;
   let walkTimer = 0;
-  let stepping = false;
+  // Sulo walks toward the spot that matches the scroll at a steady pace, so on
+  // the paths that run sideways (long for little scroll) he doesn't dash.
+  let suloAt = -1;
+  let suloGoal = 0;
+  let suloFrame = 0;
 
-  // Sulo's footpath winds down the page around every word and picture.
-  // It is planned on a grid of rows: in each row it keeps to the free gap
-  // nearest where it already is, drifting gently from side to side.
+  // Sulo's footpath winds down the page around every word and picture,
+  // keeping well clear of them (measurePath plans the whole route at once).
   const land = journey.querySelector('[data-land]');
   const dock = journey.querySelector('[data-dock]');
   let lengthAtY = [];
@@ -76,42 +79,90 @@ export function mountJourney(signal) {
     const width = area.width;
     const height = area.height;
     if (!width || !height) return;
-    const pad = width < 600 ? 10 : 26;
-    const look = 56;
+    const phone = width < 600;
+    // hard: the path never comes closer than this to a word or picture.
+    // soft: closer than this costs extra, so the path keeps to the middle of gaps.
+    const hard = phone ? 10 : 40;
+    const soft = phone ? 34 : 150;
     const blocks = obstacles().map((rect) => ({
-      left: rect.left - area.left - pad, right: rect.right - area.left + pad,
-      top: rect.top - area.top - look, bottom: rect.bottom - area.top + look,
-    })).filter((block) => block.bottom > 0 && block.top < height);
-    const edge = Math.min(18, width * .04);
-    const freeAt = (y) => {
-      let free = [[edge, width - edge]];
-      for (const block of blocks) {
-        if (y < block.top || y > block.bottom) continue;
-        free = free.flatMap(([a, b]) => {
-          if (block.right <= a || block.left >= b) return [[a, b]];
-          const out = [];
-          if (block.left > a) out.push([a, block.left]);
-          if (block.right < b) out.push([block.right, b]);
-          return out;
-        });
-      }
-      return free.filter(([a, b]) => b - a >= 8);
-    };
+      left: rect.left - area.left, right: rect.right - area.left,
+      top: rect.top - area.top, bottom: rect.bottom - area.top,
+    })).filter((block) => block.bottom > -soft && block.top < height + soft);
+    // Keep clear of the page edges. On big screens the side stops sit on the
+    // left, so the path pays extra to walk near them (but may, if it must).
+    const edge = phone ? Math.min(18, width * .04) : 40;
+    const navZone = phone ? 0 : 170;
     const step = 40;
+    const cell = phone ? 6 : 12;
+    const cols = Math.max(2, Math.floor((width - edge * 2) / cell) + 1);
+    const xAt = (col) => edge + col * cell;
+    const rows = Math.max(1, Math.floor((height - step * 2) / step));
     const endX = dock ? dock.getBoundingClientRect().left + dock.getBoundingClientRect().width / 2 - area.left : width / 2;
-    let x = width / 2;
-    const points = [[x, 0]];
-    for (let y = step; y < height - step * 2; y += step) {
-      const free = freeAt(y);
-      if (!free.length) { points.push([x, y]); continue; }
+    // The path is planned over the whole page at once (a shortest route over a
+    // grid): each row picks a spot, and a move sideways runs along a row. Spots
+    // near words or pictures cost more, so it turns where the gap is widest
+    // and walks down the middle of gaps instead of along an edge.
+    const NO = 1e9;
+    const costs = [];
+    const sums = [];
+    let near = [];
+    for (let row = 0; row < rows; row += 1) {
+      const y = (row + 1) * step;
+      if (!row || row % 5 === 0) near = blocks.filter((block) => block.top - soft - step * 5 < y && block.bottom + soft + step * 5 > y);
+      const cost = new Float64Array(cols);
+      const sum = new Float64Array(cols + 1);
       const wander = width / 2 + Math.sin(y / 620) * width * .18;
-      let lane = free.find(([a, b]) => x >= a && x <= b);
-      if (!lane) lane = free.reduce((best, item) => (Math.abs((item[0] + item[1]) / 2 - x) < Math.abs((best[0] + best[1]) / 2 - x) ? item : best));
-      const inset = Math.min(22, (lane[1] - lane[0]) / 2);
-      // In the open, drift toward the wander line, a little each row.
-      const goal = Math.max(lane[0] + inset, Math.min(lane[1] - inset, wander));
-      const ahead = Math.max(lane[0] + inset, Math.min(lane[1] - inset, x));
-      x = ahead + Math.max(-step * .6, Math.min(step * .6, goal - ahead));
+      for (let col = 0; col < cols; col += 1) {
+        const x = xAt(col);
+        let dist = Infinity;
+        for (const block of near) {
+          const dx = Math.max(block.left - x, 0, x - block.right);
+          const dy = Math.max(block.top - y, 0, y - block.bottom);
+          dist = Math.min(dist, Math.hypot(dx, dy));
+        }
+        const close = Math.max(0, (soft - dist) / soft);
+        // Too close: allowed only as a last resort, at a cost far above any detour.
+        const tooClose = dist < hard ? 400 + (hard - dist) * 40 : 0;
+        cost[col] = tooClose + close * close * 8 + Math.abs(x - wander) * .012 + Math.max(0, navZone - x) * .04;
+        sum[col + 1] = sum[col] + cost[col];
+      }
+      costs.push(cost);
+      sums.push(sum);
+    }
+    // A move sideways along a row from one spot to another: each step costs a
+    // little, and every spot it crosses must be free.
+    const along = (row, a, b) => {
+      const low = Math.min(a, b);
+      const high = Math.max(a, b);
+      const total = sums[row][high + 1] - sums[row][low];
+      return total * .25 + (high - low) * cell * .012;
+    };
+    let best = Float64Array.from({ length: cols }, (_, col) => Math.abs(xAt(col) - width / 2) * .02 + costs[0][col]);
+    const from = [];
+    for (let row = 1; row < rows; row += 1) {
+      const next = new Float64Array(cols).fill(NO);
+      const back = new Int32Array(cols);
+      for (let to = 0; to < cols; to += 1) {
+        const here = costs[row][to];
+        for (let at = 0; at < cols; at += 1) {
+          const total = best[at] + here + (at === to ? 0 : along(row, at, to));
+          if (total < next[to]) { next[to] = total; back[to] = at; }
+        }
+      }
+      from.push(back);
+      best = next;
+    }
+    let col = 0;
+    for (let at = 1; at < cols; at += 1) if (best[at] + Math.abs(xAt(at) - endX) * .02 < best[col] + Math.abs(xAt(col) - endX) * .02) col = at;
+    const chosen = [col];
+    for (let row = rows - 1; row > 0; row -= 1) { col = from[row - 1][col]; chosen.unshift(col); }
+    const points = [[xAt(chosen[0]), 0]];
+    for (let row = 0; row < rows; row += 1) {
+      const y = (row + 1) * step;
+      const x = xAt(chosen[row]);
+      const before = points[points.length - 1][0];
+      // A long move sideways runs along this row (where the planner checked it is free).
+      if (row && Math.abs(x - before) > step * .6) points.push([before, y]);
       points.push([x, y]);
     }
     points.push([endX, height]);
@@ -216,28 +267,11 @@ export function mountJourney(signal) {
         else link.removeAttribute('aria-current');
       }
     }
-    if (reach !== undefined) {
-      const value = reach.toFixed(4);
-      if (value !== last.trail) {
-        last.trail = value;
-        trailTarget.style.setProperty('--trail', value);
-        if (sulo && pathLength) {
-          const point = trail.getPointAtLength(reach * pathLength);
-          const ahead = trail.getPointAtLength(Math.min(pathLength, reach * pathLength + 6));
-          const dx = ahead.x - point.x;
-          const lean = Math.max(-12, Math.min(12, dx * 2));
-          sulo.style.transform = `translate(${point.x.toFixed(1)}px, ${point.y.toFixed(1)}px) rotate(${still ? 0 : lean.toFixed(1)}deg)`;
-          const face = dx < -.5 ? 'left' : dx > .5 ? 'right' : sulo.dataset.face;
-          if (face && face !== sulo.dataset.face) sulo.dataset.face = face;
-          // He walks while you scroll and stops when you stop.
-          if (!still && stepping) {
-            stepping = false;
-            sulo.dataset.walking = '';
-            clearTimeout(walkTimer);
-            walkTimer = setTimeout(() => delete sulo.dataset.walking, 220);
-          }
-        }
-      }
+    if (reach !== undefined && pathLength) {
+      suloGoal = reach * pathLength;
+      // First frame, a big jump (a stop link, a resize) or reduced motion: go straight there.
+      if (suloAt < 0 || still || Math.abs(suloGoal - suloAt) > viewport * 1.5) placeSulo(suloGoal, still);
+      else if (!suloFrame) suloFrame = requestAnimationFrame(walkSulo);
     }
     for (const [entry, t] of plateValues) {
       let key;
@@ -275,17 +309,49 @@ export function mountJourney(signal) {
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
 
+  // Put Sulo (and the lit path behind him) at a distance along the path.
+  const placeSulo = (length, still) => {
+    suloAt = length;
+    const value = (length / pathLength).toFixed(4);
+    if (value === last.trail) return;
+    last.trail = value;
+    trailTarget.style.setProperty('--trail', value);
+    if (!sulo) return;
+    const point = trail.getPointAtLength(length);
+    const ahead = trail.getPointAtLength(Math.min(pathLength, length + 6));
+    const dx = ahead.x - point.x;
+    const lean = Math.max(-12, Math.min(12, dx * 2));
+    sulo.style.transform = `translate(${point.x.toFixed(1)}px, ${point.y.toFixed(1)}px) rotate(${still ? 0 : lean.toFixed(1)}deg)`;
+    const face = dx < -.5 ? 'left' : dx > .5 ? 'right' : sulo.dataset.face;
+    if (face && face !== sulo.dataset.face) sulo.dataset.face = face;
+  };
+  // One step of his walk: ease toward the goal, never faster than a steady stride.
+  const walkSulo = () => {
+    suloFrame = 0;
+    const gap = suloGoal - suloAt;
+    if (Math.abs(gap) < .5) {
+      placeSulo(suloGoal, false);
+      clearTimeout(walkTimer);
+      walkTimer = setTimeout(() => delete sulo?.dataset.walking, 160);
+      return;
+    }
+    const stride = Math.sign(gap) * Math.min(Math.abs(gap) * .14, 7);
+    placeSulo(suloAt + stride, false);
+    if (sulo && !('walking' in sulo.dataset)) sulo.dataset.walking = '';
+    suloFrame = requestAnimationFrame(walkSulo);
+  };
+
   measurePath();
   if (path) {
-    const observer = new ResizeObserver(() => { measurePath(); last.trail = ''; schedule(); });
+    const observer = new ResizeObserver(() => { measurePath(); last.trail = ''; suloAt = -1; schedule(); });
     observer.observe(journey);
     if (land) observer.observe(land);
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   }
-  addEventListener('scroll', () => { stepping = true; schedule(); }, { passive: true, signal });
+  addEventListener('scroll', schedule, { passive: true, signal });
   addEventListener('resize', schedule, { signal });
   addEventListener('pageshow', schedule, { signal });
-  signal.addEventListener('abort', () => { cancelAnimationFrame(frame); clearTimeout(walkTimer); }, { once: true });
+  signal.addEventListener('abort', () => { cancelAnimationFrame(frame); cancelAnimationFrame(suloFrame); clearTimeout(walkTimer); }, { once: true });
   update();
 
   // The map tab pulls out further, then the island page fades into the map.

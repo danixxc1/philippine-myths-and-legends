@@ -10,7 +10,8 @@ import type { Island } from './catalog.mjs';
 
 export type Prop = 'pine' | 'tree' | 'palm' | 'bush' | 'rock' | 'kubo' | 'tower' | 'hill' | 'cane' | 'rice' | 'boat' | 'carabao' | 'volcano' | 'dock';
 export type BandKind = 'peaks' | 'terraces' | 'hills' | 'fields' | 'forest' | 'river' | 'lake' | 'town' | 'beach';
-export interface Band { kind: BandKind; ground: string; props: string }
+// birds: a small flock that flies across this band now and then and lands in its trees.
+export interface Band { kind: BandKind; ground: string; props: string; birds?: boolean }
 
 // Each prop's drawing box. A prop stands with its feet at the bottom middle.
 const BOX: Record<Prop, [number, number]> = {
@@ -54,6 +55,8 @@ const prop = (kind: Prop, x: number, y: number, scale = 1, motion?: 'sway' | 'bo
   return motion ? `<g class="land-${motion}">${shape}</g>` : shape;
 };
 
+const SWAYS = new Set<Prop>(['tree', 'palm', 'pine', 'cane', 'rice', 'bush']);
+
 // Props along both edges of a band, where the page's words and pictures don't sit.
 const edges = (seed: number, count: number, kinds: Prop[], scale: [number, number] = [.8, 1.3], from = 6, to = 94) => {
   const next = random(seed);
@@ -63,7 +66,9 @@ const edges = (seed: number, count: number, kinds: Prop[], scale: [number, numbe
     const x = left ? 1 + next() * 17 : 82 + next() * 17;
     const y = from + (i / count) * (to - from) + next() * 6;
     const kind = kinds[Math.floor(next() * kinds.length)];
-    out += prop(kind, x, y, scale[0] + next() * (scale[1] - scale[0]), undefined, next() > .5);
+    // Leaves and stalks move in the wind; every second one, so the land breathes without busy-ness.
+    const moves = SWAYS.has(kind) && i % 2 === 0 ? 'sway' : undefined;
+    out += prop(kind, x, y, scale[0] + next() * (scale[1] - scale[0]), moves, next() > .5);
   }
   return out;
 };
@@ -104,8 +109,10 @@ const bandBuilders: Record<BandKind, (seed: number, island: Island) => Band> = {
     kind: 'peaks',
     ground: `<path class="k-far" d="M0 100V62L8 52 16 58 26 40 34 50 44 36 56 52 66 44 78 56 88 42 100 54V100z"/>`
       + `<path class="k-mid" d="M0 100V78Q10 66 22 72T44 68 70 74 100 66V100z"/>`,
-    props: prop('volcano', island === 'visayas' ? 22 : 80, 66, island === 'luzon' ? 1.1 : .9)
+    // The volcano stands on the far ridge, low enough to stay clear of the island's name above it.
+    props: prop('volcano', island === 'visayas' ? 22 : 80, 84, island === 'luzon' ? .85 : .75)
       + edges(seed, 10, ['pine', 'pine', 'tree'], [.7, 1.1], 72, 92),
+    birds: true,
   }),
   terraces: (seed) => ({ kind: 'terraces', ground: terraces(), props: edges(seed, 12, ['rice', 'rice', 'kubo', 'tree']) + prop('carabao', 14, 58, 1, undefined, true) }),
   hills: (seed) => {
@@ -119,7 +126,7 @@ const bandBuilders: Record<BandKind, (seed: number, island: Island) => Band> = {
     ground: rows(island === 'mindanao' ? -24 : 24),
     props: edges(seed, 14, island === 'visayas' ? ['cane', 'cane', 'kubo'] : ['rice', 'rice', 'kubo', 'carabao']),
   }),
-  forest: (seed) => ({ kind: 'forest', ground: blobs(seed, 18, 'k-shade'), props: edges(seed, 22, ['tree', 'tree', 'pine', 'bush'], [.9, 1.5]) }),
+  forest: (seed) => ({ kind: 'forest', ground: blobs(seed, 18, 'k-shade'), props: edges(seed, 22, ['tree', 'tree', 'pine', 'bush'], [.9, 1.5]), birds: true }),
   river: (seed) => ({ kind: 'river', ground: river(), props: edges(seed, 12, ['tree', 'bush', 'palm', 'rock']) + prop('boat', 40, 22, .8, 'bob') }),
   lake: (seed) => ({ kind: 'lake', ground: lake(), props: edges(seed, 12, ['tree', 'bush', 'palm', 'kubo']) + prop('boat', 30, 46, .8, 'bob') + prop('boat', 62, 70, .7, 'bob', true) }),
   town: (seed) => ({ kind: 'town', ground: roads(), props: edges(seed, 14, ['kubo', 'kubo', 'palm', 'tree', 'bush']) + prop('tower', 88, 44, 1.2) }),

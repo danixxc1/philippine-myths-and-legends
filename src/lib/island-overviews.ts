@@ -14,14 +14,16 @@ export const overviewWords = {
     facts: 'Did you know?', folklore: 'From folklore', source: 'Source',
     chapter: 'Chapter {n}', overview: 'Overview', trail: 'Journey trail',
     end: 'You reached the end of the {island} trail!',
-    endText: 'Sulo has more stories waiting on the other islands. Where to next?',
+    endText: 'Sulo has more stories waiting on the other islands.',
+    endAsk: 'Where to next?',
     travel: 'Travel to', backMap: 'Back to the map', storyCount: '{count} stories on this trail',
   },
   fil: {
     facts: 'Alam mo ba?', folklore: 'Mula sa mga kuwentong-bayan', source: 'Sanggunian',
     chapter: 'Kabanata {n}', overview: 'Panimula', trail: 'Landas ng paglalakbay',
     end: 'Narating mo ang dulo ng landas ng {island}!',
-    endText: 'May iba pang kuwentong naghihintay sa ibang mga pulo. Saan tayo susunod?',
+    endText: 'May iba pang kuwentong naghihintay sa ibang mga pulo.',
+    endAsk: 'Saan tayo susunod?',
     travel: 'Maglakbay sa', backMap: 'Bumalik sa mapa', storyCount: '{count} kuwento sa landas na ito',
   },
 } as const;

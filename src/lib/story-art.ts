@@ -9,15 +9,18 @@
 
 // sway: rocks a little around `origin` (leaves, reeds, a bird).
 // ripple: slides a little left and right (water, wind).
-// walk: crosses the picture slowly from left to right (the carabao).
+// pace: walks to and fro by `pace` percent of the width, turning at each end (the carabao).
 // orbit: turns in a full circle around `origin` (the sun and moon).
 // drift: floats slowly sideways (clouds, smoke).
 // bob: rises and sinks (boats, rafts, things in water or air).
 // twinkle: glows brighter and softer (stars, fireflies, spirit light).
 // fall: rain sliding down.
-export type ArtMotion = 'sway' | 'ripple' | 'walk' | 'orbit' | 'drift' | 'bob' | 'twinkle' | 'fall';
-export interface ArtLayer { svg: string; motion?: ArtMotion; origin?: [number, number]; delay?: number }
-export interface StoryArt { sky: 'night' | 'dusk' | 'dawn'; layers: ArtLayer[] }
+// night: shows only in the night part of a day cycle (stars).
+export type ArtMotion = 'sway' | 'ripple' | 'pace' | 'orbit' | 'drift' | 'bob' | 'twinkle' | 'fall' | 'night';
+export interface ArtLayer { svg: string; motion?: ArtMotion; origin?: [number, number]; delay?: number; pace?: number }
+// cycle: the sky runs through a whole day (sunrise, day, sunset, night) in
+// step with the sun and moon going round (StoryArt.astro, journey.css).
+export interface StoryArt { sky: 'night' | 'dusk' | 'dawn'; cycle?: boolean; layers: ArtLayer[] }
 
 export const ART_BOX = { width: 320, height: 180 };
 const H = 180;
@@ -68,6 +71,13 @@ const rain = (x0: number, x1: number, y: number) => {
 const reeds = (x: number, flip = 1) => `<path class="s-reed" d="M${x} ${H}q${-2 * flip}-26 ${6 * flip}-42M${x + 9 * flip} ${H}q0-22 ${9 * flip}-34M${x + 18 * flip} ${H}q${2 * flip}-18 ${-4 * flip}-30"/><path class="l-wood" d="M${x + 4 * flip} ${H - 40}q2-9 5-5v9zM${x + 16 * flip} ${H - 32}q2-9 5-5v9z"/>`;
 const sun = (cx: number, cy: number, r = 16) => `<circle class="l-sun" cx="${cx}" cy="${cy}" r="${r}"/><path class="s-sun" d="M${cx} ${cy - r - 8}v-6M${cx} ${cy + r + 8}v6M${cx - r - 8} ${cy}h-6M${cx + r + 8} ${cy}h6M${cx - r * .9} ${cy - r * .9}l-5-5M${cx + r * .9} ${cy - r * .9}l5-5M${cx - r * .9} ${cy + r * .9}l-5 5M${cx + r * .9} ${cy + r * .9}l5 5"/>`;
 const moon = (cx: number, cy: number, r = 14) => `<circle class="l-moon" cx="${cx}" cy="${cy}" r="${r}"/>`;
+// Soft light around a spirit or a visitor from the sky: rings that fade out, and thin rays.
+const aura = (cx: number, cy: number, r: number) => [1, .74, .5].map((k) => `<circle class="l-spirit" cx="${cx}" cy="${cy}" r="${(r * k).toFixed(1)}"/>`).join('')
+  + `<path class="s-ray" d="${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+    const c = Math.cos(a * Math.PI / 180);
+    const n = Math.sin(a * Math.PI / 180);
+    return `M${(cx + c * r * 1.15).toFixed(1)} ${(cy + n * r * 1.15).toFixed(1)}L${(cx + c * r * 1.5).toFixed(1)} ${(cy + n * r * 1.5).toFixed(1)}`;
+  }).join('')}"/>`;
 // A torogan (Maranao royal house) with sweeping roof ends; (x, y) is its left foot.
 const torogan = (x: number, y: number, s = .55) => `<g transform="translate(${x} ${y}) scale(${s}) translate(0 -140)">`
   + `<path class="l-wood" d="M14 74h10v66H14zM60 74h10v66H60zM106 74h10v66h-10z"/>`
@@ -86,10 +96,13 @@ export const storyArt: Record<string, StoryArt> = {
   // Luzon, myths
   'sun-and-moon': {
     sky: 'night',
+    cycle: true,
     layers: [
-      { svg: stars([[20, 20], [60, 48], [110, 16], [250, 30], [296, 58], [210, 12], [36, 84], [282, 96]]), motion: 'twinkle' },
+      { svg: stars([[20, 20], [60, 48], [110, 16], [250, 30], [296, 58], [210, 12], [36, 84], [282, 96]]), motion: 'night' },
       // The Sun and the Moon chase each other around the sky; the Moon still carries its mark.
-      { svg: sun(62, 84, 15) + moon(258, 92, 13) + `<path class="l-moonshade" d="M252 88q4-6 10-2-2 6-10 2zM260 96q3-4 7-1-2 4-7 1z"/>`, motion: 'orbit', origin: [160, 100] },
+      // They turn round a point low in the sky, so each rises from the hills, climbs to the
+      // top of the picture without touching its edge, and sets on the other side.
+      { svg: sun(52, 156, 15) + moon(268, 156, 13) + `<path class="l-moonshade" d="M262 152q4-6 10-2-2 6-10 2zM270 160q3-4 7-1-2 4-7 1z"/>`, motion: 'orbit', origin: [160, 156] },
       { svg: hills(150) },
       { svg: hills(166, 'l-mid') + kubo(214, 172, .45) },
       { svg: ground(172) + grass(30) + grass(120) + grass(290) },
@@ -106,7 +119,7 @@ export const storyArt: Record<string, StoryArt> = {
       { svg: `<path class="l-leaf" d="M262 ${H}q-14-30 6-44 6 20-6 44zM274 ${H}q8-36 30-38-6 22-30 38zM270 ${H}q-26-14-30-34 22 6 30 34z"/>`, motion: 'sway', origin: [270, 180], delay: -2 },
       // Dayapan with her basket, and the spirit's light beside her.
       { svg: ground(170) + person(110, 172, 46, 'l-teal', 'l-cream') + `<path class="l-straw" d="M118 140h16l-3 12h-10z"/><path class="s-wood" d="M117 140q9-10 18 0"/>` + grass(30) + grass(300) },
-      { svg: glows([[72, 112], [66, 124], [80, 128]], 2.6) + `<circle class="l-spirit" cx="74" cy="120" r="9"/>`, motion: 'bob', delay: -1 },
+      { svg: aura(74, 120, 12) + glows([[72, 112], [66, 124], [80, 128]], 2.6), motion: 'bob', delay: -1 },
     ],
   },
   'lumawig-on-earth': {
@@ -114,8 +127,10 @@ export const storyArt: Record<string, StoryArt> = {
     layers: [
       { svg: `<path class="l-far" d="M0 ${H}L16 90 52 62 90 84 140 44 196 80 240 54 290 84 320 76V${H}z"/>` },
       { svg: cloud(70, 40, 80) + cloud(214, 56, 56), motion: 'drift' },
-      // Lumawig, the visitor from the sky, coming down on a cloud.
-      { svg: cloud(222, 104, 62) + person(244, 96, 34, 'l-purple', 'l-gold') + `<circle class="l-spirit" cx="244" cy="80" r="16"/>`, motion: 'bob' },
+      // Lumawig, the visitor from the sky, coming down on a cloud in a soft light,
+      // with a beam reaching down to the people he came to see.
+      { svg: `<path class="l-beam" d="M232 104L196 ${H}H296L258 104z"/>` },
+      { svg: aura(244, 80, 22) + cloud(222, 104, 62) + person(244, 96, 34, 'l-purple', 'l-gold'), motion: 'bob' },
       { svg: hills(150, 'l-mid') + kubo(26, 170, .5) },
       // A bean vine with one magic pod.
       { svg: `<path class="s-vine" d="M128 ${H}q-10-30 4-52t-2-48"/><path class="l-leaf" d="M132 140q-18-8-20 6 12 4 20-6zM134 112q18-10 22 4-14 6-22-4zM130 86q-16-10-20 2 12 6 20-2z"/><path class="l-rice" d="M136 126q14 2 18 22 2 12-6 12-8-6-12-34z"/><path class="s-straw" d="M140 134l6 4M142 142l6 4M144 150l5 3"/>`, motion: 'sway', origin: [128, 180] },
@@ -144,8 +159,8 @@ export const storyArt: Record<string, StoryArt> = {
       { svg: `<path class="l-far" d="M0 ${H}L12 110q24-4 36-18 8-10 18-8 8 2 10 10 4 10 18 8 24-6 40-26 16-18 34-10 16 8 26 22 22 22 70 24 28 4 56-10V${H}z"/>` + stars([[30, 24], [96, 14], [240, 20], [296, 40], [180, 30]]) },
       { svg: hills(140, 'l-mid') + tree(270, 70, 'l-leaf') },
       { svg: kubo(150, 160, .55) },
-      // The carabao walks slowly past the hut.
-      { svg: carabao(0, 172, .5), motion: 'walk' },
+      // The carabao walks to and fro in front of the hut, turning at each end.
+      { svg: carabao(96, 172, .5), motion: 'pace', origin: [124, 160], pace: 30 },
       { svg: ground(166) + `<path class="l-near" d="M8 ${H}q4-46 8-62h5q-2 30 3 62z"/>` + grass(70, 168) + grass(250, 170) },
       { svg: `<path class="l-leaf" d="M18 120q-24-4-34 14 18-8 34-8zM20 118q3-26 26-30-12 12-22 33zM20 122q26 0 36 20-18-12-36-14z"/>`, motion: 'sway', origin: [18, 122] },
       { svg: glows([[214, 96], [236, 80], [196, 70], [262, 104], [120, 90], [96, 112]]), motion: 'twinkle' },
@@ -223,7 +238,7 @@ export const storyArt: Record<string, StoryArt> = {
   'blaan-creation': {
     sky: 'dawn',
     layers: [
-      { svg: cloud(130, 76, 110) + person(176, 70, 36, 'l-cream', 'l-gold') + `<circle class="l-spirit" cx="176" cy="48" r="20"/>` },
+      { svg: aura(176, 50, 24) + cloud(130, 76, 110) + person(176, 70, 36, 'l-cream', 'l-gold') },
       { svg: cloud(10, 60, 80) + cloud(240, 40, 70), motion: 'drift' },
       { svg: rain(20, 300, 70), motion: 'fall' },
       { svg: hills(140, 'l-far') },

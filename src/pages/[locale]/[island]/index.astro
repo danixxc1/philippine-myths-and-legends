@@ -182,7 +182,7 @@ const trailStops = [
       <div class="end-sea">
         <div class="wrapper end-copy" data-reveal>
           <h2 id="journey-end-title">{labels.end.replace('{island}', region.name)}</h2>
-          <p>{labels.endText}</p>
+          <p>{labels.endText}<span class="end-ask">{labels.endAsk}</span></p>
         </div>
         <div class="journey-next">
           {others.map((other, index) => (
@@ -191,7 +191,7 @@ const trailStops = [
                 <defs><linearGradient id={`isle-${other}`} x2=".85" y2="1"><stop offset="0" stop-color={isleLand[other][0]} /><stop offset="1" stop-color={isleLand[other][1]} /></linearGradient></defs>
                 <path class="isle-foam" d={outlines[other]} />
                 <path class="isle-sand" d={outlines[other]} />
-                <path d={outlines[other]} fill={`url(#isle-${other})`} />
+                <path class="isle-land" d={outlines[other]} fill={`url(#isle-${other})`} stroke={`url(#isle-${other})`} />
               </svg>
               <span class="isle-label" aria-hidden="true">{regions[other].name}</span>
               <span class="sea-island-name"><small>{labels.travel}</small>{regions[other].name}<Icon name="arrow-right" size={20} /></span>

@@ -1,6 +1,6 @@
 # 005 · Island journey polish and living story art
 
-Status: done, waiting for the owner's review
+Status: done (A to F), waiting for the owner's review
 Approval: the owner said yes to the whole plan on December 7, 2026. Answers: 1. Sulo's tip shows beside the header lantern. 2. New story art on island pages only. 3. All new art recolors for day and night.
 
 ## Goal
@@ -134,3 +134,15 @@ All groups are on branch `feature/005-island-journey-polish` (one PR). Groups A 
 - Page weight: Luzon page HTML is 132 KB (20 KB gzipped). The page no longer loads the 405 KB night picture or 142 KB day picture, so it is lighter than before.
 - Eye check: desktop 1280 px and phone 375 px, day and night, all three islands; keyboard focus on the travel buttons; no sideways scroll on phone.
 
+
+### F. Owner's second review (December 7, 2026, "PROMPT FOR IMPROVEMENTS")
+
+- Carabao (Luzon hut pop-up and the Mariang Makiling picture): walks to and fro in front of the hut and turns round at each end (`pace` motion), so it never walks out of its picture.
+- Footpath: planned over the whole page at once (a shortest-route search on a grid). It keeps at least 40 px from words and pictures on big screens (10 px on phones), prefers the middle of gaps, turns where the gap is widest, and pays extra to walk by the side stops on the left. All three islands.
+- Sulo walks at a steady pace (at most 7 px a frame) toward his scroll spot, so he no longer dashes along sideways and diagonal paths. Big jumps (a stop link) still move him at once.
+- Mountain on the hero: lower and a little smaller, so it sits on the far ridge below the island name.
+- Living land: every second tree, palm, pine, bush, rice and cane prop sways; flocks of four birds fly across the mountains and the forest and glide down into the trees. Rice stalks in the terraces pop-up sway.
+- "The Sun and the Moon": they now circle a point low in the sky, so each rises from the hills and the sun is never clipped. The sky runs a full day in step (sunrise glow, day sky with daylight on the land, sunset glow, night with stars).
+- Spirit glow (Lumawig, Melu, Dayapan's spirit): soft fading rings with thin rays instead of a flat disc, and lights cast no paper shadow. Lumawig gets a soft beam down to the sisters.
+- Story picture hover: the frame stays still (glow and border only) and the picture zooms inside, so the pointer no longer slips off the bottom-left corner.
+- End of the trail: "Where to next?" on its own line (both languages); the next islands are bigger and drawn bulky and simple; the side stops fade away at the end; the radial ripples are replaced by small drifting wave strokes like an old sea map.
