@@ -22,6 +22,9 @@ function mountBook(section, signal) {
   const nextButton = controls.querySelector('[data-story-page-next]');
   const status = controls.querySelector('[data-story-page-status]');
   const titleTemplate = section.querySelector('[data-title-page]');
+  const cornerPrevious = book.querySelector('[data-book-corner="previous"]');
+  const cornerNext = book.querySelector('[data-book-corner="next"]');
+  const cover = book.querySelector('[data-book-cover]');
   const endTemplate = section.querySelector('[data-end-page]');
   const listeners = new Set();
 
@@ -137,11 +140,22 @@ function mountBook(section, signal) {
     // On a spread, "Previous" on the first pages closes the book again.
     previousButton.disabled = closed || (current === 0 && perSpread === 1);
     nextButton.disabled = !closed && current >= total - 1;
+    // The glowing corners turn the page; they rest while the book is shut or moving.
+    const moving = book.dataset.state === 'opening' || book.dataset.state === 'closing';
+    cornerPrevious.hidden = closed || moving || previousButton.disabled;
+    cornerNext.hidden = closed || moving || nextButton.disabled;
     status.textContent = closed ? status.dataset.cover : status.dataset.format.replace('{page}', String(current + 1)).replace('{total}', String(total));
   }
 
+  // Copies of a page must not wait to load or decode their pictures again,
+  // or the picture blinks while the leaf turns.
+  function keepPictures(page) {
+    page.querySelectorAll('img').forEach((image) => { image.loading = 'eager'; image.decoding = 'sync'; });
+    return page;
+  }
+
   function overlay(page, className) {
-    const copy = page.cloneNode(true);
+    const copy = keepPictures(page.cloneNode(true));
     copy.classList.add('leaf-static', className);
     copy.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
     return copy;
@@ -151,6 +165,8 @@ function mountBook(section, signal) {
     const element = document.createElement('div');
     element.className = `leaf ${className}`;
     element.setAttribute('aria-hidden', 'true');
+    keepPictures(front);
+    keepPictures(back);
     front.classList.add('leaf-face', 'leaf-front');
     back.classList.add('leaf-face', 'leaf-back');
     element.append(front, back);
@@ -194,9 +210,16 @@ function mountBook(section, signal) {
     }
     for (const piece of pieces) piece.querySelectorAll('[data-i]').forEach((node) => node.removeAttribute('data-i'));
     spread.append(...pieces);
-    const timer = setTimeout(() => animating?.(), perSpread === 2 ? 960 : 870);
+    // Lift the leaf away only once it has landed. The timer is a safety net
+    // for a busy page or a tab in the background.
+    const turning = pieces.find((piece) => piece.classList.contains('leaf'));
+    const finish = () => animating?.();
+    const landed = (event) => { if (event.target === turning) finish(); };
+    turning.addEventListener('animationend', landed);
+    const timer = setTimeout(finish, 2000);
     animating = () => {
       clearTimeout(timer);
+      turning.removeEventListener('animationend', landed);
       pieces.forEach((piece) => piece.remove());
       animating = null;
     };
@@ -213,6 +236,20 @@ function mountBook(section, signal) {
     renderControls();
   };
 
+  // The cover, the back board and the book's slide share one 1.25 s timeline
+  // (storybook.css). The state changes when the cover lands.
+  function afterCover(state) {
+    clearTimeout(coverTimer);
+    const done = () => {
+      clearTimeout(coverTimer);
+      cover.removeEventListener('transitionend', landed);
+      if (book.dataset.state === (state === 'open' ? 'opening' : 'closing')) setState(state);
+    };
+    const landed = (event) => { if (event.target === cover && event.propertyName === 'transform') done(); };
+    cover.addEventListener('transitionend', landed);
+    coverTimer = setTimeout(done, 1700);
+  }
+
   function open() {
     if (book.dataset.state !== 'closed') return;
     clearTimeout(coverTimer);
@@ -222,7 +259,7 @@ function mountBook(section, signal) {
     }
     setState('opening');
     sfx.pageTurn();
-    coverTimer = setTimeout(() => setState('open'), 1250);
+    afterCover('open');
   }
 
   // Close the book: the cover swings back over the title page and the book
@@ -242,7 +279,7 @@ function mountBook(section, signal) {
     setState('closing');
     void book.offsetWidth;
     delete book.dataset.cover;
-    coverTimer = setTimeout(() => setState('closed'), 1250);
+    afterCover('closed');
   }
 
   // Build the book.
@@ -276,14 +313,28 @@ function mountBook(section, signal) {
   previousButton.addEventListener('click', previous, { signal });
   nextButton.addEventListener('click', next, { signal });
 
-  // Tap the left or right page (not a word) to turn.
+  // Only the glowing corners turn the page, so a missed word tap never does.
+  // A tap on the shut cover opens the book.
   book.addEventListener('click', (event) => {
-    if (event.target.closest('.w') && section.dataset.narrating === 'true') return;
-    if (book.dataset.state === 'closed') { open(); return; }
-    const box = book.getBoundingClientRect();
-    if (event.clientX > box.left + box.width / 2) next();
-    else previous();
+    if (book.dataset.state === 'closed' && !event.target.closest('[data-book-corner]')) open();
   }, { signal });
+  cornerNext.addEventListener('click', (event) => { event.stopPropagation(); next(); }, { signal });
+  cornerPrevious.addEventListener('click', (event) => { event.stopPropagation(); previous(); }, { signal });
+
+  // "Read the story" opens the book again if the reader shut it, once the
+  // page has scrolled down to it.
+  document.querySelectorAll('a[href="#story-reader"]').forEach((link) => link.addEventListener('click', () => {
+    if (book.dataset.state !== 'closed') return;
+    let opened = false;
+    const openOnce = () => {
+      if (opened) return;
+      opened = true;
+      removeEventListener('scrollend', openOnce);
+      open();
+    };
+    addEventListener('scrollend', openOnce, { once: true, signal });
+    setTimeout(openOnce, 900);
+  }, { signal }));
 
   let swipeStart = null;
   book.addEventListener('pointerdown', (event) => {
@@ -353,6 +404,48 @@ function mountReadAlong(section, book, signal) {
 
   if (!audio?.getAttribute('src')) return;
   panel.hidden = false;
+  // The host sends the whole file for a part request, so the browser cannot
+  // jump inside a streamed file. A local copy (a blob) always can. It is
+  // fetched once, when the reader first plays or taps a word.
+  let local = null;
+  let localReady = false;
+  let unlocking = false;
+  const loadLocal = () => {
+    if (local) return local;
+    local = fetch(audio.currentSrc || audio.src)
+      .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
+      .then((blob) => new Promise((resolve) => {
+        if (signal.aborted) { resolve(); return; }
+        const url = URL.createObjectURL(blob);
+        signal.addEventListener('abort', () => URL.revokeObjectURL(url));
+        const rate = audio.playbackRate;
+        audio.addEventListener('loadedmetadata', () => { audio.playbackRate = rate; resolve(); }, { once: true });
+        audio.addEventListener('error', () => resolve(), { once: true });
+        audio.src = url;
+        audio.load();
+      }))
+      .catch(() => { /* Plays as a stream; only jumping may miss. */ })
+      .finally(() => { localReady = true; });
+    return local;
+  };
+  const seekAndPlay = async (time) => {
+    // Some browsers only let a tap start sound straight away, not after a
+    // download. A silent start now keeps that permission; it is ignored below.
+    if (!localReady && audio.paused) {
+      unlocking = true;
+      audio.muted = true;
+      audio.play().catch(() => {});
+    }
+    await loadLocal();
+    // If the copy failed, the silent stream may still be running: stop it first.
+    if (unlocking && !audio.paused) audio.pause();
+    unlocking = false;
+    audio.muted = false;
+    if (signal.aborted) return;
+    if (time !== undefined) audio.currentTime = time;
+    audio.playbackRate = speeds[speed];
+    if (audio.paused) await audio.play();
+  };
   // Turning a page by hand stops the voice, so it never pulls the book back.
   book.on((event) => { if (event === 'manual-turn' && !audio.paused) audio.pause(); });
   if (timings.length) tip.hidden = false;
@@ -404,13 +497,14 @@ function mountReadAlong(section, book, signal) {
   };
 
   audio.addEventListener('play', () => {
+    if (unlocking) return;
     setPlaying(true);
     section.dataset.narrating = 'true';
     tip.hidden = true;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(tick);
   }, { signal });
-  audio.addEventListener('pause', () => { setPlaying(false); cancelAnimationFrame(frame); }, { signal });
+  audio.addEventListener('pause', () => { if (unlocking) return; setPlaying(false); cancelAnimationFrame(frame); }, { signal });
   audio.addEventListener('ended', () => {
     book.words()[currentWord]?.classList.remove('is-current');
     currentWord = -1;
@@ -425,14 +519,13 @@ function mountReadAlong(section, book, signal) {
 
   toggle.addEventListener('click', () => {
     if (audio.paused) {
-      if (audio.ended) audio.currentTime = 0;
-      audio.playbackRate = speeds[speed];
-      audio.play().catch(() => { error.hidden = false; });
+      seekAndPlay(audio.ended ? 0 : undefined).catch(() => { error.hidden = false; });
     } else audio.pause();
   }, { signal });
 
   progress.addEventListener('input', () => {
     if (!audio.duration) return;
+    loadLocal();
     audio.currentTime = (Number(progress.value) / 1000) * audio.duration;
     updateProgress();
     if (timings.length) {
@@ -457,13 +550,8 @@ function mountReadAlong(section, book, signal) {
     const index = Number(word.dataset.i);
     if (!timings[index]) return;
     event.stopPropagation();
-    audio.currentTime = timings[index][0];
     mark(index, true);
-    updateProgress();
-    if (audio.paused) {
-      audio.playbackRate = speeds[speed];
-      audio.play().catch(() => {});
-    }
+    seekAndPlay(timings[index][0]).then(updateProgress).catch(() => {});
   }, { signal, capture: true });
 }
 
@@ -668,7 +756,11 @@ function mountRuin(signal) {
   if (!ruin) return;
   if (!hero) ruin.dataset.visible = 'true';
   else {
-    const watch = new IntersectionObserver(([entry]) => { ruin.dataset.visible = String(!entry.isIntersecting); }, { threshold: .15 });
+    const watch = new IntersectionObserver(([entry]) => {
+      ruin.dataset.visible = String(!entry.isIntersecting);
+      // The hero's moving paper rests while it is off screen.
+      hero.toggleAttribute('data-offscreen', !entry.isIntersecting);
+    }, { threshold: .15 });
     watch.observe(hero);
     signal.addEventListener('abort', () => watch.disconnect());
   }

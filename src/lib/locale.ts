@@ -39,7 +39,7 @@ export const words = {
     theEnd: 'The End', onceUpon: 'A story from', secrets: 'Where this story comes from', secretsHint: 'Story secrets', closeSecrets: 'Close',
     startQuiz: 'Start quiz', later: 'Maybe later', nextQuestion: 'Next question', seeScore: 'See my score', closeQuiz: 'Close quiz',
     questionOf: 'Question {n} of {total}', quizCheer: ['Keep reading, you’ll get it next time!', 'Nice try! You remembered some of it.', 'Great job! You remembered a lot!', 'Amazing! You remembered everything!'],
-    reopenQuiz: 'Open the story quiz', progress: 'Narration progress',
+    reopenQuiz: 'Open the story quiz', progress: 'Narration progress', quizTab: 'Quiz', breadcrumb: 'Where you are', turnNext: 'Turn the page', turnBack: 'Turn back a page',
     footerFine: 'A student project for young readers. Made with care, lamplight, and lots of stories.',
   },
   fil: {
@@ -74,7 +74,7 @@ export const words = {
     theEnd: 'Wakas', onceUpon: 'Isang kuwento mula sa', secrets: 'Pinagmulan ng kuwento', secretsHint: 'Mga lihim ng kuwento', closeSecrets: 'Isara',
     startQuiz: 'Simulan ang pagsusulit', later: 'Mamaya na lang', nextQuestion: 'Susunod na tanong', seeScore: 'Tingnan ang aking iskor', closeQuiz: 'Isara ang pagsusulit',
     questionOf: 'Tanong {n} sa {total}', quizCheer: ['Magbasa pa, kaya mo iyan sa susunod!', 'Magaling na pagsubok! May naalala ka.', 'Magaling! Marami kang naalala!', 'Kahanga-hanga! Naalala mo lahat!'],
-    reopenQuiz: 'Buksan ang pagsusulit', progress: 'Takbo ng pagsasalaysay',
+    reopenQuiz: 'Buksan ang pagsusulit', progress: 'Takbo ng pagsasalaysay', quizTab: 'Pagsusulit', breadcrumb: 'Nasaan ka', turnNext: 'Ilipat ang pahina', turnBack: 'Bumalik ng isang pahina',
     footerFine: 'Proyekto ng mga mag-aaral para sa mga batang mambabasa. Ginawa nang may malasakit, liwanag ng parol, at maraming kuwento.',
   },
 } as const;

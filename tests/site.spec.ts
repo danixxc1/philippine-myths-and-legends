@@ -244,6 +244,63 @@ test('lights up the spoken word when a child taps it', async ({ page }) => {
   await expect(narration).toHaveJSProperty('playbackRate', 0.85);
 });
 
+test('a tapped word past the first pages starts the voice there and keeps the page', async ({ page }) => {
+  await quiet(page);
+  await page.goto(bookStoryPath);
+  await openBook(page);
+  // Go past the title page to text pages, but not to the end, where the story
+  // friend slides in over the book.
+  const status = page.locator('[data-story-page-status]');
+  await page.getByRole('button', { name: 'Next page', exact: true }).click();
+  await expect(status).toHaveText(/^Page 2 /);
+  const shown = await status.textContent();
+  const words = page.locator('[data-book-spread] > .page:not(.leaf-static) .w[data-i]');
+  // A word in the middle of the page, so the voice stays on it for a while.
+  const word = words.nth(Math.floor((await words.count()) / 2));
+  const index = Number(await word.getAttribute('data-i'));
+  const timings = JSON.parse((await page.locator('[data-narration-timings]').textContent())!);
+  await word.click();
+  const narration = page.locator('audio[data-narration]');
+  await expect(narration).toHaveJSProperty('paused', false);
+  // Plays from the local copy (the CSP allows blob: media), from the tapped word.
+  await expect.poll(() => narration.evaluate((audio: HTMLAudioElement) => audio.src.startsWith('blob:'))).toBe(true);
+  const time = await narration.evaluate((audio: HTMLAudioElement) => audio.currentTime);
+  expect(time).toBeGreaterThanOrEqual(timings[index][0] - .1);
+  expect(time).toBeLessThan(timings[index][0] + 6);
+  // The book stays on this page; it is not pulled back to the start.
+  await expect(status).toHaveText(shown!);
+  await page.getByRole('button', { name: 'Pause the story' }).click();
+});
+
+test('only the glowing corner turns the page, and the leaf lands before it goes', async ({ page }) => {
+  await quiet(page);
+  await page.goto(bookStoryPath);
+  await openBook(page);
+  const status = page.locator('[data-story-page-status]');
+  const before = await status.textContent();
+  // A click on the page itself (a missed word) does not turn it.
+  await page.locator('[data-book-spread] > .page').last().click({ position: { x: 40, y: 60 } });
+  await expect(status).toHaveText(before!);
+  await page.getByRole('button', { name: 'Turn the page' }).click();
+  await expect(status).not.toHaveText(before!);
+  // The turning leaf is taken away once its animation ends.
+  await expect(page.locator('[data-book-spread] .leaf')).toHaveCount(0, { timeout: 2500 });
+  await page.getByRole('button', { name: 'Turn back a page' }).click();
+  await expect(status).toHaveText(before!);
+});
+
+test('"Read the story" opens a book the reader closed', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) <= 800, 'Phones show one page at a time and no cover.');
+  await quiet(page);
+  await page.goto(bookStoryPath);
+  const book = await openBook(page);
+  await page.getByRole('button', { name: 'Previous page', exact: true }).click();
+  await expect(book).toHaveAttribute('data-state', 'closed', { timeout: 4000 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('.story-reader-link').click();
+  await expect(book).toHaveAttribute('data-state', 'open', { timeout: 5000 });
+});
+
 test('runs the quiz one question at a time with instant feedback', async ({ page }) => {
   test.skip(!sample, 'Requires one published story.');
   await quiet(page);

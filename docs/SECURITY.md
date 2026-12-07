@@ -17,6 +17,8 @@ The site collects nothing about visitors: no accounts, forms, cookies for tracki
 
 Adding an outside file (a font, script, image or audio host) means changing the CSP. That needs a plan.
 
+`media-src` also allows `blob:`: the story page plays its narration from a local copy of this site's own MP3 (plan 007), so a tapped word can jump to the right spot. It adds no outside host.
+
 The CSP blocks `style="…"` in the HTML. For a per-element value (a delay, a position), write `data-style="--i:3"` instead; `src/scripts/interactions.js` applies it.
 
 ## Secrets

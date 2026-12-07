@@ -111,6 +111,9 @@
 .story-text p:first-child { margin-top: 0; }
 
 .book {
+  /* The story's own cloth and foil (src/lib/story-themes.ts); green and gold by default. */
+  --cloth-a: #2f6049; --cloth-b: #1f4232; --cloth-c: #16301f;
+  --foil-hi: #fff1bf; --foil: #d9b66a; --foil-lo: #b98a3a; --foil-soft: #d9b66a88;
   --pps: 2;
   --page-w: calc((100cqw - 2.5rem) / 2);
   --page-h: min(calc(var(--page-w) * 1.36), calc(100svh - 12.5rem));
@@ -121,6 +124,7 @@
   transform-style: preserve-3d;
   transition: transform 1.25s cubic-bezier(.6, 0, .25, 1);
 }
+.book.ink-silver { --foil-hi: #ffffff; --foil: #c9d3dc; --foil-lo: #8d9aa6; --foil-soft: #c9d3dc88; }
 @container (max-width: 46rem) {
   .book { --pps: 1; --page-w: calc(100cqw - 1.4rem); --page-h: min(calc(var(--page-w) * 1.45), calc(100svh - 9rem)); width: var(--page-w); }
 }
@@ -130,9 +134,8 @@
   border-radius: .7rem;
   background:
     radial-gradient(ellipse at 30% 20%, #ffffff14, transparent 60%),
-    linear-gradient(135deg, #2f5b45, #1d3b2e 60%, #173126);
-  box-shadow: 0 2.2rem 3.6rem #0000008f, inset 0 0 0 2px #c9a96a66, inset 0 0 0 .45rem #1a3329;
-  transition: left .9s cubic-bezier(.6, 0, .3, 1);
+    linear-gradient(135deg, var(--cloth-a), var(--cloth-b) 60%, var(--cloth-c));
+  box-shadow: 0 2.2rem 3.6rem #0000008f, inset 0 0 0 2px var(--foil-soft), inset 0 0 0 .45rem var(--cloth-c);
 }
 .book-edges { position: absolute; inset: 0; pointer-events: none; }
 .book-edges::before, .book-edges::after {
@@ -227,6 +230,49 @@
 .leaf-single-forward .leaf-back { opacity: 0; }
 .book-spread .page.under-leaf::before { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(90deg, #3a240f40, transparent 50%); animation: leaf-shade-out .95s ease forwards; }
 
+/* The glowing page corners: a soft light and a small curl. Hover curls it more. */
+.book-corner {
+  position: absolute;
+  z-index: 7;
+  bottom: 0;
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.book-corner[hidden] { display: none; }
+.book-corner-next { right: 0; }
+.book-corner-previous { left: 0; }
+.book-corner::before, .book-corner::after { content: ''; position: absolute; bottom: 0; pointer-events: none; }
+/* The glow. */
+.book-corner::after {
+  inset: auto 0 0 auto;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 100% 100%, #ffd36bcc, #ffd36b33 45%, transparent 70%);
+  animation: corner-glow 2.4s ease-in-out infinite alternate;
+}
+.book-corner-previous::after { inset: auto auto 0 0; background: radial-gradient(circle at 0 100%, #ffd36bcc, #ffd36b33 45%, transparent 70%); }
+/* The curl: the back of the page, folded up. */
+.book-corner::before {
+  z-index: 1;
+  right: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: linear-gradient(to top left, transparent 50%, #e6d2a2 50%, #fff6dc);
+  border-radius: .3rem 0 0 0;
+  filter: drop-shadow(-.15rem -.15rem .15rem #6d4f2a55);
+  transform-origin: 100% 100%;
+  transition: transform .25s ease;
+}
+.book-corner-previous::before { right: auto; left: 0; background: linear-gradient(to top right, transparent 50%, #e6d2a2 50%, #fff6dc); border-radius: 0 .3rem 0 0; filter: drop-shadow(.15rem -.15rem .15rem #6d4f2a55); transform-origin: 0 100%; }
+.book-corner:hover::before, .book-corner:focus-visible::before { transform: scale(1.6); }
+.book-corner:hover::after { animation-play-state: paused; opacity: 1; }
+.book-corner:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; border-radius: .4rem; }
+@keyframes corner-glow { from { opacity: .35; } to { opacity: .9; } }
+
 /* The cover. Closed, the book lies in the middle with its cover up. It swings
    open the first time the book comes into view (the book slides left so the
    spine ends in the middle), and "Previous page" on the first pages swings it
@@ -240,30 +286,30 @@
 .book-cover-face, .book-cover-inside { position: absolute; inset: 0; border-radius: 0 .7rem .7rem 0; backface-visibility: hidden; }
 .book-cover-face {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   justify-items: center;
   align-items: center;
   gap: clamp(.6rem, 2cqw, 1.1rem);
   padding: clamp(1.6rem, 4cqw, 2.8rem) clamp(1.4rem, 3.6cqw, 2.6rem);
   overflow: hidden;
   text-align: center;
-  color: #ffe7a1;
-  /* Green book cloth: a fine woven grain over a soft light from the top left. */
+  color: var(--foil-hi);
+  /* Book cloth: a fine woven grain over a soft light from the top left. */
   background:
     repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, #00000010 0 1px, transparent 1px 3px),
     radial-gradient(ellipse at 35% 18%, #ffffff24, transparent 58%),
-    linear-gradient(140deg, #2f6049, #1f4232 55%, #16301f);
+    linear-gradient(140deg, var(--cloth-a), var(--cloth-b) 55%, var(--cloth-c));
   /* The spine side is darker, where the cover bends. */
-  box-shadow: inset 1.1rem 0 1.2rem -.6rem #0b1a12cc, inset -2px 0 0 #ffffff14, -.4rem 0 .8rem #00000040;
+  box-shadow: inset 1.1rem 0 1.2rem -.6rem #0000009c, inset -2px 0 0 #ffffff14, -.4rem 0 .8rem #00000040;
 }
 /* A double gold frame with little corner diamonds, stamped into the cloth. */
 .cover-frame {
   position: absolute;
   inset: clamp(.7rem, 1.8cqw, 1.1rem);
-  border: 2px solid #d9b66a;
+  border: 2px solid var(--foil);
   border-radius: .5rem;
-  box-shadow: inset 0 0 0 .3rem transparent, inset 0 0 0 calc(.3rem + 1px) #d9b66a88;
+  box-shadow: inset 0 0 0 .3rem transparent, inset 0 0 0 calc(.3rem + 1px) var(--foil-soft);
   pointer-events: none;
 }
 .cover-frame::before, .cover-frame::after {
@@ -271,12 +317,12 @@
   position: absolute;
   inset: -.42rem;
   background:
-    linear-gradient(45deg, transparent 42%, #e9c77a 42% 58%, transparent 58%) 0 0 / .84rem .84rem no-repeat,
-    linear-gradient(45deg, transparent 42%, #e9c77a 42% 58%, transparent 58%) 100% 0 / .84rem .84rem no-repeat,
-    linear-gradient(45deg, transparent 42%, #e9c77a 42% 58%, transparent 58%) 0 100% / .84rem .84rem no-repeat,
-    linear-gradient(45deg, transparent 42%, #e9c77a 42% 58%, transparent 58%) 100% 100% / .84rem .84rem no-repeat;
+    linear-gradient(45deg, transparent 42%, var(--foil-hi) 42% 58%, transparent 58%) 0 0 / .84rem .84rem no-repeat,
+    linear-gradient(45deg, transparent 42%, var(--foil-hi) 42% 58%, transparent 58%) 100% 0 / .84rem .84rem no-repeat,
+    linear-gradient(45deg, transparent 42%, var(--foil-hi) 42% 58%, transparent 58%) 0 100% / .84rem .84rem no-repeat,
+    linear-gradient(45deg, transparent 42%, var(--foil-hi) 42% 58%, transparent 58%) 100% 100% / .84rem .84rem no-repeat;
 }
-.cover-frame::after { inset: auto 50% -.3rem; width: 3rem; height: .6rem; margin-left: -1.5rem; background: radial-gradient(circle, #e9c77a 2px, transparent 2.5px) center / .8rem .6rem repeat-x; }
+.cover-frame::after { inset: auto 50% -.3rem; width: 3rem; height: .6rem; margin-left: -1.5rem; background: radial-gradient(circle, var(--foil-hi) 2px, transparent 2.5px) center / .8rem .6rem repeat-x; }
 /* The title, stamped in gold foil. */
 .cover-title {
   max-width: 16ch;
@@ -285,12 +331,14 @@
   line-height: 1.08;
   letter-spacing: .01em;
   text-wrap: balance;
-  background: linear-gradient(180deg, #fff1bf, #e2b65c 55%, #b98a3a);
+  background: linear-gradient(180deg, var(--foil-hi), var(--foil) 55%, var(--foil-lo));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 0 #0d1f16);
+  filter: drop-shadow(0 2px 0 #00000080);
 }
+/* The story's motif, stamped in the same foil. */
+.cover-motif { width: clamp(1.8rem, 5cqw, 2.6rem); height: auto; fill: none; stroke: var(--foil); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 #00000080); }
 /* The story's picture in an arched window with a gold rim. */
 .cover-window {
   align-self: stretch;
@@ -298,9 +346,9 @@
   width: min(78%, 22rem);
   max-height: 100%;
   overflow: hidden;
-  border: 3px solid #d9b66a;
+  border: 3px solid var(--foil);
   border-radius: 50% 50% .5rem .5rem / 28% 28% .5rem .5rem;
-  box-shadow: 0 0 0 .3rem #16301f, 0 0 0 calc(.3rem + 1px) #d9b66a77, 0 .8rem 1.6rem #00000059;
+  box-shadow: 0 0 0 .3rem var(--cloth-c), 0 0 0 calc(.3rem + 1px) var(--foil-soft), 0 .8rem 1.6rem #00000059;
 }
 .cover-window img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .cover-mark { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--pixel); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
@@ -309,15 +357,19 @@
    open cover becomes the left page without a jump. */
 .book-cover-inside, .page-endpaper {
   background:
-    radial-gradient(circle at 25% 25%, #2f604944 0 .16rem, transparent .2rem) 0 0 / 2.4rem 2.4rem,
-    radial-gradient(circle at 75% 75%, #c9a96a66 0 .12rem, transparent .16rem) 0 0 / 2.4rem 2.4rem,
+    radial-gradient(circle at 25% 25%, color-mix(in srgb, var(--cloth-a) 30%, transparent) 0 .16rem, transparent .2rem) 0 0 / 2.4rem 2.4rem,
+    radial-gradient(circle at 75% 75%, var(--foil-soft) 0 .12rem, transparent .16rem) 0 0 / 2.4rem 2.4rem,
     linear-gradient(90deg, #e9dcb9, #f3e7c8);
 }
 .book-cover-inside { transform: rotateY(180deg); border-radius: .7rem 0 0 .7rem; box-shadow: inset -1.6rem 0 1.6rem -1.2rem #6d4f2a66; }
 .page-endpaper { box-shadow: inset -2.2rem 0 2.2rem -1.6rem #6d4f2a66; }
 .book[data-state='closed'] .book-spread { visibility: hidden; }
-.book:is([data-state='closed'], [data-state='closing']) .book-cover-back { left: calc(50% - .1rem); }
+.book:is([data-state='closed'], [data-state='closing'], [data-state='opening']) .book-cover-back { left: calc(50% - .1rem); }
 .book:is([data-state='closed'], [data-state='closing']) .book-edges::before { display: none; }
+/* One timeline for closing and opening: the cover, the book's slide and the
+   back board move together. The left half of the back board is the front
+   board itself, so it goes the moment the cover lifts and comes back the
+   moment it lands, hidden under the cover each time (no sliding board). */
 /* While the cover swings, only the cover is on the left: the endpaper page
    under it would show before the cover lands. */
 .book:is([data-state='opening'], [data-state='closing']) .page-left { visibility: hidden; }
@@ -408,20 +460,18 @@
 .guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
 .guide-actions .button { min-height: 2.75rem; gap: .4rem; }
 .guide-later { min-height: 2.75rem; padding: .3rem .6rem; border: 0; background: none; color: #445e52; font-weight: 700; text-decoration: underline; }
+/* The quiz pull tab: bottom left, beside the ruin, made like "Back to map"
+   (the shared .pull-tab in site.css), with the host's face and "Quiz". */
 .guide-tab {
-  position: fixed;
-  z-index: 39;
-  right: 0;
-  top: 55%;
-  padding: .35rem .5rem .35rem .4rem;
-  border: 1px solid #ffe7a166;
-  border-right: 0;
-  border-radius: 2rem 0 0 2rem;
-  background: #0b2522e6;
-  transform: translateX(1.1rem);
-  transition: transform .3s ease;
+  z-index: 34;
+  bottom: calc(6rem + env(safe-area-inset-bottom));
+  padding-block: .3rem;
+  padding-inline-end: .5rem;
+  gap: .45rem;
+  transform: translateX(-.4rem);
 }
-.guide-tab:hover, .guide-tab:focus-visible { transform: none; }
+.guide-tab:hover, .guide-tab:focus-visible { transform: translateX(0); }
+.guide-tab .guide-portrait-small { order: 2; width: 2.6rem; }
 
 .quiz-dialog {
   width: min(40rem, calc(100vw - 1.5rem));
@@ -645,9 +695,12 @@ fieldset[data-done] .quiz-choice:hover { transform: none; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .leaf { display: none; }
-  .book, .book-cover, .book-cover-back, .quiz-guide { transition: none; }
+  .book, .book-cover, .quiz-guide { transition: none; }
+  .book-corner::after { animation: none; opacity: .7; }
+  .book-corner::before { transition: none; }
 }
 :root.reading-motion .leaf { display: none; }
-:root.reading-motion :is(.book, .book-cover, .book-cover-back) { transition: none; }
+:root.reading-motion :is(.book, .book-cover) { transition: none; }
+:root.reading-motion .book-corner::after { animation: none; opacity: .7; }
 .quiz-dialog .button-ghost { border-color: #b9a57c; color: #2a2418; }
 .quiz-dialog .button-ghost:hover { background: #ead8b0; color: #2a2418; }
