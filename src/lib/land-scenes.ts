@@ -6,8 +6,12 @@
 // Colors come from classes (l-* fills, s-* lines) set in journey.css, so day
 // and night can recolor the same drawing.
 import type { Island } from './catalog.mjs';
+import type { ArtMotion } from './story-art';
 
-export interface LandLayer { depth: number; svg: string }
+// parts: small pieces that move on their own (motions are listed in story-art.ts).
+// pace: how far (percent of the scene's width) a pacing animal walks before it turns around.
+export interface LandPart { svg: string; motion: ArtMotion; origin?: [number, number]; delay?: number; pace?: number }
+export interface LandLayer { depth: number; svg: string; parts?: LandPart[] }
 // at: the section the scene belongs to. part 0 stands after the chapter title,
 // part 1 after the chapter's stories.
 export interface LandScene { id: string; at: 'island-intro' | 'myths' | 'legends'; part: number; layers: LandLayer[] }
@@ -58,25 +62,31 @@ const luzon: LandScene[] = [
     layers: [
       { depth: -10, svg: hills(160) + hills(190, 'l-mid') },
       { depth: 8, svg: kubo(104, 166) },
-      { depth: 26, svg:
-        // A carabao (water buffalo) resting by the hut, with wide curved horns.
-        `<path class="l-deep" d="M200 214q4-18 34-18h30q18 0 20 18v10h-4v26h-9v-22h-34v22h-9v-24q-28-2-28-12z"/>`
-        + `<path class="l-deep" d="M204 204q-16 0-20 16 6 10 20 6z"/><path class="s-horn" d="M196 202q-20-6-14-22M198 202q16-16 32-8"/>`
-        + `<path class="l-wood" d="M286 222q10 4 8 22"/>`
-        + `<path class="l-near" d="M8 260q4-60 10-80h6q-2 40 4 80z"/><path class="l-leaf" d="M20 182q-30-6-44 18 24-10 44-10zM22 180q4-34 34-40-16 16-28 44zM22 184q34 0 46 26-24-16-46-18zM20 178q-18-28-6-52 0 24 10 50z"/>`
-        + grass(70) + grass(150) + grass(300) },
+      { depth: 26, svg: `<path class="l-near" d="M8 260q4-60 10-80h6q-2 40 4 80z"/>` + grass(70) + grass(150) + grass(300), parts: [
+        // A carabao (water buffalo) with wide curved horns. It walks slowly to and
+        // fro in front of the hut and turns around, never leaving the scene.
+        { motion: 'pace', origin: [240, 230], pace: -34, svg: `<path class="l-deep" d="M200 214q4-18 34-18h30q18 0 20 18v10h-4v26h-9v-22h-34v22h-9v-24q-28-2-28-12z"/>`
+          + `<path class="l-deep" d="M204 204q-16 0-20 16 6 10 20 6z"/><path class="s-horn" d="M196 202q-20-6-14-22M198 202q16-16 32-8"/>`
+          + `<path class="l-wood" d="M286 222q10 4 8 22"/>` },
+        { motion: 'sway', origin: [21, 181], svg: `<path class="l-leaf" d="M20 182q-30-6-44 18 24-10 44-10zM22 180q4-34 34-40-16 16-28 44zM22 184q34 0 46 26-24-16-46-18zM20 178q-18-28-6-52 0 24 10 50z"/>` },
+      ] },
     ],
   },
   {
     id: 'luzon-terraces', at: 'myths', part: 0,
     layers: [
-      { depth: -12, svg: `<path class="l-far" d="M0 260L18 110L50 70 92 96 150 48 214 92 262 64 302 100L320 260Z"/><path class="l-cloud" d="M40 108q10-12 28-6 10-10 24 0 14-2 16 8H40zM196 96q8-10 22-4 10-8 20 2h-42z"/>` },
+      { depth: -12, svg: `<path class="l-far" d="M0 260L18 110L50 70 92 96 150 48 214 92 262 64 302 100L320 260Z"/>`, parts: [
+        { motion: 'drift', svg: `<path class="l-cloud" d="M40 108q10-12 28-6 10-10 24 0 14-2 16 8H40zM196 96q8-10 22-4 10-8 20 2h-42z"/>` },
+      ] },
       { depth: 6, svg: terraces() },
       { depth: 24, svg:
         // An Ifugao house (bale): a tall pyramid roof on four posts, with a ladder.
-        `<g transform="translate(212 150)"><path class="l-wood" d="M10 44h6v56h-6zM48 44h6v56h-6zM4 40h56v8H4z"/><path class="l-thatch" d="M-10 44L32-14 74 44z"/><path class="s-straw" d="M32-14V44M10 26l22-26 22 26"/><path class="s-wood" d="M-4 100l12-50M4 100l12-50M0 88h10M3 76h10M6 64h10"/></g>`
-        + `<path class="s-rice" d="M20 260q-4-26 4-44M30 260q0-24 10-38M40 260q4-22 16-30M54 260q2-20 12-28M98 260q-2-20 8-34M110 260q2-20 12-26"/>`
-        + `<path class="l-glow" d="M24 214l4-6 3 7zM40 222l5-5 2 7zM56 230l5-4 2 6zM106 226l4-5 3 6z"/>` },
+        `<g transform="translate(212 150)"><path class="l-wood" d="M10 44h6v56h-6zM48 44h6v56h-6zM4 40h56v8H4z"/><path class="l-thatch" d="M-10 44L32-14 74 44z"/><path class="s-straw" d="M32-14V44M10 26l22-26 22 26"/><path class="s-wood" d="M-4 100l12-50M4 100l12-50M0 88h10M3 76h10M6 64h10"/></g>`, parts: [
+        // Rice stalks that sway in the wind, two clumps a little apart in time.
+        { motion: 'sway', origin: [38, 260], svg: `<path class="s-rice" d="M20 260q-4-26 4-44M30 260q0-24 10-38M40 260q4-22 16-30M54 260q2-20 12-28"/>`
+          + `<path class="l-glow" d="M24 214l4-6 3 7zM40 222l5-5 2 7zM56 230l5-4 2 6z"/>` },
+        { motion: 'sway', origin: [106, 260], delay: -2.6, svg: `<path class="s-rice" d="M98 260q-2-20 8-34M110 260q2-20 12-26"/><path class="l-glow" d="M106 226l4-5 3 6z"/>` },
+      ] },
     ],
   },
   {
@@ -86,8 +96,9 @@ const luzon: LandScene[] = [
         // Mount Mayon: the near-perfect cone, with a ribbon of smoke and a thin glowing line of lava.
         `<path class="l-far" d="M0 260Q110 212 146 86q14-18 28 0 36 126 146 174z"/>`
         + `<path class="l-snow" d="M146 86q14-18 28 0l6 22q-10-6-20 2-10-8-20-2z"/>`
-        + `<path class="s-lava" d="M160 92q-2 30 6 54t-4 52"/>`
-        + `<path class="l-smoke" d="M156 80q-6-14 6-22 12-6 14-18 4-12 20-14 14 0 22 8-12-4-18 4-4 14-18 18-12 4-14 14-2 8-12 10z"/>` },
+        + `<path class="s-lava" d="M160 92q-2 30 6 54t-4 52"/>`, parts: [
+        { motion: 'drift', svg: `<path class="l-smoke" d="M156 80q-6-14 6-22 12-6 14-18 4-12 20-14 14 0 22 8-12-4-18 4-4 14-18 18-12 4-14 14-2 8-12 10z"/>` },
+      ] },
       { depth: 8, svg: hills(206, 'l-mid') + palm(60, 96, -1) + palm(258, 110, 1) },
       { depth: 26, svg: `<path class="l-near" d="M0 260L18 232q40-18 90-8t110-4 120 6V260Z"/>` + grass(30, 240) + grass(130, 244) + grass(230, 242) + `<path class="l-red" d="M108 236l6-10 6 10-6 4zM196 232l6-10 6 10-6 4z"/>` },
     ],
@@ -105,8 +116,9 @@ const luzon: LandScene[] = [
         + `<path class="l-cream" d="M144 160h34l4 30h-42z"/><path class="l-cream" d="M146 162l-22 18 8 8 16-10zM176 162l20-22 8 6-18 26z"/>`
         + `<path class="l-skin" d="M156 150h10v12h-10z"/><circle class="l-skin" cx="161" cy="142" r="11"/><circle class="l-skin" cx="203" cy="138" r="4"/>`
         + `<path class="l-hair" d="M149 142q0-18 14-18t12 16q-8-10-26 2z"/><path class="l-red" d="M171 132l6-2-1 6z"/>`
-        + fireflies([[214, 124], [230, 106], [196, 112], [248, 132], [222, 90]])
-        + grass(40, 244) + grass(250, 246) },
+        + grass(40, 244) + grass(250, 246), parts: [
+        { motion: 'twinkle', svg: fireflies([[214, 124], [230, 106], [196, 112], [248, 132], [222, 90]]) },
+      ] },
     ],
   },
 ];
@@ -122,25 +134,26 @@ const visayas: LandScene[] = [
         `<g transform="translate(40 124)"><path class="l-wood" d="M6 50h5v80H6zM46 50h5v80h-5zM-4 46h66v6H-4z"/><path class="l-straw" d="M0 14h58v32H0z"/><path class="l-glow" d="M20 22h16v14H20z"/><path class="l-thatch" d="M-12 18L29-14 70 18z"/></g>`
         + `<g transform="translate(150 140)"><path class="l-wood" d="M6 40h5v80H6zM40 40h5v80h-5zM-4 36h56v6H-4z"/><path class="l-straw" d="M0 8h48v28H0z"/><path class="l-thatch" d="M-10 12L24-14 58 12z"/></g>`
         + `<path class="l-wood" d="M100 172h56v4h-56zM104 176h3v40h-3zM150 176h3v40h-3z"/>` },
-      { depth: 26, svg:
-        // A bangka with bamboo outriggers.
-        `<path class="s-wood" d="M196 214h108M210 214v-14M290 214v-14M200 200h104"/>`
-        + `<path class="l-cream" d="M206 218q44 14 94 0l12-14q-8 4-16 4H214q-10 0-16-6z"/><path class="l-red" d="M210 214h90l-4 4h-82z"/>`
-        + waves(226) },
+      { depth: 26, svg: '', parts: [
+        // A bangka with bamboo outriggers, rocking on the waves.
+        { motion: 'bob', svg: `<path class="s-wood" d="M196 214h108M210 214v-14M290 214v-14M200 200h104"/>`
+          + `<path class="l-cream" d="M206 218q44 14 94 0l12-14q-8 4-16 4H214q-10 0-16-6z"/><path class="l-red" d="M210 214h90l-4 4h-82z"/>` },
+        { motion: 'ripple', svg: waves(226) },
+      ] },
     ],
   },
   {
     id: 'visayas-bakunawa', at: 'myths', part: 0,
     layers: [
       { depth: -14, svg: `<circle class="l-moon" cx="226" cy="64" r="34"/><circle class="l-moonshade" cx="240" cy="58" r="8"/>` + stars([[30, 30], [80, 60], [140, 20], [290, 120], [180, 90], [300, 24]]) },
-      { depth: 6, svg:
+      { depth: 6, svg: '', parts: [{ motion: 'bob', svg:
         // The Bakunawa, a great sea serpent, rising to swallow the moon.
         `<path class="s-serpent" d="M30 250q10-60 60-50t40 50q-10 30 30 14t30-80q-10-46 40-74"/>`
         + `<path class="s-belly" d="M36 246q12-50 54-42t34 44q-6 20 28 8t26-74q-8-42 34-66"/>`
         + `<path class="l-teal" d="M220 64q20-14 40-4l-6 10 14 2q-10 18-34 14l-8-6z"/><path class="l-deep" d="M240 68l18 4-16 4z"/>`
         + `<circle class="l-glow" cx="236" cy="62" r="3"/>`
-        + `<path class="l-fin" d="M66 204l6-20 8 18zM104 208l10-18 4 20zM176 186l14-14 0 20zM186 140l16-10-4 20z"/>` },
-      { depth: 26, svg: waves(222) + `<path class="l-water" d="M0 236q30-14 60 0t60 0 60 0 60 0 60 0 20 0V260H0z"/>` },
+        + `<path class="l-fin" d="M66 204l6-20 8 18zM104 208l10-18 4 20zM176 186l14-14 0 20zM186 140l16-10-4 20z"/>` }] },
+      { depth: 26, svg: `<path class="l-water" d="M0 236q30-14 60 0t60 0 60 0 60 0 60 0 20 0V260H0z"/>`, parts: [{ motion: 'ripple', svg: waves(222) }] },
     ],
   },
   {
@@ -149,7 +162,9 @@ const visayas: LandScene[] = [
       { depth: -12, svg:
         // Mount Kanlaon on Negros: a wide volcano with a broken crater and a thin smoke trail.
         `<path class="l-far" d="M0 260Q70 220 112 112l14 6 10-10 14 8 12-6q40 100 158 150z"/>`
-        + `<path class="l-smoke" d="M130 102q-4-14 10-16 2-14 18-10 10-8 20 2-8 10-20 8-8 12-18 8-6 10-10 8z"/>` },
+, parts: [
+        { motion: 'drift', svg: `<path class="l-smoke" d="M130 102q-4-14 10-16 2-14 18-10 10-8 20 2-8 10-20 8-8 12-18 8-6 10-10 8z"/>` },
+      ] },
       { depth: 6, svg: hills(204, 'l-mid') },
       { depth: 26, svg:
         // Sugarcane fields at the foot of the mountain.
@@ -184,11 +199,12 @@ const mindanao: LandScene[] = [
         + `<path class="l-straw" d="M6 40h118v34H6z"/><path class="s-gold" d="M12 58q6-10 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0"/>`
         + `<path class="l-red" d="M0 74h130v8H0z"/><path class="l-gold" d="M-6 82q-10 4-12-6 6-8 14-2zM136 82q10 4 12-6-6-8-14-2z"/>`
         + `<path class="l-thatch" d="M-26 4Q-10 30 10 42h110q20-12 36-38-20 12-40 10L65-8 14 14Q-6 16-26 4z"/></g>` },
-      { depth: 26, svg:
-        // A vinta with its striped sail.
-        `<path class="l-cream" d="M196 226q44 10 100 0l10-10H190z"/><path class="s-wood" d="M232 216V138M190 222h120"/>`
-        + `<path class="l-red" d="M234 140l52 22-52 20z"/><path class="l-gold" d="M234 182l52-20 2 10-54 18z"/><path class="l-teal" d="M234 200l54-28 2 10-56 26z"/>`
-        + waves(230) },
+      { depth: 26, svg: '', parts: [
+        // A vinta with its striped sail, rocking on the waves.
+        { motion: 'bob', svg: `<path class="l-cream" d="M196 226q44 10 100 0l10-10H190z"/><path class="s-wood" d="M232 216V138M190 222h120"/>`
+          + `<path class="l-red" d="M234 140l52 22-52 20z"/><path class="l-gold" d="M234 182l52-20 2 10-54 18z"/><path class="l-teal" d="M234 200l54-28 2 10-56 26z"/>` },
+        { motion: 'ripple', svg: waves(230) },
+      ] },
     ],
   },
   {
@@ -198,7 +214,10 @@ const mindanao: LandScene[] = [
       { depth: 6, svg: `<path class="s-rain" d="M50 84l-10 40M80 84l-10 40M110 84l-10 40M200 60l-10 40M230 60l-10 40M260 60l-10 40M68 140l-8 30M222 116l-8 30"/>` + `<path class="l-mid" d="M0 260v-70q40-20 80 0 40-30 80 0t80-6 80 6v70z"/>` },
       { depth: 26, svg:
         // The rising water of the Bukidnon flood story, with a bamboo raft.
-        waves(214) + `<path class="l-wood" d="M110 214h86l-6 8h-74z"/><path class="s-wood" d="M124 214v-30M124 186l26 6-26 6"/>` },
+        '', parts: [
+        { motion: 'bob', svg: `<path class="l-wood" d="M110 214h86l-6 8h-74z"/><path class="s-wood" d="M124 214v-30M124 186l26 6-26 6"/>` },
+        { motion: 'ripple', svg: waves(214) },
+      ] },
     ],
   },
   {
@@ -206,7 +225,7 @@ const mindanao: LandScene[] = [
     layers: [
       { depth: -12, svg: `<circle class="l-moon" cx="80" cy="70" r="26"/>` + hills(200) + stars([[160, 30], [220, 50], [280, 26], [30, 120]]) },
       { depth: 6, svg: hills(222, 'l-mid') },
-      { depth: 28, svg:
+      { depth: 28, svg: '', parts: [{ motion: 'bob', svg:
         // The Sarimanok: a bright bird with a curled crest and okir-patterned
         // tail feathers, holding a fish in its beak.
         `<path class="l-purple" d="M150 200q-60 10-96-30 30 16 54 6-30-10-40-40 24 26 52 22-20-16-20-44 16 32 48 40z"/>`
@@ -218,7 +237,7 @@ const mindanao: LandScene[] = [
         + `<path class="l-gold" d="M216 112l18 6-18 6z"/><path class="l-teal" d="M232 114q14-10 28 0-14 10-28 0zM258 114l8-6v12z"/>`
         + `<path class="l-red" d="M192 104q-10-22 4-30-2 14 8 20 0-20 14-22-6 12 0 26z"/>`
         + `<path class="s-gold" d="M190 82q-10-6-8-16M204 80q2-10 10-14"/>`
-        + `<path class="s-wood" d="M170 206v30M184 204v32M160 238h36"/>` },
+        + `<path class="s-wood" d="M170 206v30M184 204v32M160 238h36"/>` }] },
     ],
   },
   {

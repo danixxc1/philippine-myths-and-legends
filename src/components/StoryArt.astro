@@ -1,0 +1,31 @@
+---
+// One story's paper cut-out picture on the island journey (src/lib/story-art.ts).
+// Each layer is its own <svg>, so the pieces that move (leaves, water, the sun
+// and moon) move as whole layers. Each layer carries a dark copy of itself,
+// nudged down and right, as its paper shadow, like the pop-up scenes.
+import { ART_BOX, type StoryArt } from '../lib/story-art';
+
+interface Props { art: StoryArt }
+const { art } = Astro.props;
+const { width, height } = ART_BOX;
+const origin = (layer: StoryArt['layers'][number]) => {
+  const parts = [];
+  if (layer.pace) parts.push(`--pace:${layer.pace}%`);
+  if (layer.origin) parts.push(`--ox:${(layer.origin[0] / width * 100).toFixed(2)}%`, `--oy:${(layer.origin[1] / height * 100).toFixed(2)}%`);
+  if (layer.delay) parts.push(`--delay:${layer.delay}s`);
+  return parts.length ? parts.join(';') : undefined;
+};
+---
+<span class:list={['story-art', `sky-${art.sky}`, { 'art-cycle': art.cycle }]}>
+  {/* A day cycle: a day sky and a sunrise/sunset glow behind the paper, and daylight on it. */}
+  {art.cycle && <Fragment><span class="art-sky art-day"></span><span class="art-sky art-dusk"></span></Fragment>}
+  {art.layers.map((layer) => (
+    <svg
+      class:list={['plate-layer', layer.motion && `move-${layer.motion}`]}
+      viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMax slice" focusable="false"
+      data-style={origin(layer)}
+      set:html={`<g class="plate-shade" transform="translate(2 3)">${layer.svg}</g>${layer.svg}`}
+    ></svg>
+  ))}
+  {art.cycle && <span class="art-sky art-daylight"></span>}
+</span>

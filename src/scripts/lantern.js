@@ -33,37 +33,23 @@ function syncButton() {
   button.setAttribute('aria-pressed', String(theme === 'dark'));
 }
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
+// Day and night meet in one soft cross-fade of the whole page.
 async function shiftTheme(next, button) {
   if (shifting || next === theme) return;
-  const veil = document.querySelector('[data-sky-veil]');
-  if (reduceMotion() || !document.startViewTransition || !veil) {
+  if (reduceMotion() || !document.startViewTransition) {
     applyTheme(next);
     return;
   }
   shifting = true;
-  const rect = button.getBoundingClientRect();
-  root.style.setProperty('--sky-x', `${rect.left + rect.width / 2}px`);
-  root.style.setProperty('--sky-y', `${rect.top + rect.height * .7}px`);
-  // First the sky turns: dusk when the lantern is lit, dawn when it goes out.
-  veil.dataset.phase = next === 'dark' ? 'dusk' : 'dawn';
   button.dataset.shifting = next === 'dark' ? 'lighting' : 'dousing';
-  await wait(560);
-  root.classList.add('theme-shift', `to-${next}`);
+  root.classList.add('theme-shift');
   try {
-    const transition = document.startViewTransition(() => {
-      applyTheme(next);
-      veil.dataset.phase = `${veil.dataset.phase}-out`;
-    });
-    await transition.finished;
+    await document.startViewTransition(() => applyTheme(next)).finished;
   } catch {
     applyTheme(next);
   } finally {
-    root.classList.remove('theme-shift', 'to-dark', 'to-light');
+    root.classList.remove('theme-shift');
     delete button.dataset.shifting;
-    await wait(250);
-    delete veil.dataset.phase;
     shifting = false;
   }
 }

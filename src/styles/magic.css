@@ -237,59 +237,14 @@ body:not(.overlay-layout) { padding-top: 4.65rem; }
 }
 
 /* ---------- Day and night transitions ---------- */
-.sky-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-}
-.sky-veil[data-phase] { visibility: visible; }
-.sky-veil[data-phase^='dusk'] { background: linear-gradient(180deg, #2b2457 0%, #8d3f6e 38%, #e9784a 72%, #ffc46b 100%); }
-.sky-veil[data-phase^='dawn'] { background: linear-gradient(0deg, #ffe2a3 0%, #f8a9a4 35%, #a8b9e6 75%, #6e86c5 100%); }
-.sky-veil[data-phase='dusk'], .sky-veil[data-phase='dawn'] { animation: veil-in .56s ease-in forwards; }
-.sky-veil[data-phase$='-out'] { animation: veil-out .95s ease-out forwards; }
-.sky-orb {
-  position: absolute;
-  left: 68%;
-  width: 9rem;
-  height: 9rem;
-  margin-left: -4.5rem;
-  border-radius: 50%;
-  opacity: 0;
-}
-.sky-veil[data-phase^='dusk'] .sky-orb {
-  background: radial-gradient(circle, #fff1c2 0%, #ffb75e 45%, #ff8a4c00 70%);
-  animation: sun-set 1.5s cubic-bezier(.4, 0, .6, 1) forwards;
-}
-.sky-veil[data-phase^='dawn'] .sky-orb {
-  background: radial-gradient(circle, #fffbe6 0%, #ffe08a 45%, #ffd27000 70%);
-  animation: sun-rise 1.5s cubic-bezier(.3, 0, .4, 1) forwards;
-}
-@keyframes veil-in { from { opacity: 0; } to { opacity: .72; } }
-@keyframes veil-out { from { opacity: .72; } to { opacity: 0; } }
-@keyframes sun-set {
-  from { top: 18%; opacity: 1; }
-  to { top: 88%; opacity: 0; }
-}
-@keyframes sun-rise {
-  from { top: 92%; opacity: .4; }
-  60% { opacity: 1; }
-  to { top: 10%; opacity: 0; }
-}
+/* One soft cross-fade (src/scripts/lantern.js). */
+html.theme-shift::view-transition-group(root) { animation-duration: .7s; }
 html.theme-shift::view-transition-old(root),
-html.theme-shift::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-html.theme-shift.to-dark::view-transition-new(root) { animation: night-bloom 1s cubic-bezier(.55, 0, .25, 1) both; }
-html.theme-shift.to-light::view-transition-new(root) { animation: day-rise 1s cubic-bezier(.55, 0, .25, 1) both; }
-@keyframes night-bloom {
-  from { clip-path: circle(0 at var(--sky-x, 90%) var(--sky-y, 3rem)); }
-  to { clip-path: circle(160vmax at var(--sky-x, 90%) var(--sky-y, 3rem)); }
-}
-@keyframes day-rise {
-  from { clip-path: ellipse(0 0 at 50% 105%); }
-  to { clip-path: ellipse(170vmax 150vmax at 50% 105%); }
-}
+html.theme-shift::view-transition-new(root) { mix-blend-mode: normal; animation-duration: .7s; animation-timing-function: ease-in-out; }
+html.theme-shift::view-transition-old(root) { animation-name: theme-fade-out; }
+html.theme-shift::view-transition-new(root) { animation-name: theme-fade-in; }
+@keyframes theme-fade-out { to { opacity: 0; } }
+@keyframes theme-fade-in { from { opacity: 0; } }
 
 /* ---------- Mist that hides island travel ---------- */
 .mist {
@@ -429,5 +384,5 @@ html.theme-shift.to-light::view-transition-new(root) { animation: day-rise 1s cu
 @media (prefers-reduced-motion: reduce) {
   .sulo-swing { transform: none !important; }
   .sulo[data-calling] .sulo-art, .sulo[data-calling] .sulo-halo::after { animation: none !important; }
-  .sky-veil, .mist { display: none; }
+  .mist { display: none; }
 }

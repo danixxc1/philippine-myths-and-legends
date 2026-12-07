@@ -2,15 +2,30 @@
 // One pop-up scene on the island journey: a paper cut-out in three layers
 // that folds up from the page as you scroll to it (journey.js). Each layer
 // carries a dark copy of itself, nudged down and right, as its paper shadow.
+// A layer may also have small moving parts (smoke, waves, a boat), drawn as
+// their own <svg> so they move as a whole (see the motion rules in DESIGN.md).
 import type { LandScene } from '../lib/land-scenes';
 
 interface Props { scene: LandScene }
 const { scene } = Astro.props;
+const paper = (svg: string) => `<g class="plate-shade" transform="translate(3 5)">${svg.replace(/<clipPath[\s\S]*?<\/clipPath>/g, '')}</g>${svg}`;
+const style = (origin?: [number, number], delay?: number, pace?: number) => {
+  const parts = [];
+  if (pace) parts.push(`--pace:${pace}%`);
+  if (origin) parts.push(`--ox:${(origin[0] / 320 * 100).toFixed(2)}%`, `--oy:${(origin[1] / 260 * 100).toFixed(2)}%`);
+  if (delay) parts.push(`--delay:${delay}s`);
+  return parts.length ? parts.join(';') : undefined;
+};
 ---
-<div class:list={['land-stage', scene.id]} aria-hidden="true" data-plate>
+<div class:list={['land-stage', scene.id]} aria-hidden="true" data-plate data-pause-offscreen>
   <div class="plate-fold">
     {scene.layers.map((layer, index) => (
-      <svg class:list={['plate-layer', `layer-${index}`]} viewBox="0 0 320 260" preserveAspectRatio="xMidYMax meet" data-depth={layer.depth} focusable="false" set:html={`<g class="plate-shade" transform="translate(3 5)">${layer.svg.replace(/<clipPath[\s\S]*?<\/clipPath>/g, '')}</g>${layer.svg}`}></svg>
+      <div class:list={['plate-depth', `layer-${index}`]} data-depth={layer.depth}>
+        <svg class="plate-layer" viewBox="0 0 320 260" preserveAspectRatio="xMidYMax meet" focusable="false" set:html={paper(layer.svg)}></svg>
+        {layer.parts?.map((part) => (
+          <svg class:list={['plate-layer', `move-${part.motion}`]} viewBox="0 0 320 260" preserveAspectRatio="xMidYMax meet" focusable="false" data-style={style(part.origin, part.delay, part.pace)} set:html={paper(part.svg)}></svg>
+        ))}
+      </div>
     ))}
   </div>
 </div>

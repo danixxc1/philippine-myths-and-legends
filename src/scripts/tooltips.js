@@ -4,6 +4,8 @@
 // data-tip="text" shows that text. An empty data-tip shows the element's
 // aria-label, but only when the element shows no words of its own (icon
 // buttons, or links whose words are hidden on phones).
+// data-tip-side="start" puts the tip beside the element, on its left (used
+// by Sulo, so its tip never sits on another button or tip).
 
 const HOVER_DELAY = 380;
 const LONG_PRESS = 480;
@@ -40,6 +42,17 @@ function place(element) {
   const rect = element.getBoundingClientRect();
   const box = tip.getBoundingClientRect();
   const gap = 10;
+  // Beside and just below the header row, so it covers no other button and
+  // not Sulo's "Tap me!" hint either.
+  const besideLeft = rect.left - 24 - box.width;
+  if (element.dataset.tipSide === 'start' && besideLeft >= 8) {
+    const top = Math.min(innerHeight - box.height - 8, rect.bottom + 6);
+    tip.dataset.side = 'start';
+    tip.style.setProperty('--tip-x', `${Math.round(besideLeft)}px`);
+    tip.style.setProperty('--tip-y', `${Math.round(top)}px`);
+    tip.style.setProperty('--tip-arrow-y', `${Math.round(Math.min(box.height / 2, 16))}px`);
+    return;
+  }
   const below = rect.bottom + gap + box.height < innerHeight;
   const top = below ? rect.bottom + gap : rect.top - gap - box.height;
   const left = Math.min(innerWidth - box.width - 8, Math.max(8, rect.left + rect.width / 2 - box.width / 2));
@@ -53,7 +66,11 @@ function show(element) {
   clearTimeout(showTimer);
   clearTimeout(hideTimer);
   const text = tipText(element);
-  if (!text || !element.isConnected) return;
+  if (!text || !element.isConnected) {
+    // A button with nothing to say still takes over: the old tip closes.
+    if (owner && owner !== element) hide();
+    return;
+  }
   ensureTip();
   if (owner && owner !== element) owner.removeAttribute('aria-describedby');
   owner = element;

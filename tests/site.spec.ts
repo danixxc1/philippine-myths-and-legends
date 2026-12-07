@@ -63,6 +63,90 @@ test('travels from the map into an island journey with chapter stops', async ({ 
   await expect(page.locator('#legends [data-scene]').first()).toBeVisible();
 });
 
+test('pulls the map tab out and fades back to the map', async ({ page }) => {
+  await quiet(page);
+  await page.goto('/en/luzon/');
+  // Note whether the tab was pulled out just before the page swaps.
+  await page.evaluate(() => document.addEventListener('astro:before-swap', () => {
+    sessionStorage.setItem('tab-pulled', String(document.querySelector('[data-map-flip]')?.hasAttribute('data-pulled')));
+  }, { once: true }));
+  await page.locator('[data-map-flip]').click();
+  await expect(page).toHaveURL('/en/');
+  expect(await page.evaluate(() => sessionStorage.getItem('tab-pulled'))).toBe('true');
+  await expect(page.getByRole('heading', { level: 1, name: 'Philippine Myths & Legends' })).toBeVisible();
+  await expect(page.locator('html')).not.toHaveClass(/map-fade/, { timeout: 3000 });
+});
+
+test('with reduced motion the map tab goes straight to the map', async ({ page }) => {
+  await quiet(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/luzon/');
+  const tab = page.locator('[data-map-flip]');
+  await tab.click();
+  await expect(page).toHaveURL('/en/');
+  await expect(page.locator('html')).not.toHaveClass(/map-fade/);
+});
+
+test('gives every story on an island page its own paper picture, alternating sides', async ({ page, isMobile }) => {
+  await quiet(page);
+  for (const island of ['luzon', 'visayas', 'mindanao']) {
+    await page.goto(`/en/${island}/`);
+    const rows = page.locator('.story-scene');
+    const count = await rows.count();
+    expect(count).toBeGreaterThan(0);
+    await expect(page.locator('.story-scene .story-art')).toHaveCount(count);
+    await expect(page.locator('.story-scene .scene-art img')).toHaveCount(0);
+    if (isMobile) continue;
+    // Art on the left, then on the right, across the whole page.
+    for (let index = 0; index < Math.min(count, 4); index += 1) {
+      const row = rows.nth(index);
+      const art = (await row.locator('.scene-art').boundingBox())!;
+      const copy = (await row.locator('.scene-copy').boundingBox())!;
+      expect(art.x < copy.x).toBe(index % 2 === 0);
+    }
+  }
+});
+
+test('stops all story and pop-up art motion with reduced motion', async ({ page }) => {
+  await quiet(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/luzon/');
+  await page.locator('.story-scene').first().scrollIntoViewIfNeeded();
+  const running = await page.evaluate(() => document.getAnimations()
+    .filter((animation) => animation.playState === 'running')
+    .filter((animation) => (animation.effect as KeyframeEffect)?.target?.closest?.('.story-art, .land-stage'))
+    .length);
+  expect(running).toBe(0);
+});
+
+test('walks Sulo down a footpath around the pictures to the dock at the shore', async ({ page }) => {
+  await quiet(page);
+  for (const island of ['luzon', 'visayas', 'mindanao']) {
+    await page.goto(`/en/${island}/`);
+    await expect(page.locator('.land-band')).toHaveCount(6);
+    // Points along the path never land on a story picture or a pop-up scene.
+    const hits = await page.evaluate(() => {
+      const trail = document.querySelector('[data-trail] .trail-glow') as SVGPathElement;
+      const svg = trail.ownerSVGElement!;
+      const box = svg.getBoundingClientRect();
+      const total = trail.getTotalLength();
+      const art = Array.from(document.querySelectorAll('.land-stage, .story-scene .scene-art, .story-scene .scene-copy'), (element) => element.getBoundingClientRect());
+      let count = 0;
+      for (let length = 0; length < total; length += 20) {
+        const point = trail.getPointAtLength(length);
+        const x = box.left + point.x;
+        const y = box.top + point.y;
+        if (art.some((rect) => x > rect.left + 4 && x < rect.right - 4 && y > rect.top + 4 && y < rect.bottom - 4)) count += 1;
+      }
+      const end = trail.getPointAtLength(total);
+      const dock = document.querySelector('[data-dock]')!.getBoundingClientRect();
+      return { count, endX: box.left + end.x, dockX: dock.left + dock.width / 2 };
+    });
+    expect(hits.count).toBe(0);
+    expect(Math.abs(hits.endX - hits.dockX)).toBeLessThan(4);
+  }
+});
+
 test('sends old category links to the matching chapter of the journey', async ({ page }) => {
   await quiet(page);
   await page.goto('/en/visayas/legends/');
@@ -259,8 +343,9 @@ test('serves every localized story and its narration, with the expected release 
       const journey = await request.get(`/${locale}/${island}/`);
       expect(journey.status()).toBe(200);
       const html = await journey.text();
-      expect(html).toContain(`/art/journey-${island}.webp`);
-      expect(html).toContain(`/art/journey-${island}-phone.webp`);
+      // The land is drawn in code now, with a dock at the shore where the path ends.
+      expect(html).toContain('data-land');
+      expect(html).toContain('data-dock');
       for (const category of ['myths', 'legends']) {
         expect((await request.get(`/${locale}/${island}/${category}/`)).status()).toBe(200);
       }
@@ -529,6 +614,33 @@ test('opens reading options on hover and explains icons with tooltips', async ({
   await page.keyboard.press('Escape');
   await expect(tip).toBeHidden();
   await expect(language).toBeFocused();
+});
+
+test('closes a tooltip when the pointer moves to the next button', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Hover needs a mouse.');
+  await quiet(page);
+  await page.goto('/en/');
+  const tip = page.getByRole('tooltip');
+  await page.getByRole('link', { name: 'Read this page in Filipino' }).hover();
+  await expect(tip).toHaveText('Read this page in Filipino');
+  // "Aa" opens its menu on hover and has no tip of its own while open.
+  await page.locator('.reader-controls summary').hover();
+  await expect(page.locator('[data-reading-options]')).toHaveAttribute('open', '');
+  await expect(tip).toBeHidden();
+});
+
+test('shows Sulo\'s tooltip beside the lantern', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Hover needs a mouse.');
+  await quiet(page);
+  await page.goto('/en/');
+  const sulo = page.locator('[data-sulo]');
+  await sulo.hover();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveAttribute('data-side', 'start');
+  const tipBox = (await tip.boundingBox())!;
+  const suloBox = (await sulo.boundingBox())!;
+  expect(tipBox.x + tipBox.width).toBeLessThanOrEqual(suloBox.x + 1);
 });
 
 test('draws a slash on the sound effects button when effects are off', async ({ page, hasTouch }) => {
