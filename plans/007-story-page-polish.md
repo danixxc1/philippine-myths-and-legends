@@ -1,6 +1,6 @@
 # 007 · Story page polish: tap a word, smooth book, story themes
 
-Status: done, waiting for the owner's review
+Status: done, merged to main on December 8, 2026 (PR #19)
 Approval: the owner said yes to the plan as written in chat on December 8, 2026, and added notes 12-14 (trail end and footer life). Quiz tab: the pull-tab option (recommended) is agreed with the plan. Work is on one branch with one PR; the owner approves the merge.
 
 ## Goal
