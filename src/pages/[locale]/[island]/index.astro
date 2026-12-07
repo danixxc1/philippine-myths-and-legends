@@ -55,7 +55,7 @@ const trailStops = [
       </div>
     </div>
 
-    {/* Back to the map: a paper tab on the left edge that flips the page back. */}
+    {/* Back to the map: a paper tab on the left edge; pulling it fades the page into the map. */}
     <a class="journey-tab" href={mapPath(locale)} data-map-flip><Icon name="map" size={20} /><span>{t.map}</span></a>
 
     <nav class="journey-nav" aria-label={t.islandNav}>
@@ -177,7 +177,4 @@ const trailStops = [
       </div>
     </section>
   </article>
-  <div class="page-flip" aria-hidden="true" data-page-flip>
-    <div class="page-flip-sheet"><img src="/art/archipelago.webp" alt="" width="1440" height="618" loading="lazy" decoding="async" /></div>
-  </div>
 </Frame>
