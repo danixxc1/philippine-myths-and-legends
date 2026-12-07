@@ -92,3 +92,13 @@ Then update [DESIGN](../docs/DESIGN.md) for the new art and motion rules.
 - "Start the journey" button and its words removed.
 - Checks: `npm test` pass, `npm run check` 0 errors 0 warnings, `npm run release` builds. `npm run test:browser`: 58 passed, 3 skipped (mouse-only on phone); 7 timed out with 2 workers on this laptop and all passed when re-run with `--workers=1`.
 - Eye check: desktop 1024 px and phone 375 px, day and night, keyboard tip on focus. Reduced motion takes the instant path (no view transition).
+
+Each group is its own branch from `main`, so this plan file (added in group A's PR) holds the results of all groups.
+
+### B. Map tab (branch `feature/005-map-tab`)
+
+- The tab slides out with no overshoot (`cubic-bezier(.2, .8, .2, 1)`). A strip of paper reaches past the left edge, so the tab never shows a gap.
+- On click the tab pulls 2.4 rem further out, then the island page cross-fades (0.6 s) into the home map with a view transition. The page-flip sheet and its CSS are gone. A plain page load takes over if the soft move stalls for 3 s.
+- Reduced motion: the tab is a plain link straight to the map.
+- Checks: `npm test` pass, `npm run check` 0 errors 0 warnings, `npm run release` builds. `npm run test:browser`: new tab tests pass 6 of 6 in repeat runs; the full run had 62 passed, 1 skipped and 4 time-outs under 2 workers. "Travels from the map into an island journey" also fails 3 of 4 times on `main` on this laptop, so it is an older local flake, not this change.
+- Eye check: desktop 1024 px (hover, pull, fade to map) and phone 375 px (pulled tab, no gap).
