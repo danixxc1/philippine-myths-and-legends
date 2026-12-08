@@ -50,8 +50,6 @@ const stars = Array.from({ length: 22 }, (_, i) => `left:${(i * 43.7) % 100}%;to
     <header class="story-hero" data-glow-region data-story-hero>
       <div class="story-scenery" aria-hidden="true">
         <div class="story-stars">{stars.map((style) => <i data-style={style}></i>)}</div>
-        {/* The moon by night, the sun by day (the theme picks which shows). */}
-        <span class="story-orb"><span class="story-moon"></span><span class="story-sun"></span></span>
         {art
           ? <div class="story-backdrop-art"><StoryArt {art} /></div>
           : <svg class="story-hills" viewBox="0 0 1440 400" preserveAspectRatio="none" focusable="false" set:html={hills}></svg>}

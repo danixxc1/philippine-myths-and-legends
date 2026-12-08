@@ -207,19 +207,23 @@
 .leaf-forward .leaf-back::after, .leaf-backward .leaf-back::after { background: linear-gradient(270deg, transparent 30%, #3a240f66); animation: leaf-shade-out .95s ease-in-out forwards; }
 .leaf-backward .leaf-front::after { background: linear-gradient(270deg, transparent 30%, #3a240f66); animation: leaf-shade .95s ease-in-out forwards; }
 .leaf-single-backward .leaf-front::after { background: linear-gradient(90deg, #3a240f55, transparent 60%); animation: leaf-shade-out .85s ease-in-out forwards; }
+/* translateZ comes first, so the leaf stays in front of the still copies
+   (z-index does not count inside a 3D scene) even after it lands; after a
+   rotate it would sit 1px behind them and the old page would flash. No skew:
+   a skewed leaf hangs below the page over the page stack. */
 @keyframes leaf-forward {
-  0% { transform: rotateY(0) translateZ(1px); }
-  50% { transform: rotateY(-95deg) translateZ(1px) skewY(-1.5deg); }
-  100% { transform: rotateY(-180deg) translateZ(1px); }
+  0% { transform: translateZ(2px) rotateY(0); }
+  50% { transform: translateZ(2px) rotateY(-90deg); }
+  100% { transform: translateZ(2px) rotateY(-180deg); }
 }
 @keyframes leaf-backward {
-  0% { transform: rotateY(0) translateZ(1px); }
-  50% { transform: rotateY(95deg) translateZ(1px) skewY(1.5deg); }
-  100% { transform: rotateY(180deg) translateZ(1px); }
+  0% { transform: translateZ(2px) rotateY(0); }
+  50% { transform: translateZ(2px) rotateY(90deg); }
+  100% { transform: translateZ(2px) rotateY(180deg); }
 }
 @keyframes leaf-single-back {
-  0% { transform: rotateY(-180deg) translateZ(1px); }
-  100% { transform: rotateY(0) translateZ(1px); }
+  0% { transform: translateZ(2px) rotateY(-180deg); }
+  100% { transform: translateZ(2px) rotateY(0); }
 }
 @keyframes leaf-shade { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: .2; } }
 @keyframes leaf-shade-out { 0% { opacity: 1; } 100% { opacity: 0; } }
@@ -365,7 +369,9 @@
 .page-endpaper { box-shadow: inset -2.2rem 0 2.2rem -1.6rem #6d4f2a66; }
 .book[data-state='closed'] .book-spread { visibility: hidden; }
 .book:is([data-state='closed'], [data-state='closing'], [data-state='opening']) .book-cover-back { left: calc(50% - .1rem); }
-.book:is([data-state='closed'], [data-state='closing']) .book-edges::before { display: none; }
+/* The left page stack belongs to the open book: it shows only once the cover
+   has landed on it (the cover hides it as it lands), never ahead of the cover. */
+.book:not([data-state='open']) .book-edges::before { display: none; }
 /* One timeline for closing and opening: the cover, the book's slide and the
    back board move together. The left half of the back board is the front
    board itself, so it goes the moment the cover lifts and comes back the
@@ -692,6 +698,12 @@ fieldset[data-done] .quiz-choice:hover { transform: none; box-shadow: none; }
   .quiz-guide .guide-portrait { width: 4.4rem; }
   .ruin-art { width: 3.6rem; }
   .book-nav span { display: none; }
+}
+/* On a narrow phone the open music player spans the foot of the screen, so the
+   ruin and the quiz tab sit just above it instead of under it. */
+@media (max-width: 30rem) {
+  :root:has(body > .music-menu:not([hidden])) .ruin { bottom: calc(var(--music-clearance) + env(safe-area-inset-bottom)); }
+  :root:has(body > .music-menu:not([hidden])) .guide-tab { bottom: calc(var(--music-clearance) + 5.5rem + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .leaf { display: none; }

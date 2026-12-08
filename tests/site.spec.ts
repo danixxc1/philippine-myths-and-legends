@@ -643,14 +643,13 @@ for (const { name, path } of pages) {
   });
 }
 
-test('shows the hidden ruin when a keyboard user tabs onto it', async ({ page }) => {
+test('shows the story secrets ruin at the very top of the story page', async ({ page }) => {
   test.skip(!sample, 'Requires one published story.');
   await quiet(page);
   await page.goto(storyPath);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   const ruin = page.locator('[data-ruin]');
-  await expect(ruin).not.toHaveAttribute('data-visible', 'true');
-  await ruin.focus();
-  await page.keyboard.press('Shift'); // Makes the browser treat focus as keyboard focus.
+  await expect(ruin).toHaveAttribute('data-visible', 'true');
   await expect(ruin).toHaveCSS('opacity', '1');
 });
 

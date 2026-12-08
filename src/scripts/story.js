@@ -754,10 +754,10 @@ function mountRuin(signal) {
   const hero = document.querySelector('.story-hero');
   const secrets = document.getElementById('story-secrets');
   if (!ruin) return;
-  if (!hero) ruin.dataset.visible = 'true';
-  else {
+  // The ruin stays on screen the whole time, the top of the page included.
+  ruin.dataset.visible = 'true';
+  if (hero) {
     const watch = new IntersectionObserver(([entry]) => {
-      ruin.dataset.visible = String(!entry.isIntersecting);
       // The hero's moving paper rests while it is off screen.
       hero.toggleAttribute('data-offscreen', !entry.isIntersecting);
     }, { threshold: .15 });
