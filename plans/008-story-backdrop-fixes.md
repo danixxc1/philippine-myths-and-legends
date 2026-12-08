@@ -1,6 +1,6 @@
 # 008 · Story page fixes: one sun or moon, seamless backdrop, book stack, story secrets
 
-Status: done
+Status: done, merged to main on December 8, 2026 (PR #20)
 Approval: the owner asked in chat on December 8, 2026 to fix these notes and save progress (merge). Small fixes on one branch, one PR.
 
 ## Goal
