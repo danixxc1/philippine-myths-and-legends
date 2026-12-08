@@ -109,29 +109,24 @@
 }
 
 /* Drawn, not a picture: the story's own sky (night, dusk or dawn, from
-   story-themes.ts), the moon and stars by night or the sun by day, and the
-   story's paper scene faded at the foot (the same art as on the island page). */
+   story-themes.ts), stars by night, and the story's paper scene faded at the
+   foot (the same art as on the island page). The scene brings its own sun or
+   moon where the story has one, so the sky adds none (plan 008). */
 .illustrated-story { --sky-top: #0a1d2c; --sky-mid: #0f2f3c; --sky-low: #12403a; }
 .illustrated-story.sky-dusk { --sky-top: #1a1d3c; --sky-mid: #3b2c4c; --sky-low: #5a3b48; }
 .illustrated-story.sky-dawn { --sky-top: #0d2534; --sky-mid: #1d4a52; --sky-low: #2f5d55; }
 .illustrated-story .story-scenery {
   z-index: -2;
   background:
-    radial-gradient(circle at 78% 22%, #fff1c22e 0 4rem, #ffe7a114 7rem, transparent 16rem),
     linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 46%, var(--sky-low) 78%, var(--story-field) 100%);
 }
-.story-orb { position: absolute; top: 14%; left: 74%; width: clamp(3.4rem, 7vw, 5.6rem); aspect-ratio: 1; animation: orb-float 9s ease-in-out infinite alternate; }
-.story-orb > span { position: absolute; inset: 0; border-radius: 50%; }
-.story-moon { background: radial-gradient(circle at 36% 34%, #fffaf0, #ffe9b0 62%, #e9c97f); box-shadow: 0 0 2.4rem #fff1c266, 0 0 6rem #ffe7a12e; }
-.story-moon::before, .story-moon::after { content: ''; position: absolute; border-radius: 50%; background: #e2bf7a8c; }
-.story-moon::before { top: 30%; left: 52%; width: 18%; height: 18%; }
-.story-moon::after { top: 58%; left: 30%; width: 12%; height: 12%; }
-.story-sun { display: none; background: radial-gradient(circle, #fff6c8, #ffd36b 60%, #f5a83a); box-shadow: 0 0 2.6rem #ffd36bb3, 0 0 7rem #ffe7a166; }
-@keyframes orb-float { from { transform: translateY(-.4rem); } to { transform: translateY(.4rem); } }
 .story-backdrop-art { position: absolute; left: 0; right: 0; bottom: 0; height: 58%; opacity: .5; }
-.story-backdrop-art .story-art { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; background: none; }
+/* Seamless backdrop: the scene is not clipped to its box (a wide screen would
+   cut the peaks flat), and it runs a little past the sides and foot so the
+   paper's light edges and shadow gaps fall outside the hero. */
+.story-backdrop-art .story-art { position: absolute; inset: 0 -3% -3%; aspect-ratio: auto; height: auto; background: none; overflow: visible; }
 /* Pause the moving paper while the hero is off screen. */
-.story-hero[data-offscreen] :is(.plate-layer, .story-orb, .story-stars i) { animation-play-state: paused; }
+.story-hero[data-offscreen] :is(.plate-layer, .story-stars i) { animation-play-state: paused; }
 .story-stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff4cf; opacity: .7; animation: story-twinkle 4s ease-in-out infinite alternate; }
 @keyframes story-twinkle { from { opacity: .25; } to { opacity: .85; } }
 .story-hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 42%; }
@@ -160,6 +155,9 @@
 }
 
 .story-hero-actions .glow-control { grid-area: 1 / 1; justify-self: start; }
+/* The story secrets ruin sits in the bottom-left corner from the top of the
+   page, so the glow button steps right of it when the side gutter is narrow. */
+.illustrated-story .story-hero-actions .glow-control { margin-inline-start: max(0rem, 5.8rem - max(1.5rem, (100vw - 76rem) / 2)); }
 
 .story-reader-link {
   grid-area: 1 / 2;
@@ -397,11 +395,8 @@
 :root[data-theme='light'] .illustrated-story.sky-dawn { --sky-top: #b7dfe6; --sky-mid: #e3f0e2; --sky-low: #f6eed8; }
 :root[data-theme='light'] .illustrated-story .story-scenery {
   background:
-    radial-gradient(circle at 78% 22%, #fff6d0 0 3.4rem, #fff1c24d 6rem, transparent 14rem),
     linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-low) 78%, var(--story-field) 100%);
 }
-:root[data-theme='light'] .story-moon { display: none; }
-:root[data-theme='light'] .story-sun { display: block; }
 :root[data-theme='light'] .story-backdrop-art { opacity: .55; }
 :root[data-theme='light'] .story-stars { display: none; }
 :root[data-theme='light'] .story-hills .h-far { fill: #a9cfa4; }
@@ -446,6 +441,6 @@
 
 @media (max-width: 34rem) {
 }
-@media (prefers-reduced-motion: reduce) { .story-stars i, .story-orb { animation: none; } }
-:root.reading-motion :is(.story-stars i, .story-orb) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .story-stars i { animation: none; } }
+:root.reading-motion .story-stars i { animation: none; }
 .story-backdrop-art .art-sky { display: none; }

@@ -26,7 +26,7 @@ export const ART_BOX = { width: 320, height: 180 };
 const H = 180;
 
 // ---------- Small shared pieces ----------
-const hills = (y: number, cls = 'l-far') => `<path class="${cls}" d="M0 ${H}Q6 ${y + 4} 40 ${y - 10}T120 ${y - 12} 200 ${y - 4} 280 ${y - 16}Q314 ${y - 10} 320 ${H}Z"/>`;
+const hills = (y: number, cls = 'l-far') => `<path class="${cls}" d="M0 ${H}V${y - 2}Q14 ${y - 8} 40 ${y - 10}T120 ${y - 12} 200 ${y - 4} 280 ${y - 16}Q310 ${y - 18} 320 ${y - 12}V${H}Z"/>`;
 const ground = (y: number, cls = 'l-near') => `<path class="${cls}" d="M0 ${H}V${y}q80-10 160 0t160-4V${H}Z"/>`;
 const grass = (x: number, y = 174) => `<path class="l-near" d="M${x} ${y + 6}q2-12 -5-18q8 5 8 12q1-14 7-20q-3 12 0 20q3-8 10-10q-7 7-6 16z"/>`;
 const water = (y: number) => {
@@ -125,7 +125,7 @@ export const storyArt: Record<string, StoryArt> = {
   'lumawig-on-earth': {
     sky: 'dawn',
     layers: [
-      { svg: `<path class="l-far" d="M0 ${H}L16 90 52 62 90 84 140 44 196 80 240 54 290 84 320 76V${H}z"/>` },
+      { svg: `<path class="l-far" d="M0 ${H}V96L16 90 52 62 90 84 140 44 196 80 240 54 290 84 320 76V${H}z"/>` },
       { svg: cloud(70, 40, 80) + cloud(214, 56, 56), motion: 'drift' },
       // Lumawig, the visitor from the sky, coming down on a cloud in a soft light,
       // with a beam reaching down to the people he came to see.
@@ -156,7 +156,7 @@ export const storyArt: Record<string, StoryArt> = {
     sky: 'night',
     layers: [
       // Mount Makiling, whose ridge looks like a woman lying down.
-      { svg: `<path class="l-far" d="M0 ${H}L12 110q24-4 36-18 8-10 18-8 8 2 10 10 4 10 18 8 24-6 40-26 16-18 34-10 16 8 26 22 22 22 70 24 28 4 56-10V${H}z"/>` + stars([[30, 24], [96, 14], [240, 20], [296, 40], [180, 30]]) },
+      { svg: `<path class="l-far" d="M0 ${H}V112L12 110q24-4 36-18 8-10 18-8 8 2 10 10 4 10 18 8 24-6 40-26 16-18 34-10 16 8 26 22 22 22 70 24 28 4 56-10V${H}z"/>` + stars([[30, 24], [96, 14], [240, 20], [296, 40], [180, 30]]) },
       { svg: hills(140, 'l-mid') + tree(270, 70, 'l-leaf') },
       { svg: kubo(150, 160, .55) },
       // The carabao walks to and fro in front of the hut, turning at each end.
@@ -209,9 +209,9 @@ export const storyArt: Record<string, StoryArt> = {
   'lake-danao': {
     sky: 'dawn',
     layers: [
-      { svg: `<path class="l-far" d="M0 ${H}Q6 90 40 82q30-16 58-4 40-30 90-4 40-20 76 2 34-6 50 14 6 30 6 90z"/>` },
+      { svg: `<path class="l-far" d="M0 ${H}V86Q20 80 40 82q30-16 58-4 40-30 90-4 40-20 76 2 34-6 50 14 6 30 6 90z"/>` },
       { svg: cloud(40, 54, 60) + cloud(220, 40, 70), motion: 'drift' },
-      { svg: `<path class="l-mid" d="M0 ${H}L10 128q150-22 310 0L320 ${H}z"/>` },
+      { svg: `<path class="l-mid" d="M0 ${H}V129L10 128q150-22 310 0V${H}z"/>` },
       // The blue lake on Mount Cabalian.
       { svg: `<path class="l-water" d="M40 156q-10-18 20-22 30-4 50 6 20 6 40-6 40-10 60 6 22 16-10 28-30 10-60 0-20-8-46 4-26 4-34-16z"/>` + `<path class="s-foam" d="M80 150q10-4 20 0M180 146q10-4 20 0M130 160q8-4 16 0"/>`, motion: 'ripple' },
       { svg: `<path class="l-cream" d="M140 150q14 5 30 0l4-4h-38z"/><path class="s-wood" d="M154 146v-14"/><path class="l-red" d="M155 133l11 6-11 4z"/>`, motion: 'bob' },
@@ -250,7 +250,7 @@ export const storyArt: Record<string, StoryArt> = {
   'bukidnon-flood': {
     sky: 'night',
     layers: [
-      { svg: `<path class="l-far" d="M0 ${H}L16 90l50-40 26 24 40-48 42 40 34-24 60 56L320 ${H}z"/>` },
+      { svg: `<path class="l-far" d="M0 ${H}V96L16 90l50-40 26 24 40-48 42 40 34-24 60 56L320 112V${H}z"/>` },
       { svg: rain(10, 310, 40), motion: 'fall' },
       // The giant crab that sent the sea over the land.
       { svg: `<path class="l-red" d="M232 140q2-22 32-22t32 22z"/><path class="s-crab" d="M236 136l-14 10M240 140l-12 14M290 136l14 10M286 140l12 14M246 120l-10-20M282 120l10-20"/><path class="l-red" d="M228 94q-12-8-4-18 6 6 12 2 2 10-8 16zM296 94q12-8 4-18-6 6-12 2-2 10 8 16z"/><circle class="l-deep" cx="256" cy="124" r="2.4"/><circle class="l-deep" cx="272" cy="124" r="2.4"/>`, motion: 'bob', delay: -1.5 },
